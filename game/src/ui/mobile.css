@@ -1,0 +1,109 @@
+@media (max-width: 1040px) {
+  nav {
+    left: auto;
+    right: var(--gap);
+    transform: none;
+  }
+  nav button {
+    width: 70px;
+  }
+  main {
+    padding: 16px;
+  }
+}
+@media (max-width: 720px) {
+  header {
+    top: 10px;
+  }
+  .badge {
+    font-size: 17px;
+    gap: 7px;
+    padding: 7px 12px;
+  }
+  .badge b {
+    width: 33px;
+    height: 33px;
+    border-radius: 12px;
+  }
+  small {
+    font-size: 11px;
+  }
+  main {
+    width: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 81px;
+    max-height: 40dvh;
+    padding: 12px 16px;
+  }
+  nav {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    justify-content: space-evenly;
+    padding: 4px;
+  }
+  nav button {
+    flex: 1;
+    font-size: 12px;
+    padding: 5px;
+  }
+  aside {
+    top: 26%;
+    right: 10px;
+    gap: 6px;
+  }
+  aside button {
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+  }
+  h1 {
+    font-size: 23px;
+    margin-top: 4px;
+  }
+  p {
+    font-size: 14px;
+    margin: 4px 0 8px;
+  }
+  .stats {
+    padding: 7px 0 2px;
+  }
+  #notice {
+    top: 9%;
+    width: max-content;
+  }
+}
+@media (max-height: 530px) {
+  main {
+    width: 42vw;
+    left: 10px;
+    bottom: 10px;
+    max-height: calc(100dvh - 82px);
+    padding: 12px;
+  }
+  header {
+    top: 7px;
+  }
+  .badge {
+    font-size: 16px;
+    padding: 6px 12px;
+  }
+  nav {
+    left: auto;
+    right: 10px;
+    bottom: 9px;
+  }
+  nav button {
+    width: 55px;
+  }
+  aside {
+    top: 47%;
+  }
+  p {
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+}

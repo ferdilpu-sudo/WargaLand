@@ -1,0 +1,216 @@
+import {
+  createIcons,
+  House,
+  Coins,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  MapPin,
+  Sprout,
+  Bed,
+  Package,
+  RotateCw,
+  Eye,
+  Scan,
+  Backpack,
+  BookOpen,
+  Map,
+  Undo2,
+  Compass,
+  ArrowUp,
+  ArrowDown,
+  ArrowLeft,
+  Hammer,
+  CloudCheck,
+} from 'lucide'
+import { address, price, type State } from '../home/state.ts'
+import { bounds, issue, type Plan } from '../home/plan.ts'
+export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest'
+export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
+export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
+export function button(key: string, label: string, style = '', disabled = false) {
+  return `<button class="${style}" data-key="${key}" ${disabled ? 'disabled' : ''}>${label}</button>`
+}
+function options(list: string[], selected: number, action: string) {
+  return (
+    `<select aria-label="${action === 'plot' ? 'Alamat' : 'Pilihan ' + action}" data-select="${action}">` +
+    list
+      .map(
+        (s, i) =>
+          `<option value="${i}" ${i === selected ? 'selected' : ''} ${s.endsWith('• terisi') ? 'disabled' : ''}>${s}</option>`,
+      )
+      .join('') +
+    '</select>'
+  )
+}
+function land(id: number, occupied: number[]) {
+  const list = Array.from(
+    { length: 30 },
+    (_, i) => address(i + 1) + (occupied.includes(i + 1) ? ' • terisi' : ''),
+  )
+  if (occupied.length === 30)
+    return (
+      '<h1>Kampung penuh</h1><p>Belum ada kavling kosong di Tejakula.</p>' + button('refresh', 'Periksa lagi')
+    )
+  return `<h1>Pilih kavlingmu</h1>
+ <p>Pak Harjo menunjukkan contoh rumahmu. “Kalau agak mundur, depan sini masih muat buat jualan.”</p>
+ <div class="row">${button('prev', icon('chevron-left'))}${options(list, id - 1, 'plot')}${button('next', icon('chevron-right'))}</div>
+ <div class="stats"><span>12 × 16 m</span><span>Rumah inti 4 × 5 m</span></div>${button('claim', 'Klaim kavling ' + icon('arrow-right'), 'primary')}`
+}
+function draft(p: Plan) {
+  const error = issue(p)
+  return `<h1>Atur rumah inti</h1><p>Ketuk tanah untuk menggeser. Halaman depan ${bounds(p).front} m · sisa 172 m².</p>
+ <div class="row">${button('front', 'Dekat jalan')}${button('back', 'Agak mundur')}${button('rotate', icon('rotate-cw') + 'Putar')}</div>
+ <div class="row">${['left', 'up', 'down', 'right'].map((d) => button(d, icon('arrow-' + d))).join('')}${button('undo', icon('undo-2'))}</div>
+ <div class="row">${options(['Pintu kiri', 'Pintu kanan'], p.door - 1, 'door')}${options(['Kusen hijau', 'Kusen kayu', 'Kusen biru'], p.frame, 'frame')}</div>
+ ${error ? '<p class="error">' + error + '</p>' : ''}
+ ${button('review', 'Periksa biaya · Rp0', 'primary', !!error)}${button('skip', 'Lewati dan bangun otomatis · Rp0', 'link', !!error)}`
+}
+const review = `<h1>Periksa biaya</h1><p>Rumah 20 m², satu pintu, dua jendela, kasur dan peti. Tanpa tambahan. Denah dikunci saat disetujui.</p><div class="stats">Paket awal Rp0 · Saldo akhir Rp0</div>${button('confirm', 'Setujui & mulai', 'primary')}${button('house', 'Ubah denah', 'link')}`
+function project(s: State) {
+  const actions = {
+    foundation: [
+      'Tandai fondasi',
+      'Cocokkan empat patok dengan sudut denah.',
+      button('mark', 'Pasang patok', 'primary'),
+    ],
+    structure: [
+      'Pasang struktur',
+      'Sambungkan panel ke tiang di tepi lantai.',
+      button('panel', 'Pasang panel', 'primary'),
+    ],
+    roof: [
+      'Pasang atap',
+      'Pilih arah bubungan genteng.',
+      button('ridge0', 'Memanjang') + button('ridge1', 'Melintang'),
+    ],
+    finish: [
+      'Sentuhan akhir',
+      'Pilih cat untuk seluruh dinding.',
+      button('paint0', 'Krem') + button('paint1', 'Mint') + button('paint2', 'Persik'),
+    ],
+  }
+  const [title, desc, controls] = actions[s.stage as keyof typeof actions]
+  return `<h1>${title}</h1><p>${desc}</p><div class="row">${controls}</div>${button('assist', 'Selesaikan dengan bantuan gratis', 'link')}`
+}
+function harvest(s: State) {
+  const n = s.bag
+  return (
+    `<h1>${n} singkong di tas</h1><p>Bu Sari membeli seharga ${rupiah(price)} per buah. Dua singkong bisa disisihkan untuk jamuan Pak Harjo.</p>` +
+    button('sell', 'Jual semua · +' + rupiah(n * price), 'primary') +
+    (n === 6 ? button('four', 'Jual empat · +' + rupiah(4 * price)) : '') +
+    button('store', 'Simpan semua di peti') +
+    button('feast', 'Sisihkan dua untuk jamuan')
+  )
+}
+function goals(s: State) {
+  return `<h1>Rencana berikutnya</h1><p>${s.goal ? 'Sekarang memilih ' + s.goal + '. ' : ''}Teras untuk menyambut tamu, kebun untuk menanam pangan. Keduanya perlu 6 m².</p><div class="row">${button('teras', 'Teras')}${button('kebun', icon('sprout') + 'Kebun')}</div>`
+}
+function storage(s: State) {
+  const can = s.stage === 'home'
+  return (
+    `<h1>Tas & peti</h1><p>Singkong dalam tas <b>${s.bag}</b> · Peti <b>${s.chest}</b> · Jamuan <b>${s.feast}</b></p>` +
+    (can
+      ? button('withdraw', 'Ambil satu dari peti', '', !s.chest) +
+        button('deposit', 'Masukkan satu ke peti', '', !s.bag)
+      : '<p>Selesaikan pengenalan untuk memindahkan barang.</p>') +
+    button('house', 'Kembali', 'link')
+  )
+}
+function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
+  switch (s.stage) {
+    case 'land':
+      return land(id, occupied)
+    case 'draft':
+      return draft(p)
+    case 'bed':
+      return (
+        '<h1>Selamat datang!</h1><p>Tetapkan kasur sebagai titik pulang agar kamu kembali ke sini saat masuk lagi.</p>' +
+        button('spawn', icon('bed') + 'Tetapkan titik pulang', 'primary')
+      )
+    case 'basket':
+      return (
+        '<h1>Panen pertama</h1><p>Satu keranjang contoh untuk rumah barumu.</p>' +
+        button('take', 'Ambil enam singkong', 'primary')
+      )
+    case 'choice':
+      return harvest(s)
+    case 'goal':
+      return goals(s)
+    case 'home':
+      return (
+        '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
+        s.goal +
+        '. Ketuk halaman untuk berjalan.</p>' +
+        button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
+        button('interior', 'Lihat dalam / luar') +
+        button('return', 'Pulang ke kasur')
+      )
+    default:
+      return project(s)
+  }
+}
+function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
+  switch (screen) {
+    case 'bag':
+    case 'chest':
+      return storage(s)
+    case 'review':
+      return review
+    case 'agenda':
+      return (
+        (s.goal
+          ? goals(s)
+          : '<h1>Pulang</h1><p>Klaim kavling, bangun rumah, tetapkan kasur, lalu pilih cara memakai enam singkong.</p>') +
+        button('house', 'Kembali', 'link')
+      )
+    case 'map':
+      return (
+        '<h1>Tejakula</h1><p>Atlas Bali · pesisir utara. Gulir atau cubit untuk mengubah jarak pandang.</p><p>Elevasi BIG DEMNAS 1707-64 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p>' +
+        button('house', 'Kembali ke kavling', 'primary')
+      )
+    default:
+      return tutorial(s, p, id, occupied)
+  }
+}
+export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
+  document.querySelector('#cash')!.textContent = rupiah(s.balance)
+  const label = s.plot ? address(s.plot) : 'Pulang · 01'
+  const root = document.querySelector('main')!
+  root.innerHTML =
+    `<div class="tag">${icon('map-pin')}${label}<span>${issue(p) ? 'Belum disimpan' : icon('cloud-check') + ' Tersimpan'}</span></div>` +
+    contents(screen, s, p, id, occupied)
+  for (const el of document.querySelectorAll('nav button'))
+    el.classList.toggle('active', el.getAttribute('data-key') === screen)
+  createIcons({
+    icons: {
+      House,
+      Coins,
+      ArrowRight,
+      ChevronLeft,
+      ChevronRight,
+      Check,
+      MapPin,
+      Sprout,
+      Bed,
+      Package,
+      RotateCw,
+      Eye,
+      Scan,
+      Backpack,
+      BookOpen,
+      Map,
+      Undo2,
+      Compass,
+      ArrowUp,
+      ArrowDown,
+      ArrowLeft,
+      Hammer,
+      CloudCheck,
+    },
+  })
+  root.querySelectorAll('button').forEach((el) => {
+    if (!el.textContent?.trim()) el.setAttribute('aria-label', el.dataset.key!)
+  })
+}
