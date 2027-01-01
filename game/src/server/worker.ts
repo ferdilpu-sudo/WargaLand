@@ -38,7 +38,7 @@ async function handle(req: Request, db: D1Database) {
   if (pathname !== '/api/action') return json({}, 404)
   return json(await execute(db, auth, await command(req)))
 }
-async function command(req:Request){
+async function command(req: Request) {
   const raw = await req.text()
   check(raw.length < 1200)
   const body = JSON.parse(raw)
