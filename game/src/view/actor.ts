@@ -1,0 +1,61 @@
+import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { hairstyle } from './hair.ts'
+import { type Plan, spot } from '../home/plan.ts'
+import { local, route, distance, type Point, walkable } from '../home/walk.ts'
+export async function actor() {
+  const { scene: model, animations } = await new GLTFLoader().loadAsync('/warga.glb')
+  hairstyle(model)
+  model.traverse((o) => {
+    if (o instanceof T.Mesh) {
+      o.castShadow = false
+      o.frustumCulled = false
+    }
+  })
+  const mixer = new T.AnimationMixer(model)
+  const clip = (name: string) => mixer.clipAction(T.AnimationClip.findByName(animations, name)!)
+  const idle = clip('Idle'),
+    walk = clip('Walk')
+  let active = idle.play(),
+    path: Point[] = []
+  const pos = model.position
+  function place(p: Plan, spawn: boolean) {
+    path = []
+    const q = spawn ? spot(p, 0, -1) : { x: 0, z: 7.5 }
+    pos.set(q.x, spawn ? 0.21 : 0.06, q.z)
+    model.rotation.y = spawn ? (p.turn * Math.PI) / 2 : Math.PI - 0.44
+  }
+  function move(p: Plan, q: Point, inside: boolean) {
+    path = route(p, { x: Math.round(pos.x * 2) / 2, z: Math.round(pos.z * 2) / 2 }, q, inside)
+    return !!path.length
+  }
+  function update(dt: number, p: Plan, inside: boolean, keys: Set<string>) {
+    const dx = Number(keys.has('d')) - Number(keys.has('a')),
+      dz = Number(keys.has('s')) - Number(keys.has('w'))
+    if (dx || dz) path = []
+    const q = dx || dz ? { x: pos.x + dx, z: pos.z + dz } : path[0]
+    const moving = q && advance(q, dt, p, inside)
+    const next = moving ? walk : idle
+    if (next !== active) {
+      active.fadeOut(0.16)
+      active = next.reset().fadeIn(0.16).play()
+    }
+    mixer.update(dt)
+  }
+  function advance(q: Point, dt: number, p: Plan, inside: boolean) {
+    const d = distance(pos, q),
+      f = Math.min(1, (1.13 * dt) / Math.max(d, 0.0001))
+    const x = pos.x + (q.x - pos.x) * f,
+      z = pos.z + (q.z - pos.z) * f
+    if (!walkable(p, { x, z }, inside)) {
+      path = []
+      return false
+    }
+    if (d > 0.001) model.rotation.y = Math.atan2(q.x - pos.x, q.z - pos.z)
+    const r = local(p, { x, z })
+    pos.set(x, Math.abs(r.x) < 2 && Math.abs(r.z) < 2.6 ? 0.21 : 0.056, z)
+    if (f === 1) path.shift()
+    return true
+  }
+  return { model, move, place, update }
+}

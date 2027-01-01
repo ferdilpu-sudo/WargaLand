@@ -1,0 +1,39 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+export function cameraFor(canvas: HTMLCanvasElement) {
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 3000)
+  const orbit = new OrbitControls(camera, canvas)
+  orbit.enablePan = false
+  orbit.mouseButtons.LEFT = null
+  orbit.touches.ONE = null
+  orbit.minPolarAngle = 0.25
+  orbit.maxPolarAngle = 1.38
+  orbit.minZoom = 0.68
+  orbit.maxZoom = 2.6
+  let far = false
+  function resize() {
+    const w = innerWidth,
+      h = innerHeight,
+      mobile = w <= 720
+    const view = far ? 1100 : Math.max(18, (23 * h) / w)
+    const dw = (w / h) * view
+    Object.assign(camera, { left: -dw / 2, right: dw / 2, top: view / 2, bottom: -view / 2 })
+    camera.setViewOffset(w, h, mobile ? 0 : -Math.min(184, w * 0.16), mobile ? h * 0.121 : 0, w, h)
+    camera.updateProjectionMatrix()
+  }
+  function focus(angle: number, overview = false, street = false, room?: { cx: number; cz: number }) {
+    far = overview
+    const distance = far ? 1600 : 48
+    orbit.target.set(room?.cx ?? 0, far ? 0 : 1, room?.cz ?? 0)
+    camera.position
+      .set(Math.sin(angle), far ? 1.76 : street ? 0.31 : 0.92, Math.cos(angle))
+      .normalize()
+      .multiplyScalar(distance)
+      .add(orbit.target)
+    camera.zoom = room ? 2.25 : street ? 1.48 : 1
+    resize()
+    orbit.update()
+  }
+  focus(0.55)
+  return { camera, orbit, focus, resize }
+}

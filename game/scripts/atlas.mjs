@@ -1,3 +1,5 @@
+import sharp from 'sharp'
+import { neighborhood } from './region.mjs'
 import fs from 'node:fs'
 const root = '../ASSETS/World/Bali/'
 const bytes = fs.readFileSync(root + 'Bali.glb')
@@ -28,7 +30,7 @@ for (const mesh of doc.meshes.filter((m) => ['DEMNAS', 'Perairan'].includes(m.na
   }
 }
 const grid = [],
-  span = 40
+  span = 84
 let best = Infinity,
   center = 0
 for (let i = 0; i < field.length; i += 3) {
@@ -38,13 +40,28 @@ for (let i = 0; i < field.length; i += 3) {
     center = i / 3
   }
 }
+const texture = sharp(block(doc.images[0].bufferView))
+const { width, height } = await texture.metadata()
+const left = Math.floor((((center % (cols + 1)) - span) / cols) * width)
+const top = Math.floor(((Math.floor(center / (cols + 1)) - span) * height) / rows)
+const crop = {
+  left,
+  top,
+  width: Math.ceil((2 * span * width) / cols) + 2,
+  height: Math.ceil((2 * span * height) / rows) + 2,
+}
 for (let y = -span; y <= span; y++)
   for (let x = -span; x <= span; x++) {
     const j = center + x + y * (cols + 1)
-    grid.push(...field.subarray(3 * j, 3 * j + 3), (j % (cols + 1)) / cols, Math.floor(j / (cols + 1)) / rows)
+    grid.push(
+      ...field.subarray(3 * j, 3 * j + 3),
+      (((j % (cols + 1)) * width) / cols - left) / crop.width,
+      ((Math.floor(j / (cols + 1)) * height) / rows - top) / crop.height,
+    )
   }
 fs.mkdirSync('public', { recursive: true })
 fs.writeFileSync('public/tejakula.bin', Buffer.from(new Float32Array(grid).buffer))
-fs.writeFileSync('public/bali.jpg', block(doc.images[0].bufferView))
+await texture.extract(crop).jpeg({ quality: 94 }).toFile('public/bali.jpg')
+fs.writeFileSync('public/region.bin', neighborhood(doc, block, read, site.position))
 fs.writeFileSync('public/site.json', JSON.stringify({ site, span, places }))
 fs.copyFileSync('../ASSETS/Female/WargaLand_Female_30.glb', 'public/warga.glb')
