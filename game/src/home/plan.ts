@@ -17,12 +17,35 @@ export function bounds(p: Plan) {
 }
 // Every rotation has a perimeter path to the street and a clear central aisle.
 // Only the two middle door slots are editable. Furniture stays at the back corners.
+const legal = { left: 1, right: 11, back: 1, front: 14 }
+
+export function fit(p: Plan, preview = false): Plan {
+  const { w, d } = bounds(p)
+  const area = preview ? { left: 0, right: 12, back: 0, front: 16 } : legal
+  return {
+    ...p,
+    x: Math.max(area.left, Math.min(p.x, area.right - w)),
+    z: Math.max(area.back, Math.min(p.z, area.front - d)),
+  }
+}
+
 export function issue(p: Plan) {
-  const { w, front } = bounds(p)
-  if (p.x < 1 || p.x + w > 11) return 'Sisakan satu petak di samping.'
-  if (p.z < 1) return 'Sisakan satu petak di belakang.'
-  if (front < 2) return 'Sisakan dua petak di depan.'
-  return ''
+  const next = fit(p)
+  const errors = []
+  if (next.x !== p.x) errors.push('Sisakan satu petak di ' + (p.x < next.x ? 'kiri.' : 'kanan.'))
+  if (next.z !== p.z)
+    errors.push(p.z < next.z ? 'Sisakan satu petak di belakang.' : 'Sisakan dua petak di depan.')
+  return errors.join(' ')
+}
+
+export function conflicts(p: Plan) {
+  const { w, d } = bounds(p)
+  const cells = []
+  for (let x = p.x; x < p.x + w; x++)
+    for (let z = p.z; z < p.z + d; z++) {
+      if (x < legal.left || x >= legal.right || z < legal.back || z >= legal.front) cells.push({ x, z })
+    }
+  return cells
 }
 export function validate(value: unknown): Plan {
   check(value && typeof value === 'object')
