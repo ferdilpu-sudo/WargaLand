@@ -64,4 +64,3 @@ fs.writeFileSync('public/tejakula.bin', Buffer.from(new Float32Array(grid).buffe
 await texture.extract(crop).jpeg({ quality: 94 }).toFile('public/bali.jpg')
 fs.writeFileSync('public/region.bin', neighborhood(doc, block, read, site.position))
 fs.writeFileSync('public/site.json', JSON.stringify({ site, span, places }))
-fs.copyFileSync('../ASSETS/Female/WargaLand_Female_30.glb', 'public/warga.glb')
