@@ -149,3 +149,18 @@
 .tour main p {
   margin: 0;
 }
+.live main {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.live main .row {
+  margin: 0;
+}
+.live #population {
+  font-weight: 900;
+}
+.live #population::before {
+  content: '● ';
+  color: #bb8000;
+}

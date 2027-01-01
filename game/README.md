@@ -51,3 +51,9 @@ npm run tour
 Masing-masing menguji kamera bergerak selama lima menit. Gunakan satu pengukuran dalam satu waktu. Hasil JSON dan gambar tersimpan sebagai tour-mobile atau tour-desktop. Gunakan RESULT untuk mengganti awalan nama. SECONDS_TO_TEST dapat mempersingkat uji awal. Uji singkat belum memenuhi durasi GDD. Skrip mengembalikan kode keluar gagal bila rata-rata di bawah 30 FPS, kamera tidak bergerak atau ada error browser.
 
 [Pengukuran Update 03](docs/p0-03.md)
+
+## Jalan bersama · P0 Update 04
+
+Di aplikasi online, tetapkan titik pulang di kasur lalu pilih **Peta → Jalan bersama · online**. Avatar kuning milikmu. Tekan ← atau → untuk terus berjalan dan **Diam** untuk berhenti. Di desktop bisa juga menahan A atau D. **Keluar** menutup sesi jalan. Rumah yang ditampilkan berasal dari kavling dengan titik pulang. HTML offline tetap menyediakan tur contoh saja.
+
+Setelah `npm run build`, jalankan `npm run active -- --mobile` dari game/ untuk uji lima menit. Hapus argumen `--mobile` untuk viewport desktop. Perintah menjalankan Wrangler lokal di port 8796 dengan D1 sementara. Satu Chromium dan 29 klien WebSocket memakai API permainan untuk membuat rumah, masuk dan berjalan. Gunakan `RESULT=/tmp/kampung` untuk nama keluaran JSON dan JPEG. Jalankan terpisah dari build dan tes lain untuk menghindari perebutan CPU. [Metode dan hasil](docs/p0-04.md).

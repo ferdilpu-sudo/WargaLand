@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { paints, frames, initial, bounds } from '../home/plan.ts'
-import { offset } from './atlas.ts'
+import { offset, type Exterior } from '../home/street.ts'
 
 // Read-only examples. No address is claimed or populated in the save.
 export const examples = Array.from({ length: 30 }, (_, i) => ({
   id: i + 1,
+  ridge: 0,
   ...offset(i + 1),
   plan: { ...initial, x: 3 + ((i * 7) % 3), z: 3 + ((i * 7) % 5), frame: i % 3, door: 1 + (i % 2) },
   paint: paints[(i * 7 + Math.floor(i / 3)) % 3],
@@ -48,7 +49,36 @@ function batch() {
   }
   return { face, pad, finish }
 }
-function cottage({ face, pad }: ReturnType<typeof batch>, lot: (typeof examples)[number]) {
+function cottage(k: ReturnType<typeof batch>, lot: (typeof examples)[number]) {
+  const { cx, cz } = bounds(lot.plan)
+  const x = lot.x + cx,
+    z = lot.z + cz
+  const rotate =
+    (angle: number): Face =>
+    (color, ...vertices) => {
+      const c = Math.cos(angle),
+        s = Math.sin(angle)
+      k.face(
+        color,
+        ...vertices.map(([a, h, b]): Point => [
+          x + (a - x) * c + (b - z) * s,
+          h,
+          z + (b - z) * c - (a - x) * s,
+        ]),
+      )
+    }
+  const face = rotate((lot.plan.turn * Math.PI) / 2)
+  const pad: Pad = (color, a, b, w, d, h = 0) =>
+    face(
+      color,
+      [a - w / 2, h, b - d / 2],
+      [a - w / 2, h, b + d / 2],
+      [a + w / 2, h, b + d / 2],
+      [a + w / 2, h, b - d / 2],
+    )
+  drawHouse(face, pad, lot)
+}
+function drawHouse(face: Face, pad: Pad, lot: (typeof examples)[number]) {
   const { cx, cz } = bounds(lot.plan)
   const x = lot.x + cx,
     z = lot.z + cz,
@@ -60,7 +90,7 @@ function cottage({ face, pad }: ReturnType<typeof batch>, lot: (typeof examples)
   const shade = new T.Color(lot.paint).multiplyScalar(0.56).getHex()
   pad(0x719548, x + 0.8, z - 0.6, 5.8, 6.5, 0.04)
   const door = x + lot.plan.door - 1.5
-  pad(0xefd396, door, (front + lot.z + 8) / 2, 1.1, lot.z + 8 - front, 0.06)
+  if (!lot.plan.turn) pad(0xefd396, door, (front + lot.z + 8) / 2, 1.1, lot.z + 8 - front, 0.06)
   for (const a of [front, back]) {
     face(lot.paint, [left, 0, a], [right, 0, a], [right, h, a], [left, h, a])
     face(0xdfa465, [left, h, a], [right, h, a], [x, 4.1, a])
@@ -106,7 +136,8 @@ function tree({ face, pad }: ReturnType<typeof batch>, x: number, z: number, r: 
     face(0x276345, b, a, [x, 0, z])
   }
 }
-export function district() {
+export function district(homes?: Exterior[]) {
+  const lots = homes?.map((home) => ({ ...home, ...offset(home.id), paint: paints[home.paint] })) ?? examples
   const k = batch()
   k.pad(0x89b454, 0, 0, 700, 700, -0.2)
   for (const z of [-24, 0, 24]) {
@@ -114,7 +145,7 @@ export function district() {
     k.pad(0xce9461, 0, z + 11, 150, 4.4, 0)
   }
   for (const x of [-73, 73]) k.pad(0xcd935e, x, 0, 4, 80, 0.02)
-  for (const lot of examples) {
+  for (const lot of lots) {
     const { x, z, plan, id } = lot
     k.pad(id % 2 ? 0xb6cd67 : 0xa8c860, x, z, 12, 16, 0.02)
     k.pad(0xb47340, x + bounds(plan).cx + plan.door - 1.5, z + 8.4, 1.7, 1, 0.08)

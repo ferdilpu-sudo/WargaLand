@@ -26,7 +26,7 @@ import {
 } from 'lucide'
 import { address, price, type State } from '../home/state.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
-export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest' | 'tour'
+export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest' | 'tour' | 'live'
 export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
 export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
 export function button(key: string, label: string, style = '', disabled = false) {
@@ -158,7 +158,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
       return project(s)
   }
 }
-function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
+function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean) {
   switch (screen) {
     case 'bag':
       return storage(s) + avatarChoice(s)
@@ -173,6 +173,15 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
           : '<h1>Pulang</h1><p>Klaim kavling, bangun rumah, tetapkan kasur, lalu pilih cara memakai enam singkong.</p>') +
         button('house', 'Kembali', 'link')
       )
+    case 'live':
+      return (
+        '<p id="population">Menghubungkan…</p><div class="row">' +
+        button('west', '←') +
+        button('halt', 'Diam') +
+        button('east', '→') +
+        '</div>' +
+        button('house', 'Keluar', 'primary')
+      )
     case 'tour':
       return (
         '<h1>Tur Tejakula</h1><p>30 rumah contoh · 3 jalan</p>' + button('house', 'Akhiri tur', 'primary')
@@ -180,6 +189,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
     case 'map':
       return (
         '<h1>Tejakula</h1><p>Atlas Bali · pesisir utara. Gulir atau cubit untuk mengubah jarak pandang.</p><p>Elevasi BIG DEMNAS 1707-64 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p>' +
+        (s.spawn && online ? button('live', 'Jalan bersama · online', 'primary') : '') +
         button('tour', 'Tur 30 rumah', 'primary') +
         button('house', 'Kembali ke kavling')
       )
@@ -187,8 +197,9 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return tutorial(s, p, id, occupied)
   }
 }
-export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
-  document.body.classList.toggle('tour', screen === 'tour')
+export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false) {
+  document.body.classList.toggle('live', screen === 'live')
+  document.body.classList.toggle('tour', screen === 'tour' || screen === 'live')
   const pin = document.querySelector<HTMLElement>('#pin')!
   pin.hidden = screen !== 'map'
   pin.innerHTML = icon('map-pin') + address(id)
@@ -197,7 +208,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
   const root = document.querySelector('main')!
   root.innerHTML =
     `<div class="tag">${icon('map-pin')}${label}<span>${issue(p) ? 'Belum disimpan' : icon('cloud-check') + ' Tersimpan'}</span></div>` +
-    contents(screen, s, p, id, occupied)
+    contents(screen, s, p, id, occupied, online)
   for (const el of document.querySelectorAll('nav button'))
     el.classList.toggle('active', el.getAttribute('data-key') === screen)
   createIcons({

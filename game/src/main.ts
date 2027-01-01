@@ -1,3 +1,4 @@
+import { presence } from './presence.ts'
 import { placement } from './home/placement.ts'
 import './ui/style.css'
 import './ui/mobile.css'
@@ -21,6 +22,7 @@ function notify(text: string) {
   timer = window.setTimeout(() => (el.hidden = true), 3600)
 }
 const view = world(canvas, notify)
+const room = presence(canvas, view.tour, view.keys, api.connect)
 let state = start(),
   draft = state.plan,
   screen: Screen = 'house',
@@ -32,7 +34,7 @@ let busy = false,
 const history: Plan[] = []
 function draw() {
   view.draw(state, inside, plot)
-  panel(screen, state, draft, plot, occupied)
+  panel(screen, state, draft, plot, occupied, api.online)
 }
 function select(id: number) {
   const available = Array.from({ length: 30 }, (_, i) => 1 + ((id + 29 + i) % 30)).find(
@@ -157,8 +159,8 @@ function camera(key: string) {
 function dispatch(key: string, q?: Point, value = 0) {
   if (key === 'reload') return location.reload()
   if (!ready || busy) return
-  if (screen === 'tour') {
-    navigate(key)
+  if (['tour', 'live'].includes(screen)) {
+    steer(key)
     return
   }
   if (camera(key)) return
@@ -214,6 +216,7 @@ document.addEventListener('change', (e) => {
 window.addEventListener('online', () => void load())
 window.addEventListener('pagehide', (e) => {
   if (!e.persisted) {
+    room.stop()
     stop()
     view.dispose()
   }
@@ -221,8 +224,10 @@ window.addEventListener('pagehide', (e) => {
 void load(true)
 
 function navigate(key: string) {
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'tour'].includes(key)) {
-    view.tour(key === 'tour')
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'tour', 'live'].includes(key)) {
+    if (screen === 'live') room.stop()
+    view.tour.show(key === 'tour' || key === 'live')
+    if (key === 'live') room.start()
     if (screen === 'map' || key === 'map') view.map(key === 'map')
     if (screen === 'map' && key !== 'map' && inside) focusHouse()
     screen = key as Screen
@@ -238,4 +243,9 @@ function navigate(key: string) {
     return true
   }
   return false
+}
+
+function steer(key: string) {
+  if (key === 'west' || key === 'east' || key === 'halt') room.steer({ west: -1, east: 1, halt: 0 }[key])
+  else navigate(key)
 }

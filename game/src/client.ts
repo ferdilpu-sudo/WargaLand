@@ -16,6 +16,12 @@ export function connection() {
   }
   const read = () => post<Snapshot>('state')
   return {
+    online: true,
+    connect() {
+      const url = new URL('/api/room', location.href)
+      url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+      return new WebSocket(url, ['pulang', writer])
+    },
     async start() {
       writer = (await post<{ writer: string }>('start')).writer
       return read()

@@ -1,8 +1,6 @@
+import { offset } from '../home/street.ts'
 import * as T from 'three'
 type Site = { site: { position: number[] }; span: number }
-export function offset(id: number) {
-  return { x: (((id - 1) % 10) - 4.5) * 14, z: (Math.floor((id - 1) / 10) - 1) * 24 }
-}
 export async function atlas() {
   const [meta, buffer, map, region] = await Promise.all([
     fetch('/site.json').then((r) => r.json() as Promise<Site>),

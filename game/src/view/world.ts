@@ -53,7 +53,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     people.close()
     cleanup(loop.stop, cam, release, scene, renderer)
   }
-  return { tour: loop.show, draw, map, cam, keys, click, player: people.player, dispose: disposeWorld }
+  return { tour: loop.tour, draw, map, cam, keys, click, player: people.player, dispose: disposeWorld }
 }
 function cleanup(
   stop: () => void,
@@ -122,7 +122,7 @@ function animate(
     cache.dispose()
     window.removeEventListener('resize', resize)
   }
-  return { stop, show: tour.show }
+  return { stop, tour }
 }
 
 function setup(canvas: HTMLCanvasElement) {
