@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test'
+test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+test('setback preview, cancel, correct, reload and resume construction', async ({ page }, info) => {
+  const commands: string[] = []
+  page.on('request', (r) => {
+    if (r.url().endsWith('/api/action')) commands.push(r.postDataJSON().action)
+  })
+  await page.goto('/')
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  const tap = async (key: string) => {
+    await page
+      .locator('[data-key=' + key + ']')
+      .last()
+      .tap()
+    await expect(page.locator('body')).not.toHaveClass(/busy/)
+  }
+  await page.locator('[data-select=plot]').selectOption('16')
+  for (const k of ['claim', 'front', 'down', 'showConflict']) await tap(k)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('4 petak bergaris')
+  await page.keyboard.press('r')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Kembali' }).tap()
+  await expect(page.locator('[data-key=review]')).toBeDisabled()
+  await expect(page.locator('[data-key=skip]')).toBeDisabled()
+  await tap('undo')
+  await expect(page.locator('[data-key=review]')).toBeEnabled()
+  for (const k of ['down', 'down', 'rotate', 'showConflict']) await tap(k)
+  await expect(dialog).toContainText('5 petak bergaris')
+  await expect(dialog.locator('rect[fill="url(#stripes)"]')).toHaveCount(5)
+  expect(commands).toEqual(['claim', 'edit'])
+  await page.screenshot({ path: info.outputPath('setback.png') })
+  await tap('fit')
+  await expect(dialog).toHaveCount(0)
+  expect(commands).toEqual(['claim', 'edit', 'edit'])
+  const loaded = page.waitForResponse((r) => r.url().endsWith('/api/start'))
+  await page.reload()
+  expect((await (await loaded).json()).state.plan).toMatchObject({ x: 4, z: 10, turn: 1 })
+  await expect(page.locator('main')).toContainText('Halaman depan 2 m')
+  await tap('review')
+  await tap('confirm')
+  await expect(page.locator('main h1')).toHaveText('Tandai fondasi')
+})

@@ -25,6 +25,7 @@ import {
   CloudCheck,
 } from 'lucide'
 import { address, price, type State } from '../home/state.ts'
+import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest' | 'tour' | 'live'
 export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
@@ -71,7 +72,7 @@ function draft(p: Plan) {
  <div class="row">${button('front', 'Dekat jalan')}${button('back', 'Agak mundur')}${button('rotate', icon('rotate-cw') + 'Putar')}</div>
  <div class="row">${['left', 'up', 'down', 'right'].map((d) => button(d, icon('arrow-' + d))).join('')}${button('undo', icon('undo-2'))}</div>
  <div class="row">${options(['Pintu kiri', 'Pintu kanan'], p.door - 1, 'door')}${options(['Kusen hijau', 'Kusen kayu', 'Kusen biru'], p.frame, 'frame')}</div>
- ${error ? '<p class="error">' + error + '</p>' : ''}
+ ${error ? '<p role="alert" class="error">' + error + '</p>' + button('showConflict', 'Tunjukkan') + conflictDialog(p) : ''}
  ${button('review', 'Periksa biaya · Rp0', 'primary', !!error)}${button('skip', 'Lewati dan bangun otomatis · Rp0', 'link', !!error)}`
 }
 const review = `<h1>Periksa biaya</h1><p>Rumah 20 m², satu pintu, dua jendela, kasur dan peti. Tanpa tambahan. Denah dikunci saat disetujui.</p><div class="stats">Paket awal Rp0 · Saldo akhir Rp0</div>${button('confirm', 'Setujui & mulai', 'primary')}${button('house', 'Ubah denah', 'link')}`

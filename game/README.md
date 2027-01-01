@@ -65,3 +65,7 @@ Saat jaringan kembali, Jalan bersama membuka ulang koneksi dan avatar menunggu d
 ## Waktu masuk · Update 06
 
 Sesudah build, jalankan `npm run e2e -- tests/startup.spec.ts --repeat-each=3`. Enam percobaan mengukur waktu sampai avatar tampil dan Agenda merespons sentuhan pada 10 Mbps. [Metode, batas dan hasil](docs/p0-06.md).
+
+## Batas kavling · Update 07
+
+Di **Atur rumah inti**, pilih **Dekat jalan** lalu geser satu petak ke depan. Tekan **Tunjukkan** untuk melihat petak bergaris. **Kembali** menutup denah, sedangkan **Geser & simpan** memindahkan rumah ke posisi terdekat yang sah. [Aturan dan pengujian](docs/p0-07.md).

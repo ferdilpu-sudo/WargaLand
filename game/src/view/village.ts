@@ -1,6 +1,6 @@
 import { kit, type Kit } from './kit.ts'
 import type { Plan } from '../home/plan.ts'
-import { bounds, spot } from '../home/plan.ts'
+import { bounds, conflicts, spot } from '../home/plan.ts'
 const greens = [0x7aaf43, 0x458746, 0xa8c74c, 0x43875a]
 function palm({ part }: Kit, x: number, z: number, h: number) {
   part('stem', 0x9e6b42, x, h / 2, z, 0.38, h, 0.4)
@@ -103,6 +103,10 @@ export function yard(p: Plan, editing: boolean) {
     door = spot(p, p.door - 1.5, 3.1)
   const { cx, cz, w } = bounds(p)
   if (editing) {
+    for (const { x, z } of conflicts(p)) {
+      for (const offset of [-0.24, 0, 0.24])
+        box(0xfff3b0, x - 5.5 + offset, 0.215, z - 7.5, 0.102, 0.025, 0.84, 0, 0.38)
+    }
     for (let i = -8; i <= 8; i++) box(0xf6f5ce, 0, 0.011, i, 12, 0.012, 0.023)
     for (let i = -6; i <= 6; i++) box(0xf6f5ce, i, 0.011, 0, 0.023, 0.012, 16)
   }

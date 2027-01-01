@@ -91,8 +91,10 @@ export function house(state: State, plan: Plan, inside: boolean) {
     preview = step <= 1
   const open = inside && step >= 6
   base(k, plan, step, preview)
-  if (preview || step >= 4) walls(k, plan, step === 4 || step === 5 ? 0xd8cdb9 : paints[state.paint], open)
-  if (!open && (preview || step >= 5)) roof(k, state.ridge)
+  const invalid = preview && !!issue(plan)
+  if (!invalid && (preview || step >= 4))
+    walls(k, plan, step === 4 || step === 5 ? 0xd8cdb9 : paints[state.paint], open)
+  if (!invalid && !open && (preview || step >= 5)) roof(k, state.ridge)
   if (open) furnish(k)
   const g = k.finish()
   g.position.set(cx, 0, cz)

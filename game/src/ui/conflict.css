@@ -1,0 +1,28 @@
+#conflict {
+  color: #193e36;
+  background: var(--cream);
+  border: none;
+  border-radius: 24px;
+  padding: 20px;
+  width: min(390px, 90vw);
+  max-height: 90dvh;
+  box-sizing: border-box;
+}
+#conflict::backdrop {
+  background: #0d2b26ae;
+}
+#conflict h2 {
+  margin: 0;
+}
+#conflict svg {
+  display: block;
+  width: 100%;
+  height: min(40dvh, 330px);
+  margin: auto;
+}
+#conflict .row {
+  display: flex;
+}
+#conflict .primary {
+  flex: 1.6;
+}

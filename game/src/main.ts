@@ -8,7 +8,7 @@ import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
 import { api, Refused } from './client.ts'
 import { start, type Command } from './home/state.ts'
-import { bounds, issue, type Plan } from './home/plan.ts'
+import { bounds, fit, issue, type Plan } from './home/plan.ts'
 import type { Point } from './home/walk.ts'
 
 const canvas = document.querySelector('canvas')!
@@ -89,12 +89,18 @@ async function send(command: Command) {
     busy = false
   }
 }
-function edit(p: Plan) {
+function edit(candidate: Plan) {
+  const p = fit(candidate, true)
   draft = p
   if (issue(p)) {
     panel(screen, state, p, plot, occupied)
+    document.querySelector('[data-key="showConflict"]')?.scrollIntoView({ block: 'nearest' })
     view.draw({ ...state, plan: p }, false, plot)
     return
+  }
+  if ((Object.keys(state.plan) as (keyof Plan)[]).every((key) => p[key] === state.plan[key])) {
+    draft = state.plan
+    return draw()
   }
   void send({ action: 'edit', value: p })
 }
@@ -188,18 +194,25 @@ function choose(key: string, value: number) {
   }
 }
 function revise(key: string, value: number) {
-  if (state.stage === 'draft' && screen === 'house') {
-    if (key === 'undo') {
-      const prev = issue(draft) ? state.plan : history.pop()
-      if (prev) {
-        draft = prev
-        void send({ action: 'edit', value: prev }).then(() => history.pop())
-      }
-      return
-    }
-    const next = change(draft, key, value)
-    if (next) return edit(next)
+  if (key === 'showConflict') return document.querySelector<HTMLDialogElement>('#conflict')?.showModal()
+  if (key === 'fit') {
+    document.querySelector<HTMLDialogElement>('#conflict')?.close()
+    return edit(fit(draft))
   }
+  if (key === 'undo' && issue(draft)) {
+    draft = state.plan
+    return draw()
+  }
+  if (key === 'undo') {
+    const prev = history.pop()
+    if (prev) {
+      draft = prev
+      void send({ action: 'edit', value: prev }).then(() => history.pop())
+    }
+    return
+  }
+  const next = change(draft, key, value)
+  if (next) return edit(next)
   const action = command(key)
   if (action) void send(action)
 }
