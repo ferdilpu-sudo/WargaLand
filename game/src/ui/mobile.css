@@ -107,3 +107,21 @@
     font-size: 22px;
   }
 }
+#pin:not([hidden]) {
+  position: fixed;
+  top: 50%;
+  left: calc(50% + min(184px, 16vw));
+  transform: translate(-50%, -100%);
+  background: #fffbee;
+  box-shadow: 0 3px 14px #173c2844;
+  border-bottom: 4px solid #df6126;
+}
+#pin[hidden] {
+  display: none;
+}
+@media (max-width: 720px) {
+  #pin:not([hidden]) {
+    top: 37.9%;
+    left: 50%;
+  }
+}

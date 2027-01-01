@@ -1,15 +1,37 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pulang · WargaLand</title><link rel="icon" href="data:,"></head>
-<body>
-<canvas id="world" aria-label="Kampung Tejakula, Bali"></canvas>
-<header>
-<div class="badge"><b><i data-lucide="house"></i></b><div>WargaLand<small>Tejakula · Bali</small></div></div>
-<div class="badge money"><i data-lucide="coins"></i><span id="cash">Rp0</span></div>
-</header>
-<main id="panel" aria-live="polite"><h1>Menyiapkan kampung…</h1></main>
-<aside><button data-key="e" title="Putar kamera" aria-label="Putar kamera"><i data-lucide="rotate-cw"></i></button><button data-key="street" title="Dari jalan" aria-label="Dari jalan"><i data-lucide="eye"></i></button><button data-key="camera" title="Atur ulang" aria-label="Atur ulang"><i data-lucide="scan"></i></button></aside>
-<nav><button data-key="bag"><i data-lucide="backpack"></i>Tas</button><button data-key="house"><i data-lucide="house"></i>Rumah</button><button data-key="agenda"><i data-lucide="book-open"></i>Agenda</button><button data-key="map"><i data-lucide="map"></i>Peta</button></nav>
-<div id="notice" role="status" hidden></div>
-<script type="module" src="/src/main.ts"></script>
-</body></html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Pulang · WargaLand</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="world" aria-label="Kampung Tejakula, Bali"></canvas>
+    <header>
+      <div class="badge">
+        <b><i data-lucide="house"></i></b>
+        <div>WargaLand<small>Tejakula · Bali</small></div>
+      </div>
+      <div class="badge money"><i data-lucide="coins"></i><span id="cash">Rp0</span></div>
+    </header>
+    <button id="pin" data-key="house" hidden></button>
+    <main id="panel" aria-live="polite"><h1>Menyiapkan kampung…</h1></main>
+    <aside>
+      <button data-key="e" title="Putar kamera" aria-label="Putar kamera">
+        <i data-lucide="rotate-cw"></i></button
+      ><button data-key="street" title="Dari jalan" aria-label="Dari jalan"><i data-lucide="eye"></i></button
+      ><button data-key="camera" title="Atur ulang" aria-label="Atur ulang">
+        <i data-lucide="scan"></i>
+      </button>
+    </aside>
+    <nav>
+      <button data-key="bag"><i data-lucide="backpack"></i>Tas</button
+      ><button data-key="house"><i data-lucide="house"></i>Rumah</button
+      ><button data-key="agenda"><i data-lucide="book-open"></i>Agenda</button
+      ><button data-key="map"><i data-lucide="map"></i>Peta</button>
+    </nav>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

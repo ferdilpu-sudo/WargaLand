@@ -7,6 +7,7 @@ async function enter(page: Page) {
   })
   await page.goto('/')
   await expect(page.getByRole('heading')).toHaveText('Pilih kavlingmu')
+  await expect(page.locator('canvas[data-avatar=ready][data-atlas=ready]')).toBeVisible()
   return errors
 }
 function controls(page: Page, touch = false) {
@@ -61,6 +62,7 @@ test.describe('touch', () => {
     await page.screenshot({ path: info.outputPath('mobile.jpg') })
     await tap('map')
     await expect(page.locator('main')).toContainText('Atlas Bali')
+    await expect(page.locator('#pin')).toBeVisible()
     await page.screenshot({ path: info.outputPath('bali.jpg') })
     await tap('house')
     await tap('claim')

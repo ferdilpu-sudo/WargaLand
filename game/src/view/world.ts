@@ -17,7 +17,8 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     ended = false
   let terrain: Awaited<ReturnType<typeof atlas>> | undefined,
     player: Awaited<ReturnType<typeof actor>> | undefined
-  let lot = new T.Group()
+  let lot = new T.Group(),
+    selected = 1
   const keys = new Set<string>()
   loadAssets(
     localWorld,
@@ -25,19 +26,24 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     () => ended,
     notify,
     (a) => {
+      canvas.dataset.avatar = 'ready'
       player = a
       a.place(state.plan, inside && state.spawn)
     },
     (t) => {
+      canvas.dataset.atlas = 'ready'
       terrain = t
       t.town.visible = far
-      t.center(state.plot ?? 1)
+      t.center(selected)
     },
   )
   function draw(s: State, interior: boolean, plot: number) {
+    if (s === state && interior === inside && selected === plot) return
+    selected = plot
     const reset = interior !== inside || s.spawn !== state.spawn || s.stage === 'draft'
     state = s
     inside = interior
+    localWorld.surrounding.visible = !inside
     dispose(lot)
     lot = new T.Group()
     lot.add(house(s, s.plan, inside), yard(s.plan, s.stage === 'draft'))
@@ -52,22 +58,14 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     scene.fog = far ? null : fog
     cam.focus(far ? 0 : 0.55, far)
   }
-  function click(q: Point) {
-    const r = local(state.plan, q)
-    if (inside && r.z < 0 && Math.abs(r.x) < 2 && r.z > -2.6) return r.x > 0 ? 'chest' : 'bed'
-    if (!player?.move(state.plan, q, inside)) notify('Pilih jalan kosong di dalam pagar.')
-  }
-  const stop = animate(
-    () => player,
-    () => ({ state, inside, far }),
-    keys,
-    { renderer, scene, cam },
-  )
-  const close = () => {
+  const click = (q: Point) => interact(q, state, inside, player, notify)
+  const read = () => ({ state, inside, far })
+  const stop = animate(() => player, read, keys, { renderer, scene, cam })
+  function disposeWorld() {
     ended = true
     cleanup(stop, cam, release, scene, renderer)
   }
-  return { draw, map, cam, keys, click, dispose: close }
+  return { draw, map, cam, keys, click, dispose: disposeWorld }
 }
 function cleanup(
   stop: () => void,
@@ -145,10 +143,22 @@ function setup(canvas: HTMLCanvasElement) {
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
-  const release = light(scene),
+  const release = light(scene, Boolean(software)),
     cam = cameraFor(canvas),
     fog = scene.fog
   const localWorld = village()
   scene.add(localWorld)
   return { scene, cam, renderer, fog, release, localWorld }
+}
+
+function interact(
+  q: Point,
+  state: State,
+  inside: boolean,
+  player: Awaited<ReturnType<typeof actor>> | undefined,
+  notify: (msg: string) => void,
+) {
+  const r = local(state.plan, q)
+  if (inside && r.z < 0 && Math.abs(r.x) < 2 && r.z > -2.6) return r.x > 0 ? 'chest' : 'bed'
+  if (!player?.move(state.plan, q, inside)) notify('Pilih jalan kosong di dalam pagar.')
 }

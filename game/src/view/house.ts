@@ -103,6 +103,7 @@ function base({ box }: Kit, plan: Plan, step: number, preview: boolean) {
   const edge = issue(plan) ? 0xd03424 : 0xffe49a
   if (step === 2) {
     for (const side of [-1, 1]) {
+      for (const z of [-2.5, 2.5]) box(0xffbd18, side * 2, 0.105, z, 0.62, 0.08, 0.62)
       box(0xfffce0, side * 2, 0.07, 0, 0.09, 0.04, 5)
       box(0xfffce0, 0, 0.07, side * 2.5, 4, 0.04, 0.09)
     }
@@ -113,6 +114,7 @@ function base({ box }: Kit, plan: Plan, step: number, preview: boolean) {
       box(preview ? edge : 0xeab974, i - 1.5, 0.102, j - 2, 0.978, 0.2, 0.978)
     }
   box(0xb27d54, plan.door - 1.5, 0.06, 2.76, 1.16, 0.12, 0.55)
+  if (step === 3) box(0xffbd18, 0, 0.22, 2.5, 4, 0.08, 0.35)
   if (step === 3)
     for (const x of [-2, 2]) for (const z of [-2.5, 2.5]) box(wood, x, 1.43, z, 0.15, 2.86, 0.15)
 }

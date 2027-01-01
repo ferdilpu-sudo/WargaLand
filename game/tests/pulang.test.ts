@@ -1,8 +1,11 @@
+import { placement } from '../src/home/placement.ts'
 import { route } from '../src/home/walk.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { apply } from '../src/home/transition.ts'
 import { start } from '../src/home/state.ts'
 import { initial, validate, spot } from '../src/home/plan.ts'
@@ -56,8 +59,11 @@ test('skip, change plan for future, move items once', () => {
   }
   assert.deepEqual([s.goal, s.bag, s.chest, s.spawn], ['teras', 1, 5, true])
 })
-test('migration, unique lots and atomic receipt rollback', () => {
-  const db = new DatabaseSync(':memory:')
+test('migration, unique lots, atomic receipt rollback and disk recovery', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pulang-sqlite-'))
+  t.after(() => rmSync(dir, { recursive: true }))
+  const path = join(dir, 'save.sqlite')
+  const db = new DatabaseSync(path)
   db.exec(readFileSync('migrations/0001_pulang.sql', 'utf8'))
   const insert = db.prepare('INSERT INTO residents(account,writer,state,plot) VALUES(?,?,?,?)')
   const row = JSON.stringify({ ...start(), plot: 1 })
@@ -69,6 +75,12 @@ test('migration, unique lots and atomic receipt rollback', () => {
   assert.throws(() => write(2))
   assert.equal(db.prepare('SELECT version FROM residents').get()?.version, 1)
   db.close()
+  const reopened = new DatabaseSync(path)
+  const receipt = reopened.prepare('SELECT result FROM receipts WHERE account=?').get('a')
+  const saved = reopened.prepare('SELECT state FROM residents WHERE account=?').get('a')
+  assert.equal(receipt?.result, saved?.state)
+  assert.equal(JSON.parse(saved?.state as string).plot, 1)
+  reopened.close()
 })
 
 test('both doors have routes from gate to bed even at extreme setbacks', () => {
@@ -83,4 +95,16 @@ test('both doors have routes from gate to bed even at extreme setbacks', () => {
           assert.equal(route(p, gate, bed, false).length, 0)
         }
     }
+})
+test('foundation and panel taps respect house rotation', () => {
+  for (const turn of [0, 1, 2, 3]) {
+    const s = start()
+    s.plan.turn = turn
+    s.stage = 'foundation'
+    assert.equal(placement(s, spot(s.plan, -2, 2.5)), 'mark')
+    assert.equal(placement(s, spot(s.plan, 0, 0)), null)
+    s.stage = 'structure'
+    assert.equal(placement(s, spot(s.plan, 0, 2.5)), 'panel')
+    assert.equal(placement(s, spot(s.plan, 0, -2.5)), null)
+  }
 })

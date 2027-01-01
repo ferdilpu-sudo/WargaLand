@@ -52,6 +52,7 @@ function fence(k: Kit, x: number, z: number, count: number, side: boolean) {
 }
 export function village() {
   const k = kit(),
+    scenery = kit(),
     { box } = k
   box(0x87b354, 0, -0.32, 0, 100, 0.5, 92)
   box(0xb3cc68, 0, -0.044, 0, 12, 0.088, 16)
@@ -59,7 +60,7 @@ export function village() {
     const z = i * 24 + 11
     box(0xc49b72, 0, -0.036, z, 100, 0.065, 5)
     box(0x69a9a8, 0, -0.015, z - 2.77, 100, 0.07, 0.49)
-    for (const x of [-31, -18, -10, 11, 22, 35]) if (Math.abs(i) < 2) shop(k, x, z - 7)
+    for (const x of [-31, -18, -10, 11, 22, 35]) if (Math.abs(i) < 2) shop(scenery, x, z - 7)
   }
   for (let i = -5; i <= 5; i++) box(0xc99155, i * 0.36, 0.065, 8.24, 0.32, 0.13, 1.25)
   for (const x of [-6, 6]) fence(k, x, -8, 16, true)
@@ -72,9 +73,12 @@ export function village() {
     [7, 6, 5.7],
     [-9, 8, 4.4],
   ])
-    palm(k, x, z, h)
+    palm(scenery, x, z, h)
   plants(k)
-  return k.finish()
+  const area = k.finish(),
+    surrounding = scenery.finish()
+  area.add(surrounding)
+  return Object.assign(area, { surrounding })
 }
 function plants({ part }: Kit) {
   let seed = 170764

@@ -1,3 +1,4 @@
+import { placement } from './home/placement.ts'
 import './ui/style.css'
 import './ui/mobile.css'
 import { world } from './view/world.ts'
@@ -99,6 +100,9 @@ function target(q: Point) {
     const { w, d } = bounds(draft)
     return edit({ ...draft, x: Math.round(q.x + 6 - w / 2), z: Math.round(q.z + 8 - d / 2) })
   }
+  const match = screen === 'house' ? placement(state, q) : undefined
+  if (match === null) return notify('Ketuk tanda kuning pada denah.')
+  if (match) return void send({ action: match })
   const hit = view.click(q)
   if (hit === 'chest') dispatch('chest')
   if (hit === 'bed') notify(state.spawn ? 'Titik pulang aktif' : 'Tetapkan kasur melalui panel rumah.')

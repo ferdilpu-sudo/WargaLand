@@ -72,12 +72,12 @@ function project(s: State) {
   const actions = {
     foundation: [
       'Tandai fondasi',
-      'Cocokkan empat patok dengan sudut denah.',
+      'Ketuk satu sudut kuning untuk menempatkan keempat patok.',
       button('mark', 'Pasang patok', 'primary'),
     ],
     structure: [
       'Pasang struktur',
-      'Sambungkan panel ke tiang di tepi lantai.',
+      'Ketuk garis kuning untuk menyambungkan panel ke tiang.',
       button('panel', 'Pasang panel', 'primary'),
     ],
     roof: [
@@ -175,6 +175,9 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
   }
 }
 export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
+  const pin = document.querySelector<HTMLElement>('#pin')!
+  pin.hidden = screen !== 'map'
+  pin.innerHTML = icon('map-pin') + address(id)
   document.querySelector('#cash')!.textContent = rupiah(s.balance)
   const label = s.plot ? address(s.plot) : 'Pulang · 01'
   const root = document.querySelector('main')!
