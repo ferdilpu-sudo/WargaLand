@@ -6,13 +6,12 @@ import { world } from './view/world.ts'
 import { controls } from './view/input.ts'
 import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
-import { connection, Refused } from './client.ts'
+import { api, Refused } from './client.ts'
 import { start, type Command } from './home/state.ts'
 import { bounds, issue, type Plan } from './home/plan.ts'
 import type { Point } from './home/walk.ts'
 
-const api = connection(),
-  canvas = document.querySelector('canvas')!
+const canvas = document.querySelector('canvas')!
 let timer = 0
 function notify(text: string) {
   const el = document.querySelector<HTMLElement>('#notice')!

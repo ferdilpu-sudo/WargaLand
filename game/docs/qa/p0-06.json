@@ -1,0 +1,565 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "cacheDisabled": true,
+  "latencyMs": 150,
+  "bytesPerSecond": 1250000,
+  "before": [
+    {
+      "kind": "female",
+      "drawnMs": 4546,
+      "interactiveMs": 6282,
+      "requests": [
+        {
+          "path": "/assets/index-D0ETqWbW.js",
+          "start": 219,
+          "end": 560,
+          "bytes": 180997
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 219,
+          "end": 384,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 1520,
+          "end": 1719,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 1715,
+          "end": 1876,
+          "bytes": 369
+        },
+        {
+          "path": "/api/state",
+          "start": 2483,
+          "end": 2642,
+          "bytes": 463
+        },
+        {
+          "path": "/warga.glb",
+          "start": 2664,
+          "end": 3179,
+          "bytes": 400672
+        },
+        {
+          "path": "/kids.glb",
+          "start": 3296,
+          "end": 3839,
+          "bytes": 429496
+        }
+      ]
+    },
+    {
+      "kind": "male",
+      "drawnMs": 3056,
+      "interactiveMs": 3670,
+      "requests": [
+        {
+          "path": "/assets/index-D0ETqWbW.js",
+          "start": 217,
+          "end": 565,
+          "bytes": 180997
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 221,
+          "end": 392,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 424,
+          "end": 615,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 902,
+          "end": 1061,
+          "bytes": 369
+        },
+        {
+          "path": "/api/state",
+          "start": 1783,
+          "end": 1946,
+          "bytes": 467
+        },
+        {
+          "path": "/male.glb",
+          "start": 1957,
+          "end": 2550,
+          "bytes": 453284
+        }
+      ]
+    },
+    {
+      "kind": "female",
+      "drawnMs": 4368,
+      "interactiveMs": 5533,
+      "requests": [
+        {
+          "path": "/assets/index-D0ETqWbW.js",
+          "start": 225,
+          "end": 594,
+          "bytes": 180997
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 225,
+          "end": 387,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 402,
+          "end": 612,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 2132,
+          "end": 2295,
+          "bytes": 369
+        },
+        {
+          "path": "/api/state",
+          "start": 2976,
+          "end": 3139,
+          "bytes": 465
+        },
+        {
+          "path": "/warga.glb",
+          "start": 3152,
+          "end": 3653,
+          "bytes": 400672
+        },
+        {
+          "path": "/kids.glb",
+          "start": 3785,
+          "end": 4297,
+          "bytes": 429496
+        }
+      ]
+    },
+    {
+      "kind": "male",
+      "drawnMs": 2358,
+      "interactiveMs": 2889,
+      "requests": [
+        {
+          "path": "/assets/index-D0ETqWbW.js",
+          "start": 202,
+          "end": 549,
+          "bytes": 180997
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 203,
+          "end": 371,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 391,
+          "end": 600,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 817,
+          "end": 981,
+          "bytes": 369
+        },
+        {
+          "path": "/api/state",
+          "start": 1360,
+          "end": 1520,
+          "bytes": 469
+        },
+        {
+          "path": "/male.glb",
+          "start": 1535,
+          "end": 2090,
+          "bytes": 453284
+        }
+      ]
+    },
+    {
+      "kind": "female",
+      "drawnMs": 4056,
+      "interactiveMs": 5271,
+      "requests": [
+        {
+          "path": "/assets/index-D0ETqWbW.js",
+          "start": 326,
+          "end": 674,
+          "bytes": 180997
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 334,
+          "end": 499,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 518,
+          "end": 718,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 1943,
+          "end": 2102,
+          "bytes": 369
+        },
+        {
+          "path": "/api/state",
+          "start": 2472,
+          "end": 2632,
+          "bytes": 467
+        },
+        {
+          "path": "/warga.glb",
+          "start": 2649,
+          "end": 3150,
+          "bytes": 400672
+        },
+        {
+          "path": "/kids.glb",
+          "start": 3296,
+          "end": 3856,
+          "bytes": 429496
+        }
+      ]
+    },
+    {
+      "kind": "male",
+      "drawnMs": 2451,
+      "interactiveMs": 3558,
+      "requests": [
+        {
+          "path": "/assets/index-D0ETqWbW.js",
+          "start": 210,
+          "end": 525,
+          "bytes": 180997
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 213,
+          "end": 371,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 385,
+          "end": 570,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 859,
+          "end": 1017,
+          "bytes": 369
+        },
+        {
+          "path": "/api/state",
+          "start": 1348,
+          "end": 1505,
+          "bytes": 471
+        },
+        {
+          "path": "/male.glb",
+          "start": 1524,
+          "end": 2070,
+          "bytes": 453284
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "kind": "female",
+      "drawnMs": 3271,
+      "interactiveMs": 4891,
+      "requests": [
+        {
+          "path": "/assets/index-BRQGk9CL.js",
+          "start": 300,
+          "end": 471,
+          "bytes": 1906
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 301,
+          "end": 470,
+          "bytes": 2151
+        },
+        {
+          "path": "/api/start",
+          "start": 490,
+          "end": 654,
+          "bytes": 499
+        },
+        {
+          "path": "/assets/main-CY5JtA_Z.js",
+          "start": 496,
+          "end": 863,
+          "bytes": 180395
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 508,
+          "end": 728,
+          "bytes": 39428
+        },
+        {
+          "path": "/warga.glb",
+          "start": 660,
+          "end": 1200,
+          "bytes": 400672
+        },
+        {
+          "path": "/kids.glb",
+          "start": 3267,
+          "end": 3791,
+          "bytes": 429496
+        }
+      ]
+    },
+    {
+      "kind": "male",
+      "drawnMs": 1942,
+      "interactiveMs": 2650,
+      "requests": [
+        {
+          "path": "/assets/index-BRQGk9CL.js",
+          "start": 243,
+          "end": 421,
+          "bytes": 1906
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 245,
+          "end": 431,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 470,
+          "end": 663,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 568,
+          "end": 728,
+          "bytes": 503
+        },
+        {
+          "path": "/assets/main-CY5JtA_Z.js",
+          "start": 570,
+          "end": 897,
+          "bytes": 180395
+        },
+        {
+          "path": "/male.glb",
+          "start": 740,
+          "end": 1289,
+          "bytes": 453284
+        }
+      ]
+    },
+    {
+      "kind": "female",
+      "drawnMs": 3310,
+      "interactiveMs": 4702,
+      "requests": [
+        {
+          "path": "/assets/index-BRQGk9CL.js",
+          "start": 341,
+          "end": 503,
+          "bytes": 1906
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 341,
+          "end": 499,
+          "bytes": 2151
+        },
+        {
+          "path": "/api/start",
+          "start": 517,
+          "end": 682,
+          "bytes": 501
+        },
+        {
+          "path": "/assets/main-CY5JtA_Z.js",
+          "start": 524,
+          "end": 871,
+          "bytes": 180395
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 531,
+          "end": 751,
+          "bytes": 39428
+        },
+        {
+          "path": "/warga.glb",
+          "start": 694,
+          "end": 1226,
+          "bytes": 400672
+        },
+        {
+          "path": "/kids.glb",
+          "start": 3306,
+          "end": 3838,
+          "bytes": 429496
+        }
+      ]
+    },
+    {
+      "kind": "male",
+      "drawnMs": 2100,
+      "interactiveMs": 3100,
+      "requests": [
+        {
+          "path": "/assets/index-BRQGk9CL.js",
+          "start": 203,
+          "end": 370,
+          "bytes": 1906
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 204,
+          "end": 366,
+          "bytes": 2151
+        },
+        {
+          "path": "/api/start",
+          "start": 382,
+          "end": 547,
+          "bytes": 504
+        },
+        {
+          "path": "/assets/main-CY5JtA_Z.js",
+          "start": 383,
+          "end": 779,
+          "bytes": 180395
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 384,
+          "end": 607,
+          "bytes": 39428
+        },
+        {
+          "path": "/male.glb",
+          "start": 549,
+          "end": 1145,
+          "bytes": 453284
+        }
+      ]
+    },
+    {
+      "kind": "female",
+      "drawnMs": 3603,
+      "interactiveMs": 4556,
+      "requests": [
+        {
+          "path": "/assets/index-BRQGk9CL.js",
+          "start": 221,
+          "end": 392,
+          "bytes": 1906
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 224,
+          "end": 385,
+          "bytes": 2151
+        },
+        {
+          "path": "/api/start",
+          "start": 415,
+          "end": 586,
+          "bytes": 502
+        },
+        {
+          "path": "/assets/main-CY5JtA_Z.js",
+          "start": 416,
+          "end": 830,
+          "bytes": 180395
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 421,
+          "end": 650,
+          "bytes": 39428
+        },
+        {
+          "path": "/warga.glb",
+          "start": 595,
+          "end": 1133,
+          "bytes": 400672
+        },
+        {
+          "path": "/kids.glb",
+          "start": 3602,
+          "end": 4152,
+          "bytes": 429496
+        }
+      ]
+    },
+    {
+      "kind": "male",
+      "drawnMs": 1870,
+      "interactiveMs": 2864,
+      "requests": [
+        {
+          "path": "/assets/index-BRQGk9CL.js",
+          "start": 215,
+          "end": 383,
+          "bytes": 1906
+        },
+        {
+          "path": "/assets/index-knasR1FO.css",
+          "start": 216,
+          "end": 379,
+          "bytes": 2151
+        },
+        {
+          "path": "/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
+          "start": 389,
+          "end": 575,
+          "bytes": 39428
+        },
+        {
+          "path": "/api/start",
+          "start": 441,
+          "end": 605,
+          "bytes": 506
+        },
+        {
+          "path": "/assets/main-CY5JtA_Z.js",
+          "start": 443,
+          "end": 801,
+          "bytes": 180395
+        },
+        {
+          "path": "/male.glb",
+          "start": 611,
+          "end": 1169,
+          "bytes": 453284
+        }
+      ]
+    }
+  ]
+}

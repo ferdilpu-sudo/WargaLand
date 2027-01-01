@@ -16,9 +16,9 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
   const stale = (id: number) => closed || id !== generation
   async function sync(s: State, interior: boolean, reset: boolean) {
     current = s
+    street.retryOnChange()
     inside = interior
     if (reset) player?.place(s.plan, inside && s.spawn)
-    if (!inside && player) void street.load()
     const kind = s.avatar ?? 'female'
     if (requested === kind) return
     requested = kind
@@ -33,7 +33,6 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
       player.place(current.plan, inside && current.spawn)
       canvas.dataset.adult = kind
       canvas.dataset.avatar = 'ready'
-      if (!inside) void street.load()
     } catch {
       if (stale(ticket)) return
       requested = undefined
@@ -45,7 +44,7 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
     if (!current) return
     player?.detail(high)
     player?.update(dt, current.plan, inside, keys)
-    street.update(dt, inside, high)
+    if (player) street.update(dt, inside, high)
   }
   return {
     group,
@@ -66,6 +65,7 @@ function streetChild(
 ) {
   let child: Awaited<ReturnType<typeof character>> | undefined,
     loadingChild = false,
+    attempted = false,
     time = 0
   async function childOnStreet() {
     if (loadingChild || child || closed()) return
@@ -83,7 +83,16 @@ function streetChild(
     }
   }
   function update(dt: number, inside: boolean, high: boolean) {
-    if (!child) return
+    if (!child) {
+      if (!inside && !attempted) {
+        attempted = true
+        // Allow the first adult frame to reach the browser before fetching the street NPC.
+        requestAnimationFrame(() => {
+          if (!closed()) void childOnStreet()
+        })
+      }
+      return
+    }
     child.detail(high)
     child.model.visible = !inside
     if (inside) return
@@ -94,5 +103,10 @@ function streetChild(
     child.model.rotation.y = dir * (Math.PI / 2 + Math.PI * Math.max(0, t - 9))
     child.animate(dt, t < 8)
   }
-  return { load: childOnStreet, update }
+  return {
+    update,
+    retryOnChange() {
+      if (!child && !loadingChild) attempted = false
+    },
+  }
 }

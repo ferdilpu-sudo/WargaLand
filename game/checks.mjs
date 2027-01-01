@@ -12,7 +12,10 @@ function visit(file, path = []) {
     if (!fileName.startsWith('.') || !fileName.endsWith('.ts')) continue
     const target = resolve(dirname(file), fileName)
     const dest = relative('src', target).split('/')[0]
-    if (layer !== dest && dest !== 'home' && layer !== 'main.ts') throw Error(file + ' imports ' + target)
+    const bootstrap =
+      layer === 'boot.ts' && ['main.ts', 'client.ts', 'view/models.ts'].includes(relative('src', target))
+    if (!bootstrap && layer !== dest && dest !== 'home' && layer !== 'main.ts')
+      throw Error(file + ' imports ' + target)
     visit(target, [...path, file])
   }
   done.add(file)

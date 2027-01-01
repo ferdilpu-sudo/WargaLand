@@ -21,7 +21,8 @@ export function connection(){
    catch{throw new Refused('Gagal menyimpan. Periksa izin penyimpanan browser.')}
    return next
  }}
-}`
+}
+export const api=connection()`
 es.build({
   entryPoints: ['src/main.ts'],
   bundle: true,
@@ -39,7 +40,7 @@ es.build({
           loader: 'ts',
           resolveDir: process.cwd() + '/src',
         }))
-        b.onLoad({ filter: /view\/(actor|atlas)\.ts$/ }, ({ path }) => {
+        b.onLoad({ filter: /view\/(models|atlas)\.ts$/ }, ({ path }) => {
           let contents = fs.readFileSync(path, 'utf8')
           for (const name of files)
             contents = contents.replaceAll("'/" + name + "'", 'assets["' + name + '"]')

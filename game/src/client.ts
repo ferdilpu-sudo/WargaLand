@@ -1,6 +1,6 @@
 import type { Command, Snapshot, State } from './home/state.ts'
 export class Refused extends Error {}
-export function connection() {
+function connection() {
   let writer = ''
   async function post<T>(path: string, data?: unknown): Promise<T> {
     const res = await fetch('/api/' + path, {
@@ -14,6 +14,12 @@ export function connection() {
     if (!res.ok) throw new Refused((value as { error: string }).error)
     return value as T
   }
+  let first: Promise<Snapshot> | undefined
+  async function login(): Promise<Snapshot> {
+    const session = await post<Snapshot & { writer: string }>('start')
+    writer = session.writer
+    return { state: session.state, occupied: session.occupied }
+  }
   const read = () => post<Snapshot>('state')
   return {
     online: true,
@@ -22,9 +28,8 @@ export function connection() {
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
       return new WebSocket(url, ['pulang', writer])
     },
-    async start() {
-      writer = (await post<{ writer: string }>('start')).writer
-      return read()
+    start() {
+      return (first ??= login())
     },
     read,
     async act(command: Command, version: number) {
@@ -38,3 +43,5 @@ export function connection() {
     },
   }
 }
+
+export const api = connection()

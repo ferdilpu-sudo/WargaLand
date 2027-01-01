@@ -61,3 +61,7 @@ Setelah `npm run build`, jalankan `npm run active -- --mobile` dari game/ untuk 
 ## Pemulihan koneksi · P0 Update 05
 
 Saat jaringan kembali, Jalan bersama membuka ulang koneksi dan avatar menunggu di depan kavling. Pilih arah untuk berjalan lagi. Jika perangkat lain mengambil alih sesi, muat ulang untuk masuk kembali. Jalankan `npm run e2e -- tests/recovery.spec.ts` sesudah build untuk [menguji pemulihan dan konfirmasi penjualan](docs/p0-05.md).
+
+## Waktu masuk · Update 06
+
+Sesudah build, jalankan `npm run e2e -- tests/startup.spec.ts --repeat-each=3`. Enam percobaan mengukur waktu sampai avatar tampil dan Agenda merespons sentuhan pada 10 Mbps. [Metode, batas dan hasil](docs/p0-06.md).

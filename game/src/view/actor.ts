@@ -5,9 +5,9 @@ import { hairstyle } from './hair.ts'
 import { type Plan, spot } from '../home/plan.ts'
 import { local, route, distance, type Point, walkable } from '../home/walk.ts'
 import type { Adult } from '../home/state.ts'
-const models = { female: '/warga.glb', male: '/male.glb', kids: '/kids.glb' }
+import { consumeModel } from './models.ts'
 export async function character(kind: Adult | 'kids') {
-  const { scene: model, animations } = await new GLTFLoader().loadAsync(models[kind])
+  const { scene: model, animations } = await new GLTFLoader().parseAsync(await consumeModel(kind), '')
   if (kind === 'female') hairstyle(model)
   model.traverse((o) => {
     if (o instanceof T.Mesh) {
