@@ -213,7 +213,9 @@ document.addEventListener('change', (e) => {
   const select = e.target as HTMLSelectElement
   if (select.dataset.select) dispatch(select.dataset.select, undefined, Number(select.value))
 })
-window.addEventListener('online', () => void load())
+window.addEventListener('online', () => {
+  if (screen !== 'live') void load()
+})
 window.addEventListener('pagehide', (e) => {
   if (!e.persisted) {
     room.stop()

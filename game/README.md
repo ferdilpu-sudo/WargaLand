@@ -57,3 +57,7 @@ Masing-masing menguji kamera bergerak selama lima menit. Gunakan satu pengukuran
 Di aplikasi online, tetapkan titik pulang di kasur lalu pilih **Peta → Jalan bersama · online**. Avatar kuning milikmu. Tekan ← atau → untuk terus berjalan dan **Diam** untuk berhenti. Di desktop bisa juga menahan A atau D. **Keluar** menutup sesi jalan. Rumah yang ditampilkan berasal dari kavling dengan titik pulang. HTML offline tetap menyediakan tur contoh saja.
 
 Setelah `npm run build`, jalankan `npm run active -- --mobile` dari game/ untuk uji lima menit. Hapus argumen `--mobile` untuk viewport desktop. Perintah menjalankan Wrangler lokal di port 8796 dengan D1 sementara. Satu Chromium dan 29 klien WebSocket memakai API permainan untuk membuat rumah, masuk dan berjalan. Gunakan `RESULT=/tmp/kampung` untuk nama keluaran JSON dan JPEG. Jalankan terpisah dari build dan tes lain untuk menghindari perebutan CPU. [Metode dan hasil](docs/p0-04.md).
+
+## Pemulihan koneksi · P0 Update 05
+
+Saat jaringan kembali, Jalan bersama membuka ulang koneksi dan avatar menunggu di depan kavling. Pilih arah untuk berjalan lagi. Jika perangkat lain mengambil alih sesi, muat ulang untuk masuk kembali. Jalankan `npm run e2e -- tests/recovery.spec.ts` sesudah build untuk [menguji pemulihan dan konfirmasi penjualan](docs/p0-05.md).
