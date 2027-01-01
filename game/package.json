@@ -12,7 +12,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "prebuild": "node scripts/atlas.mjs && node scripts/characters.mjs && node scripts/check-rigs.mjs",
     "e2e": "playwright test",
-    "offline": "npm run prebuild && node scripts/portable.cjs"
+    "offline": "npm run prebuild && node scripts/portable.cjs",
+    "tour": "node scripts/benchmark.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "5.2.7",

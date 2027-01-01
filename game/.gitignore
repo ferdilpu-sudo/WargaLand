@@ -4,3 +4,6 @@ dist-worker/
 .wrangler/
 test-results/
 public/
+
+tour-*.json
+tour-*.jpg
