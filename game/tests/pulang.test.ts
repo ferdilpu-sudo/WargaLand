@@ -1,3 +1,4 @@
+import { route } from '../src/home/walk.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -68,4 +69,18 @@ test('migration, unique lots and atomic receipt rollback', () => {
   assert.throws(() => write(2))
   assert.equal(db.prepare('SELECT version FROM residents').get()?.version, 1)
   db.close()
+})
+
+test('both doors have routes from gate to bed even at extreme setbacks', () => {
+  for (const turn of [0, 1, 2, 3])
+    for (const door of [1, 2]) {
+      for (const x of [1, turn % 2 ? 6 : 7])
+        for (const z of [1, turn % 2 ? 10 : 9]) {
+          const p = validate({ ...initial, x, z, turn, door })
+          const gate = { x: 0, z: 7.5 }
+          const bed = spot(p, 0, -1)
+          assert.ok(route(p, gate, bed, true).length, JSON.stringify(p))
+          assert.equal(route(p, gate, bed, false).length, 0)
+        }
+    }
 })
