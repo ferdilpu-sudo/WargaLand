@@ -44,7 +44,14 @@ function options(list: string[], selected: number, action: string) {
     '</select>'
   )
 }
-function land(id: number, occupied: number[]) {
+function avatarChoice(s: State) {
+  return `<div class="avatar-choice"><label for="avatar">Avatar</label>
+    <select id="avatar" data-select="avatar">
+      <option value="0">Perempuan</option>
+      <option value="1" ${s.avatar === 'male' ? 'selected' : ''}>Laki-laki</option>
+    </select>${button('inspect', 'Lihat')}</div>`
+}
+function land(s: State, id: number, occupied: number[]) {
   const list = Array.from(
     { length: 30 },
     (_, i) => address(i + 1) + (occupied.includes(i + 1) ? ' • terisi' : ''),
@@ -53,7 +60,7 @@ function land(id: number, occupied: number[]) {
     return (
       '<h1>Kampung penuh</h1><p>Belum ada kavling kosong di Tejakula.</p>' + button('refresh', 'Periksa lagi')
     )
-  return `<h1>Pilih kavlingmu</h1>
+  return `<h1>Pilih kavlingmu</h1>${avatarChoice(s)}
  <p>Pak Harjo menunjukkan contoh rumahmu. “Kalau agak mundur, depan sini masih muat buat jualan.”</p>
  <div class="row">${button('prev', icon('chevron-left'))}${options(list, id - 1, 'plot')}${button('next', icon('chevron-right'))}</div>
  <div class="stats"><span>12 × 16 m</span><span>Rumah inti 4 × 5 m</span></div>${button('claim', 'Klaim kavling ' + icon('arrow-right'), 'primary')}`
@@ -121,7 +128,7 @@ function storage(s: State) {
 function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
   switch (s.stage) {
     case 'land':
-      return land(id, occupied)
+      return land(s, id, occupied)
     case 'draft':
       return draft(p)
     case 'bed':
@@ -154,6 +161,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
   switch (screen) {
     case 'bag':
+      return storage(s) + avatarChoice(s)
     case 'chest':
       return storage(s)
     case 'review':

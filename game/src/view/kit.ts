@@ -64,6 +64,7 @@ export type Kit = ReturnType<typeof kit>
 export function dispose(group: T.Object3D) {
   const materials = new Set<T.Material>()
   group.traverse((o) => {
+    if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
     if (o instanceof T.InstancedMesh) o.dispose()
     if (!(o instanceof T.Mesh)) return
     o.geometry.dispose()

@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { actor } from './actor.ts'
+import { residents } from './residents.ts'
+import { backdrop } from './backdrop.ts'
+import type { actor } from './actor.ts'
 import { atlas } from './atlas.ts'
 import { cameraFor } from './camera.ts'
 import { village, yard } from './village.ts'
@@ -15,28 +17,12 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     inside = false,
     far = false,
     ended = false
-  let terrain: Awaited<ReturnType<typeof atlas>> | undefined,
-    player: Awaited<ReturnType<typeof actor>> | undefined
+  const people = residents(canvas, notify)
+  scene.add(people.group)
+  const region = mapLayer(scene, canvas, notify, () => ended)
   let lot = new T.Group(),
     selected = 1
   const keys = new Set<string>()
-  loadAssets(
-    localWorld,
-    scene,
-    () => ended,
-    notify,
-    (a) => {
-      canvas.dataset.avatar = 'ready'
-      player = a
-      a.place(state.plan, inside && state.spawn)
-    },
-    (t) => {
-      canvas.dataset.atlas = 'ready'
-      terrain = t
-      t.town.visible = far
-      t.center(selected)
-    },
-  )
   function draw(s: State, interior: boolean, plot: number) {
     if (s === state && interior === inside && selected === plot) return
     selected = plot
@@ -48,24 +34,25 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     lot = new T.Group()
     lot.add(house(s, s.plan, inside), yard(s.plan, s.stage === 'draft'))
     localWorld.add(lot)
-    terrain?.center(plot)
+    region.select(plot)
     renderer.shadowMap.needsUpdate = true
-    if (reset) player?.place(s.plan, inside && s.spawn)
+    void people.sync(s, inside, reset)
   }
   function map(enabled: boolean) {
     far = enabled
-    if (terrain) terrain.town.visible = far
+    region.show(far)
+    people.group.visible = !far
     scene.fog = far ? null : fog
     cam.focus(far ? 0 : 0.55, far)
   }
-  const click = (q: Point) => interact(q, state, inside, player, notify)
-  const read = () => ({ state, inside, far })
-  const stop = animate(() => player, read, keys, { renderer, scene, cam })
+  const click = (q: Point) => interact(q, state, inside, people.player(), notify)
+  const stop = animate(people, () => far, keys, { renderer, scene, cam, localWorld })
   function disposeWorld() {
     ended = true
+    people.close()
     cleanup(stop, cam, release, scene, renderer)
   }
-  return { draw, map, cam, keys, click, dispose: disposeWorld }
+  return { draw, map, cam, keys, click, player: people.player, dispose: disposeWorld }
 }
 function cleanup(
   stop: () => void,
@@ -81,11 +68,18 @@ function cleanup(
   renderer.dispose()
 }
 function animate(
-  player: () => Awaited<ReturnType<typeof actor>> | undefined,
-  read: () => { state: State; inside: boolean; far: boolean },
+  people: ReturnType<typeof residents>,
+  isMap: () => boolean,
   keys: Set<string>,
-  { renderer, scene, cam }: Pick<ReturnType<typeof setup>, 'scene' | 'cam' | 'renderer'>,
+  {
+    renderer,
+    scene,
+    cam,
+    localWorld,
+  }: Pick<ReturnType<typeof setup>, 'renderer' | 'scene' | 'cam' | 'localWorld'>,
 ) {
+  const standard = renderer.getPixelRatio()
+  const cache = backdrop(renderer, scene, cam.camera, localWorld, people.group)
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false)
     cam.resize()
@@ -95,46 +89,33 @@ function animate(
   let last = 0
   renderer.setAnimationLoop((now) => {
     if (now - last < 32) return
-    const dt = Math.min(0.08, (now - last) / 1000)
+    const dt = Math.min(0.25, (now - last) / 1000)
     last = now
-    const { state, inside, far } = read()
-    if (!far) player()?.update(dt, state.plan, inside, keys)
+    const scale = cam.isPortrait() ? Math.max(1, standard) : standard
+    if (renderer.getPixelRatio() !== scale) renderer.setPixelRatio(scale)
     cam.orbit.update()
-    renderer.render(scene, cam.camera)
+    if (isMap()) renderer.render(scene, cam.camera)
+    else {
+      if (cam.isPortrait() && keys.size) cam.focus(0.55)
+      let remaining = dt
+      while (remaining > 0) {
+        const step = Math.min(remaining, 0.05)
+        people.update(step, keys)
+        remaining -= step
+      }
+      cache.render()
+    }
   })
   return () => {
     renderer.setAnimationLoop(null)
+    cache.dispose()
     window.removeEventListener('resize', resize)
   }
 }
 
-function loadAssets(
-  localWorld: T.Group,
-  scene: T.Scene,
-  ended: () => boolean,
-  notify: (message: string) => void,
-  onPlayer: (a: Awaited<ReturnType<typeof actor>>) => void,
-  onTerrain: (a: Awaited<ReturnType<typeof atlas>>) => void,
-) {
-  actor()
-    .then((a) => {
-      if (ended()) return dispose(a.model)
-      onPlayer(a)
-      localWorld.add(a.model)
-    })
-    .catch(() => notify('Avatar belum termuat. Muat ulang untuk mencoba lagi.'))
-  atlas()
-    .then((t) => {
-      if (ended()) return dispose(t.mesh)
-      onTerrain(t)
-      scene.add(t.mesh)
-    })
-    .catch(() => notify('Atlas tidak termuat. Muat ulang untuk mencoba lagi.'))
-}
-
 function setup(canvas: HTMLCanvasElement) {
   const scene = new T.Scene(),
-    renderer = new T.WebGLRenderer({ canvas, antialias: true })
+    renderer = new T.WebGLRenderer({ canvas, antialias: false })
   const gl = renderer.getContext()
   const ext = gl.getExtension('WEBGL_debug_renderer_info')
   const software = ext && /swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
@@ -161,4 +142,45 @@ function interact(
   const r = local(state.plan, q)
   if (inside && r.z < 0 && Math.abs(r.x) < 2 && r.z > -2.6) return r.x > 0 ? 'chest' : 'bed'
   if (!player?.move(state.plan, q, inside)) notify('Pilih jalan kosong di dalam pagar.')
+}
+
+function mapLayer(
+  scene: T.Scene,
+  canvas: HTMLCanvasElement,
+  notify: (message: string) => void,
+  ended: () => boolean,
+) {
+  let terrain: Awaited<ReturnType<typeof atlas>> | undefined,
+    loading = false,
+    selected = 1,
+    far = false
+  async function loadMap() {
+    if (terrain || loading) return
+    loading = true
+    try {
+      const t = await atlas()
+      if (ended()) return dispose(t.mesh)
+      terrain = t
+      terrain.mesh.visible = far
+      t.center(selected)
+      scene.add(t.mesh)
+      canvas.dataset.atlas = 'ready'
+    } catch {
+      notify('Atlas tidak termuat. Buka kembali untuk mencoba lagi.')
+    } finally {
+      loading = false
+    }
+  }
+
+  return {
+    select(id: number) {
+      selected = id
+      terrain?.center(id)
+    },
+    show(value: boolean) {
+      far = value
+      if (terrain) terrain.mesh.visible = far
+      else if (far) void loadMap()
+    },
+  }
 }

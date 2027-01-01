@@ -256,3 +256,14 @@ body.busy main {
   opacity: 0.8;
   pointer-events: none;
 }
+.avatar-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.avatar-choice select {
+  flex: 1;
+}

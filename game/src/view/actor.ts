@@ -3,11 +3,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { hairstyle } from './hair.ts'
 import { type Plan, spot } from '../home/plan.ts'
 import { local, route, distance, type Point, walkable } from '../home/walk.ts'
-export async function actor() {
-  const { scene: model, animations } = await new GLTFLoader().loadAsync('/warga.glb')
-  hairstyle(model)
+import type { Adult } from '../home/state.ts'
+const models = { female: '/warga.glb', male: '/male.glb', kids: '/kids.glb' }
+export async function character(kind: Adult | 'kids') {
+  const { scene: model, animations } = await new GLTFLoader().loadAsync(models[kind])
+  if (kind === 'female') hairstyle(model)
   model.traverse((o) => {
     if (o instanceof T.Mesh) {
+      if (o.material instanceof T.MeshStandardMaterial) {
+        const old = o.material
+        o.material = new T.MeshLambertMaterial({ map: old.map, color: old.color, side: old.side })
+        old.dispose()
+      }
       o.castShadow = false
       o.frustumCulled = false
     }
@@ -16,14 +23,26 @@ export async function actor() {
   const clip = (name: string) => mixer.clipAction(T.AnimationClip.findByName(animations, name)!)
   const idle = clip('Idle'),
     walk = clip('Walk')
-  let active = idle.play(),
-    path: Point[] = []
+  let active = idle.play()
+  function animate(dt: number, moving: boolean) {
+    const next = moving ? walk : idle
+    if (next !== active) {
+      active.fadeOut(0.16)
+      active = next.reset().fadeIn(0.16).play()
+    }
+    mixer.update(dt)
+  }
+  return { model, animate }
+}
+export async function actor(kind: Adult) {
+  const { model, animate } = await character(kind)
+  let path: Point[] = []
   const pos = model.position
   function place(p: Plan, spawn: boolean) {
     path = []
-    const q = spawn ? spot(p, 0, -1) : { x: 0, z: 7.5 }
-    pos.set(q.x, spawn ? 0.21 : 0.06, q.z)
-    model.rotation.y = spawn ? (p.turn * Math.PI) / 2 : Math.PI - 0.44
+    const q = spawn ? spot(p, 0, -1) : { x: 0, z: 8 }
+    pos.set(q.x, spawn ? 0.21 : 0.135, q.z)
+    model.rotation.y = spawn ? (p.turn * Math.PI) / 2 : 0.3
   }
   function move(p: Plan, q: Point, inside: boolean) {
     path = route(p, { x: Math.round(pos.x * 2) / 2, z: Math.round(pos.z * 2) / 2 }, q, inside)
@@ -35,12 +54,7 @@ export async function actor() {
     if (dx || dz) path = []
     const q = dx || dz ? { x: pos.x + dx, z: pos.z + dz } : path[0]
     const moving = q && advance(q, dt, p, inside)
-    const next = moving ? walk : idle
-    if (next !== active) {
-      active.fadeOut(0.16)
-      active = next.reset().fadeIn(0.16).play()
-    }
-    mixer.update(dt)
+    animate(dt, !!moving)
   }
   function advance(q: Point, dt: number, p: Plan, inside: boolean) {
     const d = distance(pos, q),
@@ -53,7 +67,9 @@ export async function actor() {
     }
     if (d > 0.001) model.rotation.y = Math.atan2(q.x - pos.x, q.z - pos.z)
     const r = local(p, { x, z })
-    pos.set(x, Math.abs(r.x) < 2 && Math.abs(r.z) < 2.6 ? 0.21 : 0.056, z)
+    const onFloor = Math.abs(r.x) < 2 && Math.abs(r.z) < 2.6
+    const height = onFloor ? 0.21 : z > 7.61 ? 0.135 : 0.056
+    pos.set(x, height, z)
     if (f === 1) path.shift()
     return true
   }

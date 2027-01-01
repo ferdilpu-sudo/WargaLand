@@ -13,7 +13,7 @@ export function hairstyle(model: T.Object3D) {
     o.castShadow = o.receiveShadow = true
     return o
   }
-  const cap = new T.SphereGeometry(1, 48, 20)
+  const cap = new T.SphereGeometry(1, 18, 10)
   const positions = cap.attributes.position
   for (let i = 0; i < positions.count; i++) {
     const a = cap.attributes.uv.getX(i) * Math.PI * 2
@@ -34,7 +34,7 @@ export function hairstyle(model: T.Object3D) {
   const tail = new T.Group()
   group.add(tail)
   tail.position.set(0, 1.605, -0.043)
-  mesh(new T.SphereGeometry(0.034, 24, 16), dark, tail)
+  mesh(new T.SphereGeometry(0.034, 10, 8), dark, tail)
   const strands: T.BufferGeometry[][] = [[], []]
   for (let i = 0; i < 19; i++) {
     const a = i * 2.4,
@@ -48,7 +48,7 @@ export function hairstyle(model: T.Object3D) {
         [x * 0.55 + 0.015, -0.212 + 0.019 * Math.cos(a), z * 0.5 - 0.089],
       ].map((p) => new T.Vector3(...p)),
     )
-    const g = new T.TubeGeometry(path, 16, 0.012, 6, false)
+    const g = new T.TubeGeometry(path, 6, 0.012, 4, false)
     const p = g.attributes.position
     for (let j = 0; j < p.count; j++) {
       const u = g.attributes.uv.getX(j)

@@ -1,13 +1,16 @@
 import { test, expect, type Page } from '@playwright/test'
 async function enter(page: Page) {
   const errors: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('ERR_INTERNET_DISCONNECTED')) errors.push(m.text())
+  })
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
     if (r.status() >= 400) errors.push(r.url())
   })
   await page.goto('/')
   await expect(page.getByRole('heading')).toHaveText('Pilih kavlingmu')
-  await expect(page.locator('canvas[data-avatar=ready][data-atlas=ready]')).toBeVisible()
+  await expect(page.locator('canvas[data-avatar=ready][data-kids=ready]')).toBeVisible()
   return errors
 }
 function controls(page: Page, touch = false) {
@@ -21,6 +24,14 @@ function controls(page: Page, touch = false) {
 test('Pulang • edit, reload, construct, sell, save and return', async ({ page }, info) => {
   const errors = await enter(page)
   const click = controls(page)
+  await expect(page.locator('canvas')).toHaveAttribute('data-adult', 'female')
+  await expect(page.locator('canvas')).not.toHaveAttribute('data-atlas', 'ready')
+  await page.locator('#avatar').selectOption('1')
+  await expect(page.locator('canvas')).toHaveAttribute('data-adult', 'male')
+  await click('inspect')
+  await page.screenshot({ path: info.outputPath('male.jpg') })
+  await click('inspect')
+  await page.screenshot({ path: info.outputPath('street.jpg') })
   await click('next')
   await click('claim')
   await expect(page.locator('main h1')).toHaveText('Atur rumah inti')
@@ -29,6 +40,7 @@ test('Pulang • edit, reload, construct, sell, save and return', async ({ page 
   await page.locator('[data-select=frame]').selectOption('2')
   await expect(page.locator('body')).not.toHaveClass(/busy/)
   await page.reload()
+  await expect(page.locator('canvas')).toHaveAttribute('data-adult', 'male')
   await expect(page.locator('[data-select=frame]')).toHaveValue('2')
   await page.screenshot({ path: info.outputPath('edit.jpg') })
   await click('review')
@@ -61,6 +73,7 @@ test.describe('touch', () => {
     const tap = controls(page, true)
     await page.screenshot({ path: info.outputPath('mobile.jpg') })
     await tap('map')
+    await expect(page.locator('canvas[data-atlas=ready]')).toBeVisible()
     await expect(page.locator('main')).toContainText('Atlas Bali')
     await expect(page.locator('#pin')).toBeVisible()
     await page.screenshot({ path: info.outputPath('bali.jpg') })

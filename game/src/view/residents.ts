@@ -1,0 +1,96 @@
+import * as T from 'three'
+import { actor, character } from './actor.ts'
+import { dispose } from './kit.ts'
+import type { State, Adult } from '../home/state.ts'
+
+// One controllable adult. The child stays on the public street, outside the lot.
+export function residents(canvas: HTMLCanvasElement, notify: (message: string) => void) {
+  const group = new T.Group()
+  let player: Awaited<ReturnType<typeof actor>> | undefined
+  let requested: Adult | undefined,
+    closed = false,
+    generation = 0
+  let current: State,
+    inside = false
+  const street = streetChild(group, canvas, notify, () => closed)
+  const stale = (id: number) => closed || id !== generation
+  async function sync(s: State, interior: boolean, reset: boolean) {
+    current = s
+    inside = interior
+    if (reset) player?.place(s.plan, inside && s.spawn)
+    if (!inside && player) void street.load()
+    const kind = s.avatar ?? 'female'
+    if (requested === kind) return
+    requested = kind
+    const ticket = ++generation
+    canvas.dataset.avatar = 'loading'
+    try {
+      const next = await actor(kind)
+      if (stale(ticket)) return dispose(next.model)
+      if (player) dispose(player.model)
+      player = next
+      group.add(player.model)
+      player.place(current.plan, inside && current.spawn)
+      canvas.dataset.adult = kind
+      canvas.dataset.avatar = 'ready'
+      if (!inside) void street.load()
+    } catch {
+      if (stale(ticket)) return
+      requested = undefined
+      canvas.dataset.avatar = 'error'
+      notify('Avatar belum termuat. Muat ulang untuk mencoba lagi.')
+    }
+  }
+  function update(dt: number, keys: Set<string>) {
+    if (!current) return
+    player?.update(dt, current.plan, inside, keys)
+    street.update(dt, inside)
+  }
+  return {
+    group,
+    sync,
+    update,
+    player: () => player,
+    close: () => {
+      closed = true
+    },
+  }
+}
+
+function streetChild(
+  group: T.Group,
+  canvas: HTMLCanvasElement,
+  notify: (message: string) => void,
+  closed: () => boolean,
+) {
+  let child: Awaited<ReturnType<typeof character>> | undefined,
+    loadingChild = false,
+    time = 0
+  async function childOnStreet() {
+    if (loadingChild || child || closed()) return
+    loadingChild = true
+    try {
+      const npc = await character('kids')
+      if (closed()) return dispose(npc.model)
+      child = npc
+      group.add(child.model)
+      canvas.dataset.kids = 'ready'
+    } catch {
+      notify('Karakter anak belum termuat.')
+    } finally {
+      loadingChild = false
+    }
+  }
+  function update(dt: number, inside: boolean) {
+    if (!child) return
+    child.model.visible = !inside
+    if (inside) return
+    time = (time + dt) % 20
+    const t = time % 10,
+      dir = time < 10 ? 1 : -1
+    child.model.position.set(dir * (Math.min(8, t) - 4), 0, 10)
+    child.model.rotation.y = dir * (Math.PI / 2 + Math.PI * Math.max(0, t - 9))
+    child.animate(dt, t < 8)
+  }
+  return { load: childOnStreet, update }
+}

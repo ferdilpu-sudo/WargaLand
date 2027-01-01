@@ -71,9 +71,12 @@ async function send(command: Command) {
     if (command.action === 'edit') history.push(state.plan)
     state = next
     draft = next.plan
-    screen = 'house'
-    if (state.stage === 'bed' || state.spawn) inside = true
-    if (state.stage === 'bed') focusHouse()
+    if (command.action !== 'avatar') {
+      screen = 'house'
+      if (view.cam.isPortrait()) view.cam.focus(0.55)
+      if (state.stage === 'bed' || state.spawn) inside = true
+      if (state.stage === 'bed') focusHouse()
+    } else if (view.cam.isPortrait()) view.cam.focus(0.55)
     draw()
     notify('Tersimpan · ' + (state.stage === 'home' ? 'Rumahmu siap' : 'Progres diperbarui'))
   } catch (e) {
@@ -96,6 +99,7 @@ function edit(p: Plan) {
 }
 function target(q: Point) {
   if (screen === 'map') return
+  if (view.cam.isPortrait()) return view.cam.focus(0.55)
   if (state.stage === 'draft' && screen === 'house') {
     const { w, d } = bounds(draft)
     return edit({ ...draft, x: Math.round(q.x + 6 - w / 2), z: Math.round(q.z + 8 - d / 2) })
@@ -137,7 +141,10 @@ function focusHouse() {
   )
 }
 function camera(key: string) {
-  if (key === 'camera' || key === 'street')
+  if (key === 'inspect') {
+    const model = view.player()?.model
+    if (model) view.cam.inspect(model.position, model.rotation.y + 0.18)
+  } else if (key === 'camera' || key === 'street')
     view.cam.focus(key === 'street' ? 0 : 0.55, screen === 'map', key === 'street')
   else if (key === 'e' || key === 'q')
     view.cam.focus(
@@ -151,6 +158,7 @@ function dispatch(key: string, q?: Point, value = 0) {
   if (key === 'reload') return location.reload()
   if (!ready || busy || camera(key)) return
   if (q) return target(q)
+  if (key === 'avatar') return void send({ action: 'avatar', value: value === 1 ? 'male' : 'female' })
   if (key === 'refresh') return void load()
   if (navigate(key)) return
   if (state.stage === 'land') return choose(key, value)
