@@ -13,7 +13,8 @@
     "prebuild": "node scripts/atlas.mjs && node scripts/characters.mjs && node scripts/check-rigs.mjs",
     "e2e": "playwright test",
     "offline": "npm run prebuild && node scripts/portable.cjs",
-    "tour": "node scripts/benchmark.mjs"
+    "tour": "node scripts/benchmark.mjs",
+    "active": "node scripts/active.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "5.2.7",
@@ -27,6 +28,7 @@
     "@playwright/test": "1.58.2",
     "@types/node": "24",
     "@types/three": "0.180.0",
+    "@types/ws": "^8.18.2",
     "esbuild": "^0.27.4",
     "eslint": "9",
     "meshoptimizer": "^0.25.0",
@@ -35,6 +37,7 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8",
     "vite": "7.3.2",
-    "wrangler": "4.75.0"
+    "wrangler": "4.75.0",
+    "ws": "^8.18.3"
   }
 }

@@ -1,3 +1,5 @@
+import WebSocket from 'ws'
+import { once } from 'node:events'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 async function login(api: APIRequestContext) {
@@ -7,6 +9,7 @@ async function login(api: APIRequestContext) {
   }
   const { writer } = await (await post('start')).json()
   return {
+    writer,
     act: (action: string, value: unknown, version: number, id = randomUUID()) =>
       post('action', { action, value, version, id }, writer),
     read: () => post('state', {}, writer),
@@ -48,4 +51,37 @@ test('racing claims, replay, privacy, exclusive writer and reconnect', async ({ 
   })
   await api.dispose()
   await api2.dispose()
+})
+
+test('room enforces spawn, same origin, exclusive session and private state', async ({ request }) => {
+  const origin = 'http://127.0.0.1:8794'
+  const user = await login(request)
+  const cookie = (await request.storageState()).cookies.find((c) => c.name === 'pulang')!
+  const join = (writer: string, source = origin) =>
+    new WebSocket('ws://127.0.0.1:8794/api/room', ['pulang', writer], {
+      origin: source,
+      headers: { Cookie: 'pulang=' + cookie.value },
+    })
+  await expect(once(join(user.writer), 'open')).rejects.toThrow('403')
+  for (const [i, a] of ['claim', 'skip', 'spawn', 'take', 'sell'].entries()) {
+    expect((await user.act(a, i === 0 ? 14 : i === 4 ? 2 : null, i)).ok()).toBeTruthy()
+  }
+  await expect(once(join(user.writer, 'https://example.org'), 'open')).rejects.toThrow('403')
+  const ws = join(user.writer)
+  const [msg] = await once(ws, 'message')
+  const welcome = JSON.parse(msg.toString())
+  expect(welcome.self).toBe(14)
+  for (const home of welcome.homes) expect(Object.keys(home).sort()).toEqual(['id', 'paint', 'plan', 'ridge'])
+  ws.send('1,1')
+  const [frame] = await once(ws, 'message')
+  expect(JSON.parse(frame.toString()).players).toEqual([[14, expect.any(Number), 1, 0]])
+  const closed = once(ws, 'close')
+  const next = await login(request)
+  expect((await closed)[0]).toBe(4001)
+  await expect(once(join(user.writer), 'open')).rejects.toThrow('409')
+  const current = join(next.writer)
+  await once(current, 'open')
+  current.send('1,100')
+  await once(current, 'close')
+  expect((await (await next.read()).json()).state).toMatchObject({ bag: 4, balance: 8000 })
 })
