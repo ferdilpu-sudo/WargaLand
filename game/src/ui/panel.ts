@@ -26,7 +26,7 @@ import {
 } from 'lucide'
 import { address, price, type State } from '../home/state.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
-export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest'
+export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest' | 'tour'
 export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
 export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
 export function button(key: string, label: string, style = '', disabled = false) {
@@ -173,16 +173,22 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
           : '<h1>Pulang</h1><p>Klaim kavling, bangun rumah, tetapkan kasur, lalu pilih cara memakai enam singkong.</p>') +
         button('house', 'Kembali', 'link')
       )
+    case 'tour':
+      return (
+        '<h1>Tur Tejakula</h1><p>30 rumah contoh · 3 jalan</p>' + button('house', 'Akhiri tur', 'primary')
+      )
     case 'map':
       return (
         '<h1>Tejakula</h1><p>Atlas Bali · pesisir utara. Gulir atau cubit untuk mengubah jarak pandang.</p><p>Elevasi BIG DEMNAS 1707-64 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p>' +
-        button('house', 'Kembali ke kavling', 'primary')
+        button('tour', 'Tur 30 rumah', 'primary') +
+        button('house', 'Kembali ke kavling')
       )
     default:
       return tutorial(s, p, id, occupied)
   }
 }
 export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[]) {
+  document.body.classList.toggle('tour', screen === 'tour')
   const pin = document.querySelector<HTMLElement>('#pin')!
   pin.hidden = screen !== 'map'
   pin.innerHTML = icon('map-pin') + address(id)

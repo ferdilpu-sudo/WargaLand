@@ -125,3 +125,27 @@
     left: 50%;
   }
 }
+.tour aside,
+.tour nav,
+.tour .tag,
+.tour .money {
+  display: none;
+}
+.tour main {
+  bottom: var(--gap);
+  padding: 12px 16px;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tour main h1 {
+  display: none;
+}
+.tour main > button {
+  width: auto;
+  margin: 0;
+}
+.tour main p {
+  margin: 0;
+}

@@ -1,8 +1,9 @@
+import { villageTour } from './tour.ts'
 import * as T from 'three'
 import { residents } from './residents.ts'
 import { backdrop } from './backdrop.ts'
 import type { actor } from './actor.ts'
-import { atlas } from './atlas.ts'
+import { mapLayer } from './mapLayer.ts'
 import { cameraFor } from './camera.ts'
 import { village, yard } from './village.ts'
 import { house } from './house.ts'
@@ -46,13 +47,13 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     cam.focus(far ? 0 : 0.55, far)
   }
   const click = (q: Point) => interact(q, state, inside, people.player(), notify)
-  const stop = animate(people, () => far, keys, { renderer, scene, cam, localWorld })
+  const loop = animate(people, region, keys, { renderer, scene, cam, localWorld })
   function disposeWorld() {
     ended = true
     people.close()
-    cleanup(stop, cam, release, scene, renderer)
+    cleanup(loop.stop, cam, release, scene, renderer)
   }
-  return { draw, map, cam, keys, click, player: people.player, dispose: disposeWorld }
+  return { tour: loop.show, draw, map, cam, keys, click, player: people.player, dispose: disposeWorld }
 }
 function cleanup(
   stop: () => void,
@@ -69,7 +70,7 @@ function cleanup(
 }
 function animate(
   people: ReturnType<typeof residents>,
-  isMap: () => boolean,
+  region: ReturnType<typeof mapLayer>,
   keys: Set<string>,
   {
     renderer,
@@ -78,39 +79,46 @@ function animate(
     localWorld,
   }: Pick<ReturnType<typeof setup>, 'renderer' | 'scene' | 'cam' | 'localWorld'>,
 ) {
+  const tour = villageTour(renderer)
   const standard = renderer.getPixelRatio()
   const cache = backdrop(renderer, scene, cam.camera, localWorld, people.group)
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false)
     cam.resize()
+    region.invalidate()
   }
   resize()
   window.addEventListener('resize', resize)
   let last = 0
   renderer.setAnimationLoop((now) => {
-    if (now - last < 32) return
+    if (now - last < 15) return
+    if (tour.render(now)) {
+      last = now
+      return
+    }
     const dt = Math.min(0.25, (now - last) / 1000)
     last = now
     const scale = cam.isPortrait() ? Math.max(1, standard) : standard
     if (renderer.getPixelRatio() !== scale) renderer.setPixelRatio(scale)
     cam.orbit.update()
-    if (isMap()) renderer.render(scene, cam.camera)
-    else {
+    if (!region.render(renderer, cam.camera)) {
       if (cam.isPortrait() && keys.size) cam.focus(0.55)
       let remaining = dt
       while (remaining > 0) {
         const step = Math.min(remaining, 0.05)
-        people.update(step, keys)
+        people.update(step, keys, cam.isPortrait() || cam.camera.zoom >= 1.7)
         remaining -= step
       }
       cache.render()
     }
   })
-  return () => {
+  function stop() {
+    tour.dispose()
     renderer.setAnimationLoop(null)
     cache.dispose()
     window.removeEventListener('resize', resize)
   }
+  return { stop, show: tour.show }
 }
 
 function setup(canvas: HTMLCanvasElement) {
@@ -142,45 +150,4 @@ function interact(
   const r = local(state.plan, q)
   if (inside && r.z < 0 && Math.abs(r.x) < 2 && r.z > -2.6) return r.x > 0 ? 'chest' : 'bed'
   if (!player?.move(state.plan, q, inside)) notify('Pilih jalan kosong di dalam pagar.')
-}
-
-function mapLayer(
-  scene: T.Scene,
-  canvas: HTMLCanvasElement,
-  notify: (message: string) => void,
-  ended: () => boolean,
-) {
-  let terrain: Awaited<ReturnType<typeof atlas>> | undefined,
-    loading = false,
-    selected = 1,
-    far = false
-  async function loadMap() {
-    if (terrain || loading) return
-    loading = true
-    try {
-      const t = await atlas()
-      if (ended()) return dispose(t.mesh)
-      terrain = t
-      terrain.mesh.visible = far
-      t.center(selected)
-      scene.add(t.mesh)
-      canvas.dataset.atlas = 'ready'
-    } catch {
-      notify('Atlas tidak termuat. Buka kembali untuk mencoba lagi.')
-    } finally {
-      loading = false
-    }
-  }
-
-  return {
-    select(id: number) {
-      selected = id
-      terrain?.center(id)
-    },
-    show(value: boolean) {
-      far = value
-      if (terrain) terrain.mesh.visible = far
-      else if (far) void loadMap()
-    },
-  }
 }

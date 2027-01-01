@@ -156,15 +156,23 @@ function camera(key: string) {
 }
 function dispatch(key: string, q?: Point, value = 0) {
   if (key === 'reload') return location.reload()
-  if (!ready || busy || camera(key)) return
+  if (!ready || busy) return
+  if (screen === 'tour') {
+    navigate(key)
+    return
+  }
+  if (camera(key)) return
   if (q) return target(q)
-  if (key === 'avatar') return void send({ action: 'avatar', value: value === 1 ? 'male' : 'female' })
+  if (key === 'avatar') return selectAvatar(value)
   if (key === 'refresh') return void load()
   if (navigate(key)) return
   if (state.stage === 'land') return choose(key, value)
   if (state.stage === 'draft' && screen === 'house') return revise(key, value)
   const action = command(key)
   if (action) void send(action)
+}
+function selectAvatar(index: number) {
+  void send({ action: 'avatar', value: index === 1 ? 'male' : 'female' })
 }
 function choose(key: string, value: number) {
   if (key === 'claim') return void send({ action: key, value: plot })
@@ -213,7 +221,8 @@ window.addEventListener('pagehide', (e) => {
 void load(true)
 
 function navigate(key: string) {
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'tour'].includes(key)) {
+    view.tour(key === 'tour')
     if (screen === 'map' || key === 'map') view.map(key === 'map')
     if (screen === 'map' && key !== 'map' && inside) focusHouse()
     screen = key as Screen
