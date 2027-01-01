@@ -28,3 +28,11 @@ Buka http://127.0.0.1:8792/ di mesin pengembang. Wrangler lokal menyajikan hasil
 [Aplikasi dan batas uji](docs/p0-01.md) · [Audit dan roadmap](docs/audit.md) · [GDD v1.0](docs/design/docs/GDD.md)
 
 Saat server lokal aktif di port 8792, jalankan `node scripts/profile.mjs` di terminal lain untuk mengukur 20 interval frame WebGL pada layar awal di Chromium dengan SwiftShader. Gunakan perangkat fisik untuk keputusan performa rilis.
+
+## Avatar dan versi offline
+
+Pilih Perempuan atau Laki-laki saat memilih kavling atau lewat Tas. Tekan Lihat untuk mendekatkan kamera dan tekan lagi untuk kembali. Anak yang berjalan di jalan depan adalah NPC. Peta regional dimuat saat pertama kali dibuka.
+
+`npm run offline` membuat ulang offline/WargaLand-Pulang.html dengan aset tertanam. Gunakan browser WebGL 2 yang mendukung DecompressionStream dan penyimpanan lokal. Identitas offline mengikuti penyimpanan browser untuk lokasi file tersebut. Mengganti nama atau lokasi berkas dapat memisahkan simpanan. Data offline terpisah dari D1.
+
+`node scripts/profile.mjs --mobile` mengukur viewport 390 × 844 dengan cache kosong, jaringan 10 Mbps dan latensi 150 ms. [Catatan optimasi dan hasil uji](docs/p0-02.md).
