@@ -1,3 +1,4 @@
+import { characterDetail } from './detail.ts'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { hairstyle } from './hair.ts'
@@ -32,10 +33,10 @@ export async function character(kind: Adult | 'kids') {
     }
     mixer.update(dt)
   }
-  return { model, animate }
+  return { model, animate, detail: characterDetail(model) }
 }
 export async function actor(kind: Adult) {
-  const { model, animate } = await character(kind)
+  const { model, animate, detail } = await character(kind)
   let path: Point[] = []
   const pos = model.position
   function place(p: Plan, spawn: boolean) {
@@ -73,5 +74,5 @@ export async function actor(kind: Adult) {
     if (f === 1) path.shift()
     return true
   }
-  return { model, move, place, update }
+  return { model, move, place, update, detail }
 }

@@ -1,3 +1,4 @@
+import { addDistanceIndices } from './lod.mjs'
 // Isometric derivatives only. Preserve the source rigs and all 30 clips in ASSETS.
 import { NodeIO, Logger } from '@gltf-transform/core'
 import { prune, simplify, resample, textureCompress, weld } from '@gltf-transform/functions'
@@ -53,5 +54,6 @@ for (const [file, source] of Object.entries({
     .flatMap((m) => m.listPrimitives())
     .reduce((sum, p) => sum + p.getIndices().getCount() / 3, 0)
   console.log(file, triangles, 'triangles')
+  addDistanceIndices(root)
   await io.write('public/' + file + '.glb', doc)
 }

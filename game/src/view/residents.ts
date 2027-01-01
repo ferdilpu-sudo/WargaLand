@@ -41,10 +41,11 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
       notify('Avatar belum termuat. Muat ulang untuk mencoba lagi.')
     }
   }
-  function update(dt: number, keys: Set<string>) {
+  function update(dt: number, keys: Set<string>, high: boolean) {
     if (!current) return
+    player?.detail(high)
     player?.update(dt, current.plan, inside, keys)
-    street.update(dt, inside)
+    street.update(dt, inside, high)
   }
   return {
     group,
@@ -81,8 +82,9 @@ function streetChild(
       loadingChild = false
     }
   }
-  function update(dt: number, inside: boolean) {
+  function update(dt: number, inside: boolean, high: boolean) {
     if (!child) return
+    child.detail(high)
     child.model.visible = !inside
     if (inside) return
     time = (time + dt) % 20
