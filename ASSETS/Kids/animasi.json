@@ -1,0 +1,182 @@
+[
+  {
+    "name": "Idle",
+    "durationSeconds": 3.7,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Idle_LookAround",
+    "durationSeconds": 4.14,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Idle_Stretch",
+    "durationSeconds": 3.62,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Walk",
+    "durationSeconds": 0.88,
+    "loop": true,
+    "forwardMetersPerSecond": 0.953
+  },
+  {
+    "name": "Run",
+    "durationSeconds": 0.56,
+    "loop": true,
+    "forwardMetersPerSecond": 2.48
+  },
+  {
+    "name": "Turn_Left",
+    "durationSeconds": 0.81,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Turn_Right",
+    "durationSeconds": 0.81,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Jump_Start",
+    "durationSeconds": 0.39,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Jump_Air",
+    "durationSeconds": 0.46,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Jump_Land",
+    "durationSeconds": 0.52,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Crouch_Start",
+    "durationSeconds": 0.69,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Crouch_Idle",
+    "durationSeconds": 3.3,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Crouch_Walk",
+    "durationSeconds": 1.14,
+    "loop": true,
+    "forwardMetersPerSecond": 0.472
+  },
+  {
+    "name": "Crouch_End",
+    "durationSeconds": 0.62,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Bend_Down",
+    "durationSeconds": 0.93,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Bend_Up",
+    "durationSeconds": 0.84,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Sit_Start",
+    "durationSeconds": 1.12,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Sit_Idle",
+    "durationSeconds": 3.65,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Sit_End",
+    "durationSeconds": 1.04,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Pick_Up",
+    "durationSeconds": 1.83,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Put_Down",
+    "durationSeconds": 1.74,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Carry_Idle",
+    "durationSeconds": 3.28,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Carry_Walk",
+    "durationSeconds": 1,
+    "loop": true,
+    "forwardMetersPerSecond": 0.768
+  },
+  {
+    "name": "Carry_Run",
+    "durationSeconds": 0.68,
+    "loop": true,
+    "forwardMetersPerSecond": 1.704
+  },
+  {
+    "name": "Push",
+    "durationSeconds": 1.31,
+    "loop": true,
+    "forwardMetersPerSecond": 0.363
+  },
+  {
+    "name": "Pull",
+    "durationSeconds": 1.39,
+    "loop": true,
+    "forwardMetersPerSecond": -0.321
+  },
+  {
+    "name": "Point",
+    "durationSeconds": 2.38,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Climb",
+    "durationSeconds": 1.4,
+    "loop": true,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Fall",
+    "durationSeconds": 1.15,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  },
+  {
+    "name": "Get_Up",
+    "durationSeconds": 2.29,
+    "loop": false,
+    "forwardMetersPerSecond": 0
+  }
+]
