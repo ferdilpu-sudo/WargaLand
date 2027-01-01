@@ -55,43 +55,47 @@ function build(s: State, action: string, value: unknown) {
 }
 export function apply(prev: State, { action, value }: Command): State {
   const s = structuredClone(prev)
-  switch (s.stage) {
-    case 'land':
-      check(action === 'claim')
-      s.plot = integer(value, 30, 1)
-      s.stage = 'draft'
-      break
-    case 'draft':
-      if (action === 'edit') s.plan = validate(value)
-      else {
-        check(action === 'confirm' || action === 'skip')
-        s.plan = validate(s.plan)
-        s.stage = action === 'skip' ? 'bed' : 'foundation'
-      }
-      break
-    case 'bed':
-      check(action === 'spawn')
-      s.spawn = true
-      s.stage = 'basket'
-      break
-    case 'basket':
-      check(action === 'take')
-      s.bag = 6
-      s.stage = 'choice'
-      break
-    case 'choice':
-      harvest(s, action, value)
-      break
-    case 'goal':
-      check(action === 'goal')
-      inventory(s, action, value)
-      break
-    case 'home':
-      inventory(s, action, value)
-      break
-    default:
-      build(s, action, value)
-  }
+  if (action === 'avatar') {
+    check(value === 'female' || value === 'male')
+    s.avatar = value
+  } else
+    switch (s.stage) {
+      case 'land':
+        check(action === 'claim')
+        s.plot = integer(value, 30, 1)
+        s.stage = 'draft'
+        break
+      case 'draft':
+        if (action === 'edit') s.plan = validate(value)
+        else {
+          check(action === 'confirm' || action === 'skip')
+          s.plan = validate(s.plan)
+          s.stage = action === 'skip' ? 'bed' : 'foundation'
+        }
+        break
+      case 'bed':
+        check(action === 'spawn')
+        s.spawn = true
+        s.stage = 'basket'
+        break
+      case 'basket':
+        check(action === 'take')
+        s.bag = 6
+        s.stage = 'choice'
+        break
+      case 'choice':
+        harvest(s, action, value)
+        break
+      case 'goal':
+        check(action === 'goal')
+        inventory(s, action, value)
+        break
+      case 'home':
+        inventory(s, action, value)
+        break
+      default:
+        build(s, action, value)
+    }
   s.version++
   return s
 }

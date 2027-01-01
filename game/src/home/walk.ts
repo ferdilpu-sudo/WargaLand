@@ -13,6 +13,7 @@ export function local(p: Plan, point: Point) {
 }
 export function walkable(p: Plan, q: Point, inside: boolean) {
   if (Math.abs(q.x) > 5.55 || q.z < -7.6 || q.z > 8.6) return false
+  if (q.z > 7.65 && Math.abs(q.x) > 1.65) return false
   const { x, z } = local(p, q)
   if (Math.abs(x) > 2.14 || Math.abs(z) > 2.65) return true
   if (!inside) return false

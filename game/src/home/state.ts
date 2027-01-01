@@ -13,7 +13,9 @@ export const stages = [
   'home',
 ] as const
 export type Stage = (typeof stages)[number]
+export type Adult = 'female' | 'male'
 export type State = {
+  avatar?: Adult
   version: number
   plot: number | null
   stage: Stage
@@ -29,6 +31,7 @@ export type State = {
 }
 export function start(): State {
   return {
+    avatar: 'female',
     version: 0,
     plot: null,
     stage: 'land',

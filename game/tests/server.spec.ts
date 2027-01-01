@@ -17,6 +17,7 @@ test('racing claims, replay, privacy, exclusive writer and reconnect', async ({ 
     api2 = await playwright.request.newContext()
   const players = await Promise.all([login(api), login(api2)])
   const id = randomUUID()
+  expect((await players[0].act('avatar', 'kids', 0)).status()).toBe(409)
   const results = await Promise.all(players.map((p) => p.act('claim', 30, 0, id)))
   expect(results.map((r) => r.status()).sort()).toEqual([200, 409])
   const win = results[0].ok() ? 0 : 1

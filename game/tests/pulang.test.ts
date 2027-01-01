@@ -1,5 +1,5 @@
 import { placement } from '../src/home/placement.ts'
-import { route } from '../src/home/walk.ts'
+import { route, walkable } from '../src/home/walk.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -89,7 +89,7 @@ test('both doors have routes from gate to bed even at extreme setbacks', () => {
       for (const x of [1, turn % 2 ? 6 : 7])
         for (const z of [1, turn % 2 ? 10 : 9]) {
           const p = validate({ ...initial, x, z, turn, door })
-          const gate = { x: 0, z: 7.5 }
+          const gate = { x: 0, z: 8 }
           const bed = spot(p, 0, -1)
           assert.ok(route(p, gate, bed, true).length, JSON.stringify(p))
           assert.equal(route(p, gate, bed, false).length, 0)
@@ -107,4 +107,18 @@ test('foundation and panel taps respect house rotation', () => {
     assert.equal(placement(s, spot(s.plan, 0, 2.5)), 'panel')
     assert.equal(placement(s, spot(s.plan, 0, -2.5)), null)
   }
+})
+
+test('older saves can select an adult without resetting ownership or household items', () => {
+  const s = start()
+  delete s.avatar
+  const original = { ...s, plot: 12, chest: 6, balance: 8000, stage: 'home' as const }
+  const next = apply(original, { action: 'avatar', value: 'male' })
+  assert.deepEqual(next, { ...original, avatar: 'male', version: 1 })
+  for (const value of ['kids', 'Male', 0, null, { balance: 1 }])
+    assert.throws(() => apply(next, { action: 'avatar', value }))
+})
+test('the bridge is the only traversable crossing of the drainage channel', () => {
+  assert.ok(walkable(initial, { x: 0, z: 8 }, false))
+  assert.ok(!walkable(initial, { x: 3, z: 8 }, false))
 })
