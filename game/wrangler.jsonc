@@ -1,0 +1,7 @@
+{
+ "name":"wargaland-pulang",
+ "main":"src/server/worker.ts",
+ "compatibility_date":"2026-03-01",
+ "assets":{"directory":"./dist","run_worker_first":["/api/*"]},
+ "d1_databases":[{"binding":"DB","database_name":"pulang","database_id":"local-only"}]
+}

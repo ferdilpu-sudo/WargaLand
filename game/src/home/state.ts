@@ -1,0 +1,52 @@
+import { initial, type Plan } from './plan.ts'
+export const stages = [
+  'land',
+  'draft',
+  'foundation',
+  'structure',
+  'roof',
+  'finish',
+  'bed',
+  'basket',
+  'choice',
+  'goal',
+  'home',
+] as const
+export type Stage = (typeof stages)[number]
+export type State = {
+  version: number
+  plot: number | null
+  stage: Stage
+  plan: Plan
+  ridge: number
+  paint: number
+  spawn: boolean
+  bag: number
+  chest: number
+  feast: number
+  balance: number
+  goal: 'teras' | 'kebun' | null
+}
+export function start(): State {
+  return {
+    version: 0,
+    plot: null,
+    stage: 'land',
+    plan: { ...initial },
+    ridge: 0,
+    paint: 0,
+    spawn: false,
+    bag: 0,
+    chest: 0,
+    feast: 0,
+    balance: 0,
+    goal: null,
+  }
+}
+export const address = (id: number) =>
+  ['Melati', 'Kenanga', 'Cempaka'][Math.floor((id - 1) / 10)] +
+  ' ' +
+  String(((id - 1) % 10) + 1).padStart(2, '0')
+export const price = 4000
+export type Command = { action: string; value?: unknown }
+export type Snapshot = { state: State; occupied: number[] }
