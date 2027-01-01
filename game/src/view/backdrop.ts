@@ -59,12 +59,12 @@ function makeCopy(target: T.WebGLRenderTarget) {
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
       uniforms: { picture: { value: target.texture }, depth: { value: target.depthTexture } },
-      vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}',
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `uniform sampler2D picture,depth;
-    varying vec2 v;
+
     void main(){
-      gl_FragColor=texture2D(picture,v);
-      gl_FragDepth=texture2D(depth,v).r;
+      gl_FragColor=texelFetch(picture,ivec2(gl_FragCoord.xy),0);
+      gl_FragDepth=texelFetch(depth,ivec2(gl_FragCoord.xy),0).r;
       #include <colorspace_fragment>
     }`,
     }),

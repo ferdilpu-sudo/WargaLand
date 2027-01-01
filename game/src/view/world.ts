@@ -80,9 +80,13 @@ function animate(
   }: Pick<ReturnType<typeof setup>, 'renderer' | 'scene' | 'cam' | 'localWorld'>,
 ) {
   const tour = villageTour(renderer)
-  const standard = renderer.getPixelRatio()
+  const nativeScale = renderer.getPixelRatio()
+  let standard = nativeScale
   const cache = backdrop(renderer, scene, cam.camera, localWorld, people.group)
   function resize() {
+    // Software-only fill budget. Keep DOM labels and portrait inspection sharp.
+    standard =
+      nativeScale < 1 ? Math.min(nativeScale, Math.sqrt(148000 / (innerWidth * innerHeight))) : nativeScale
     renderer.setSize(innerWidth, innerHeight, false)
     cam.resize()
     region.invalidate()

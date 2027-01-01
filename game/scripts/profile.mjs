@@ -34,27 +34,30 @@ try {
   })
   await page.goto('http://127.0.0.1:8792')
   await page.waitForSelector('canvas[data-avatar=ready][data-kids=ready]')
-  const result = await page.evaluate(async () => {
+  const result = await page.evaluate(async (n) => {
     const readyMs = Math.round(performance.now())
+    await new Promise((resolve) => setTimeout(resolve, 1500))
     const start = window.samples.length
-    while (window.samples.length < start + 21) {
+    while (window.samples.length < start + n + 1) {
       if (performance.now() - readyMs > 30000) throw Error('Insufficient frames')
       await new Promise((resolve) => requestAnimationFrame(resolve))
     }
-    const frames = window.samples.slice(start, start + 21)
+    const frames = window.samples.slice(start, start + n + 1)
     const durations = frames
       .slice(1)
       .map((f, i) => f.time - frames[i].time)
       .sort((a, b) => a - b)
     return {
       readyMs,
-      medianMs: Math.round((durations[9] + durations[10]) / 2),
-      p95Ms: Math.round(durations[18]),
-      fps: Math.round((20000 / (frames.at(-1).time - frames[0].time)) * 10) / 10,
-      maxCalls: Math.max(...frames.slice(0, 20).map((f) => f.calls)),
+      samples: n,
+      buffer: [document.querySelector('canvas').width, document.querySelector('canvas').height],
+      medianMs: Math.round((durations[n / 2 - 1] + durations[n / 2]) / 2),
+      p95Ms: Math.round(durations[Math.ceil(n * 0.95) - 1]),
+      fps: Math.round(((1000 * n) / (frames.at(-1).time - frames[0].time)) * 10) / 10,
+      maxCalls: Math.max(...frames.slice(0, n).map((f) => f.calls)),
       assetBytes: performance.getEntriesByType('resource').reduce((sum, e) => sum + e.encodedBodySize, 0),
     }
-  })
+  }, 180)
   console.log(JSON.stringify(result))
 } finally {
   await browser.close()
