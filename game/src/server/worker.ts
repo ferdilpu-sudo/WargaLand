@@ -1,3 +1,4 @@
+import type { Snapshot } from '../home/state.ts'
 import { Conflict, check, integer } from '../home/plan.ts'
 import { current, execute, occupied } from './store.ts'
 export { VillageRoom } from './room.ts'
@@ -30,7 +31,7 @@ async function handle(req: Request, env: Env) {
     })
     if (!result.ok) return json({ error: 'Koneksi kampung terputus.' }, 503)
     return json(
-      { writer },
+      { writer, ...(await result.json<Snapshot>()) },
       200,
       `pulang=${key}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=31536000${protocol === 'https:' ? '; Secure' : ''}`,
     )

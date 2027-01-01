@@ -22,9 +22,9 @@ export class VillageRoom {
       return await this.context.blockConcurrencyWhile(async () => {
         try {
           if (request.method === 'POST') {
-            await enter(this.db, { account, writer })
+            const snapshot = await enter(this.db, { account, writer })
             this.remove(account, 4001)
-            return new Response(null, { status: 204 })
+            return Response.json(snapshot)
           }
           return await this.join({ account, writer })
         } catch (e) {

@@ -5,14 +5,20 @@ export type Credentials = { account: string; writer: string }
 type RequestAction = Command & { id: string; version: number }
 type Receipt = { command: string; result: string }
 
+const plots = 'SELECT plot FROM residents WHERE plot IS NOT NULL'
 export async function enter(db: D1Database, { account, writer }: Credentials) {
-  await db
+  const session = db
     .prepare(
       `INSERT INTO residents(account,writer,state) VALUES(?,?,?)
- ON CONFLICT(account) DO UPDATE SET writer=excluded.writer`,
+ ON CONFLICT(account) DO UPDATE SET writer=excluded.writer RETURNING state`,
     )
     .bind(account, writer, JSON.stringify(start()))
-    .run()
+  // Issue the session and read the address list in one D1 transaction.
+  const [owner, addresses] = await db.batch<{ state: string; plot: number }>([session, db.prepare(plots)])
+  return {
+    state: JSON.parse(owner.results[0].state) as State,
+    occupied: addresses.results.map((row) => row.plot),
+  }
 }
 export async function current(db: D1Database, { account, writer }: Credentials): Promise<State> {
   const record = await db
@@ -23,7 +29,7 @@ export async function current(db: D1Database, { account, writer }: Credentials):
   return JSON.parse(record)
 }
 export async function occupied(db: D1Database) {
-  const rows = await db.prepare('SELECT plot FROM residents WHERE plot IS NOT NULL').all<{ plot: number }>()
+  const rows = await db.prepare(plots).all<{ plot: number }>()
   return rows.results.map((r) => r.plot)
 }
 async function receipt(db: D1Database, owner: string, id: string, command: string): Promise<State | null> {
