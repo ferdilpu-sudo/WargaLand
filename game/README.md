@@ -1,0 +1,30 @@
+# WargaLand · Pulang
+
+Satu sesi warga baru di Tejakula, Bali. Jalankan dari checkout yang memuat ASSETS. Gunakan Node 24, npm, shell POSIX dan browser WebGL 2.
+
+```sh
+cd game
+npm ci
+npm run migrate
+npm run check
+npm run dev
+```
+
+Buka http://127.0.0.1:8792/ di mesin pengembang. Wrangler lokal menyajikan hasil build terakhir. Jalankan ulang `npm run build` setelah mengubah klien. Migrasi hanya untuk D1 lokal dalam .wrangler. ID database konfigurasi hanya berlaku untuk pengujian lokal. Build Worker memakai dry run.
+
+## Mainkan
+
+1. Buka Peta untuk melihat atlas dan pilih penanda untuk kembali. Pilih alamat kosong, lalu klaim. Klaim bertahan di database pengembangan.
+2. Ketuk tanah atau gunakan panah untuk menggeser rumah. R memutar dan Ctrl+Z membatalkan. Pilih pintu dan kusen. Denah di luar batas tidak bisa disetujui.
+3. Periksa biaya sebelum mengunci denah. Ketuk tanda kuning atau gunakan tombol untuk memasang fondasi dan struktur. Pilih arah atap dan warna cat.
+4. Tetapkan kasur. Ambil enam singkong dan bagi antara penjualan, peti dan persiapan jamuan. Pilih kebun atau teras di Agenda.
+5. Berjalan dengan WASD atau ketuk tanah di dalam pagar. Gunakan Q/E untuk memutar kamera. Gulir atau cubit untuk zoom. Coba tombol dalam/luar dan Pulang ke kasur.
+6. Muat ulang di profil browser yang sama. Sesi baru mengambil alih akses tulis. Profil lain mendapat identitas uji terpisah. Menghapus cookie membuat progres lama tidak dapat diakses dari browser tersebut.
+
+## Verifikasi
+
+`npm run check` menjalankan ESLint, pemeriksaan impor dan siklus, TypeScript, tes domain dan SQLite, ekstraksi atlas, Vite dan bundling Worker. `npm run e2e` memerlukan build dan Chromium di /usr/bin/chromium atau variabel CHROMIUM_PATH. Playwright menjalankan server sendiri di port 8794 dengan D1 sementara dan menyimpan gambar di test-results.
+
+[Aplikasi dan batas uji](docs/p0-01.md) · [Audit dan roadmap](docs/audit.md) · [GDD v1.0](docs/design/docs/GDD.md)
+
+Saat server lokal aktif di port 8792, jalankan `node scripts/profile.mjs` di terminal lain untuk mengukur 20 interval frame WebGL pada layar awal di Chromium dengan SwiftShader. Gunakan perangkat fisik untuk keputusan performa rilis.
