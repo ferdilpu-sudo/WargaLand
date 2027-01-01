@@ -36,3 +36,18 @@ Pilih Perempuan atau Laki-laki saat memilih kavling atau lewat Tas. Tekan Lihat 
 `npm run offline` membuat ulang offline/WargaLand-Pulang.html dengan aset tertanam. Gunakan browser WebGL 2 yang mendukung DecompressionStream dan penyimpanan lokal. Identitas offline mengikuti penyimpanan browser untuk lokasi file tersebut. Mengganti nama atau lokasi berkas dapat memisahkan simpanan. Data offline terpisah dari D1.
 
 `node scripts/profile.mjs --mobile` mengukur viewport 390 × 844 dengan cache kosong, jaringan 10 Mbps dan latensi 150 ms. [Catatan optimasi dan hasil uji](docs/p0-02.md).
+
+## Tur 30 rumah
+
+Buka **Peta → Tur 30 rumah** untuk melihat tiga jalan di Tejakula. Tekan **Akhiri tur** untuk kembali ke kavling. Rumah contoh memakai posisi kavling atlas dan denah inti. Tur tidak mengubah data D1 maupun simpanan offline.
+
+Untuk mengulang pengukuran, jalankan server lokal hasil build terbaru. Dari terminal kedua di game/ jalankan salah satu perintah berikut.
+
+```sh
+npm run tour -- --mobile
+npm run tour
+```
+
+Masing-masing menguji kamera bergerak selama lima menit. Gunakan satu pengukuran dalam satu waktu. Hasil JSON dan gambar tersimpan sebagai tour-mobile atau tour-desktop. Gunakan RESULT untuk mengganti awalan nama. SECONDS_TO_TEST dapat mempersingkat uji awal. Uji singkat belum memenuhi durasi GDD. Skrip mengembalikan kode keluar gagal bila rata-rata di bawah 30 FPS, kamera tidak bergerak atau ada error browser.
+
+[Pengukuran Update 03](docs/p0-03.md)
