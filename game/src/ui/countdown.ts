@@ -1,3 +1,4 @@
+import { tickListing } from './listingPreview.ts'
 import { tickResume } from './resume.ts'
 import { tickFestival } from './festival.ts'
 import { tickCommunity } from './community.ts'
@@ -37,6 +38,7 @@ function tick() {
   tickCommunity()
   tickInvitation()
   tickKitchen()
+  tickListing()
   tickOffer()
   for (const el of document.querySelectorAll<HTMLElement>('[data-water-due]')) {
     const left = Math.ceil((Number(el.dataset.waterDue) - now()) / 60)

@@ -106,3 +106,24 @@ main:has(#agenda-exit) {
   background: #fffdf4;
   border: 1px solid #74977d;
 }
+
+#auto-listing {
+  min-inline-size: 0;
+}
+#auto-listing input, #auto-listing button {
+  width: 100%;
+  min-height: 46px;
+}
+#auto-listing input {
+  padding: 8px;
+  font: inherit;
+}
+#auto-listing output {
+  display: block;
+  margin-top: 8px;
+  padding: 10px;
+  background: #e6f2df;
+  border-radius: 10px;
+  color: #183f36;
+  overflow-wrap: anywhere;
+}

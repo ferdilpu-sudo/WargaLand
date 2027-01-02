@@ -36,3 +36,11 @@ export function rates(reference: number) {
     backup: Math.min(sell, Math.round((price * 70) / 100)),
   }
 }
+
+// Two individual purchases must cost the same as selling the whole batch.
+export function listingEstimate(unit: number) {
+  if (!Number.isSafeInteger(unit) || unit < 1 || unit > maxUnit) return
+  const gross = unit * 2
+  const fee = marketFee(unit) * 2
+  return { gross, fee, net: gross - fee }
+}

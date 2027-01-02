@@ -349,3 +349,7 @@ Setelah menetap, buka **Agenda** untuk langsung menuju dapur atau penyiraman. To
 ## P2 · Update 45 · Laporan tugas Agenda
 
 Buka **Agenda → Hasil terakhir per kegiatan** untuk memeriksa penyiraman, hasil dapur dan titipan otomatis. [Panduan laporan](docs/p2-45.md).
+
+## P2 · Update 46 · Pratinjau titip jual
+
+Di **Agenda → Dapur**, periksa waktu total, biaya pasar maksimal dan penerimaan jika kedua bungkus terjual. [Panduan pratinjau](docs/p2-46.md).

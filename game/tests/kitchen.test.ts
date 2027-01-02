@@ -1,3 +1,4 @@
+import { listingEstimate, maxUnit } from '../src/home/market.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -101,4 +102,10 @@ test('one watering, production and locked consignment settle in order exactly on
     assert.equal(full.listing.unit, 1)
     assert.equal(chips ? full.parcel : full.chips, 2)
   }
+})
+
+test('automatic posting estimate rounds market fees per pack and rejects invalid units', () => {
+  assert.deepEqual(listingEstimate(7510), { gross: 15020, fee: 752, net: 14268 })
+  assert.deepEqual(listingEstimate(8000), { gross: 16000, fee: 800, net: 15200 })
+  for (const unit of [0, -1, 1.5, NaN, Infinity, maxUnit + 1]) assert.equal(listingEstimate(unit), undefined)
 })

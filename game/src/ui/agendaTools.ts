@@ -1,3 +1,4 @@
+import { tickListing } from './listingPreview.ts'
 import { reportCard } from './agendaReport.ts'
 import { bindWater } from './schedule.ts'
 import { pendingTasks } from '../home/agendaReport.ts'
@@ -18,6 +19,7 @@ export function agendaTools(s: State) {
 
 export function bindAgendaTools(root: HTMLElement) {
   bindWater(root)
+  root.querySelector('#auto-unit')?.addEventListener('input', tickListing)
   for (const link of root.querySelectorAll<HTMLButtonElement>('#agenda-tools [data-jump]')) {
     const target = root.querySelector<HTMLElement>('#' + link.dataset.jump)
     if (!target) link.remove()

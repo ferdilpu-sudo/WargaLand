@@ -1,6 +1,7 @@
+import { fallback, priceField } from './listingPreview.ts'
 import { shelfLabels } from './margins.ts'
 import { consignmentReport } from '../home/table.ts'
-import { examplePrice, maxUnit, oilPrice } from '../home/market.ts'
+import { oilPrice } from '../home/market.ts'
 import { holding, listingSeconds, cooking, seconds, shelf, unavailable } from '../home/kitchen.ts'
 import { nextWater } from '../home/schedule.ts'
 import type { State } from '../home/state.ts'
@@ -88,10 +89,12 @@ export function batchSummary(s: State) {
 
 function listingForm(s: State, online: boolean, timing: string, reason: boolean) {
   return online && s.orders && !s.listing && (!nextWater(s) || s.watering!.length === 1)
-    ? `<fieldset><legend>Olah lalu titip jual</legend>
-      <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah 10 + titip ${listingSeconds / 60} menit nyata. Dua bungkus dikunci untuk penjualan. Jika penuh, hasil masuk peti atau paket klaim.</p>
-      <label>Harga per bungkus (Rp)<input type="number" id="auto-unit" min="1" max="${maxUnit}" value="${examplePrice}" required></label>
-      <p>Biaya 5% per bungkus terjual. Uang masuk hanya setelah dibeli.</p>` +
+    ? `<fieldset id="auto-listing" data-after="${nextWater(s)?.due ?? 0}" data-blocked="${reason}">
+      <legend>Olah lalu titip jual</legend>
+      <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah ${seconds / 60} + titip ${listingSeconds / 60} menit. <b data-duration></b></p>
+      <p>Dua bungkus dikunci untuk penjualan. Jika meja penuh, hasil masuk ${fallback(s)}.</p>
+      ${priceField('auto-unit')}
+      <p>Biaya 5% dibulatkan per bungkus terjual. Uang masuk hanya setelah dibeli.</p>` +
         button('makeAndList', 'Konfirmasi olah dan titip', '', !!reason) +
         '</fieldset>'
     : ''
