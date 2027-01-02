@@ -1,3 +1,4 @@
+import { tickInvitation } from './calendar.ts'
 import { tickOffer } from './market.ts'
 import { now } from '../home/clock.ts'
 
@@ -26,6 +27,7 @@ function tickKitchen() {
 }
 
 function tick() {
+  tickInvitation()
   tickKitchen()
   tickOffer()
   for (const el of document.querySelectorAll<HTMLElement>('[data-water-due]')) {
@@ -45,6 +47,6 @@ let timer = 0
 export function startCountdown() {
   tick()
   clearInterval(timer)
-  if (document.querySelector('button[data-until], #offer-time, [data-water-due], [data-kitchen-due]'))
+  if (document.querySelector('button[data-until], #invitation, #offer-time, [data-water-due], [data-kitchen-due]'))
     timer = window.setInterval(tick, 500)
 }

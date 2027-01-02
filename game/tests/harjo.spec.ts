@@ -71,3 +71,24 @@ test('cooking level 2 remembers side dish and serving after reload', async ({ pa
   await expect(page.locator('main')).toContainText('Terakhir disajikan · Pincuk daun pisang')
   await expect(page.locator('[data-key=host-tampah]')).toBeDisabled()
 })
+
+test('daily invitation in Buku Warga follows friendship and survives reload', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await offline(page, 18, { sold: 4, stored: 0, feast: 2, income: 16000 }, {
+    feast: 2, harjo: { closeness: 15, hosted: 0, day: 0, points: 0, topics: ['janji'] },
+  })
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#friend-card')).toContainText('Kenalan')
+  await expect(page.locator('#invitation')).toHaveCount(0)
+  await click(page, 'harjo')
+  await click(page, 'host')
+  await expect(page.locator('#invite-time')).toContainText('waktu perangkat')
+  await click(page, 'dine')
+  await expect(page.locator('[data-key=dine]')).toBeDisabled()
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#friend-card')).toContainText('Pak Harjo · Teman')
+  await expect(page.locator('#invite-time')).toContainText('Sudah makan bersama')
+  await expect(page.locator('#invitation')).toContainText('Kenangan')
+})

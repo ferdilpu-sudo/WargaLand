@@ -1,3 +1,4 @@
+import { friendCard } from './calendar.ts'
 import { album } from './album.ts'
 import { construction } from './construction.ts'
 import { skills } from './skills.ts'
@@ -7,7 +8,11 @@ import { now } from '../home/clock.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
 
-export function book(s: State) {
+export function book(s: State, online = true) {
+  if (!online) {
+    const card = s.stage === 'home' && friendCard(s)
+    return card ? `<section id="book"><h2>Buku Warga</h2>${card}</section>` : ''
+  }
   const site = construction(s)
   if (s.stage !== 'home') return site ? `<section id="book"><h2>Buku Warga</h2>${site}${skills(s)}</section>` : ''
   const goals = milestones(s)
@@ -26,5 +31,5 @@ export function book(s: State) {
       button('focus-clear', 'Lepas fokus', 'link')
     : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
   return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}
-    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${site}${skills(s)}${album(s)}</section>`
+    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${friendCard(s)}${site}${skills(s)}${album(s)}</section>`
 }

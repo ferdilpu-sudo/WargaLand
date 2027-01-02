@@ -11,7 +11,9 @@ export function setClock(server?: number) {
 export const now = () => Math.floor(local() + offset)
 
 // Daily limits follow calendar days in Bali.
-export const realDay = (at: number) => Math.floor((at + 8 * 3600) / 86400)
+const baliOffset = 8 * 3600
+export const realDay = (at: number) => Math.floor((at + baliOffset) / 86400)
+export const nextDay = (at: number) => (realDay(at) + 1) * 86400 - baliOffset
 
 export function villageTime(at: number) {
   const minutes = Math.floor(((at % dayLength) / dayLength) * 1440)

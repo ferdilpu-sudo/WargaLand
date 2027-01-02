@@ -1,3 +1,4 @@
+import { invitation } from './calendar.ts'
 import { mealOptions } from './meals.ts'
 import { now } from '../home/clock.ts'
 import { bond, canHost, isFriend, offer, whereabouts } from '../home/harjo.ts'
@@ -36,6 +37,7 @@ export function harjoPanel(s: State) {
     <div class="stats"><span>${isFriend(h) ? 'Teman' : 'Kenalan'}</span><span>Kedekatan ${Math.floor(h.closeness)}</span></div>
     ${button('chat', period === 'malam' ? 'Temani ronda sebentar' : 'Mengobrol', 'primary')}
     ${gift ? button('gift', gifts[gift]) : ''}
+    ${invitation(s, false)}
     ${button('host', meal ? 'Jamu Pak Harjo · 2 singkong' : 'Jamuan · ' + why, '', !meal)}
     ${mealOptions(s, 'host', !meal)}
     ${isFriend(h) ? '' : '<p>Menjadi teman perlu 20 kedekatan dan satu jamuan. Kedekatan tidak turun saat kamu pergi.</p>'}
@@ -43,6 +45,7 @@ export function harjoPanel(s: State) {
 }
 export const harjoEntry = () => button('harjo', icon('user') + 'Pak Harjo · ' + whereabouts().place)
 export function harjoMessage(action: string, s: State) {
+  if (action === 'dine') return 'Pak Harjo berbagi nasi bungkus denganmu'
   if (action === 'host') return 'Kalian makan bersama di atas tikar'
   if (action === 'gift') return bond(s).gift === 'pot' ? 'Pot bunga ada di halaman depan' : 'Contoh lapak ada di halaman depan'
   return 'Kedekatan ' + Math.floor(bond(s).closeness)

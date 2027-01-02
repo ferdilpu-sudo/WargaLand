@@ -245,3 +245,7 @@ Pada Memasak tingkat 2, pilih lauk di **Kondisi** atau cara menyajikan jamuan di
 ## P2 · Update 19 · Berdagang
 
 Terapkan migrasi 0011 setelah 0010. Berdagang tingkat 2 membuka **Warung → Meja pasar umum → Riwayat margin** online dan label tambahan di **Tas → Persediaan dapur**. [Panduan margin dan rak](docs/p2-19.md).
+
+## P2 · Update 20 · Undangan makan harian
+
+Setelah mengobrol atau menjamu Pak Harjo, buka **Agenda → Buku Warga → Pak Harjo** untuk melihat jadwalnya. Saat menjadi Teman, temui beliau untuk menerima [undangan makan harian](docs/p2-20.md).

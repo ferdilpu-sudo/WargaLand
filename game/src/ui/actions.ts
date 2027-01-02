@@ -62,6 +62,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     finish: null,
     quit: null,
     open: null,
+    dine: null,
     chat: null,
     host: null,
     gift: null,

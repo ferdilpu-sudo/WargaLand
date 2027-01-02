@@ -198,7 +198,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
     case 'agenda':
       return (
         (s.stage === 'home' ? goalControls(s) : '<h1>Pulang</h1>') +
-        (online ? book(s) : '') + kitchenPanel(s, online) + schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
+        book(s, online) + kitchenPanel(s, online) + schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
     case 'stalls': return homeStalls(s)

@@ -5,7 +5,7 @@ import { low } from './needs.ts'
 import type { Harjo, State } from './state.ts'
 
 // The public schedule. Everyone sees him in the same place, whatever they talk about.
-const places: Record<Period, { site: import('./village.ts').Site; place: string; x: number; until: number }> = {
+export const places: Record<Period, { site: import('./village.ts').Site; place: string; x: number; until: number }> = {
   pagi: { site: 'bengkel', place: 'bengkel', x: -38, until: 10 },
   siang: { site: 'balai', place: 'proyek balai', x: 4, until: 16 },
   sore: { site: 'home', place: 'teras rumahnya', x: 40, until: 21 },
@@ -62,11 +62,20 @@ export function offer(s: State) {
   if (topics.includes('panen-simpan')) return 'pot'
 }
 
-const visits = ['chat', 'host', 'gift']
+export const canDine = (h: Harjo, at: number) => isFriend(h) && (h.invitedDay ?? -1) < realDay(at)
+
+const visits = ['dine', 'chat', 'host', 'gift']
 export const isVisit = (action: string) => visits.includes(action)
 
 export function visit(s: State, action: string, at: number, value?: unknown) {
   const h = (s.harjo ??= blank())
+  if (action === 'dine') {
+    check(canDine(h, at), 'Undangan makan belum tersedia.')
+    h.invitedDay = realDay(at)
+    s.needs!.fed = Math.min(100, s.needs!.fed + 45)
+    cheer(s, 25)
+    return
+  }
   if (action === 'chat') {
     const id = topic(s, at)
     const today = Math.floor(at / dayLength)

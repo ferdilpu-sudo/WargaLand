@@ -127,3 +127,16 @@ test('cooking variations validate before rewards and preserve basic meals', () =
     }
   }
 })
+
+test('a friend can share lunch once per Bali day without consuming the player’s stock', () => {
+  const harjo = { closeness: 20, hosted: 1, day: 0, points: 0, topics: ['jamuan'] }
+  const s = home(0, 0, 6, { harjo, needs: { ...fresh(t0), fed: 20, mood: 10 } })
+  const midnight = t0 + 86400 - ((t0 + 8 * 3600) % 86400)
+  for (const change of [{ hosted: 0 }, { closeness: 19 }])
+    assert.throws(() => act({ ...s, harjo: { ...harjo, ...change } }, 'dine', t0), /Undangan/)
+  const lunch = act(s, 'dine', t0)
+  assert.deepEqual([lunch.needs?.fed, lunch.needs?.mood, lunch.feast, lunch.harjo?.hosted], [65, 35, 6, 1])
+  assert.equal(lunch.harjo?.closeness, 20)
+  assert.throws(() => act(lunch, 'dine', midnight - 1), /Undangan/)
+  assert.equal(act(lunch, 'dine', midnight).harjo?.invitedDay, lunch.harjo!.invitedDay! + 1)
+})
