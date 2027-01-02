@@ -178,3 +178,17 @@ test('seller retries cannot spend a second pack or repeat the friendship reward'
   assert.equal(first.harjo?.closeness, 50)
   await assert.rejects(execute(db, { account, writer }, { ...command, id: randomUUID(), version: 2 }, 'open'))
 })
+
+test('only a close friend can carve a private plate without changing the household', () => {
+  const s = home(6, 0, 0, { harjo: { closeness: 50, hosted: 1, topics: [], day: 0, points: 0 } })
+  const carve = (state: State, value: unknown) => apply(state, { action: 'carve', value }, t0)
+  assert.throws(() => carve(s, 'flower'), /Sahabat/)
+  s.harjo!.snack = 'done'
+  for (const bad of ['constructor', 'plain', 'random', null, ['wave']]) assert.throws(() => carve(s, bad))
+  const flower = carve(s, 'flower')
+  assert.deepEqual(flower, { ...s, version: s.version + 1, harjo: { ...s.harjo, motif: 'flower' } })
+  assert.throws(() => carve(flower, 'flower'))
+  const wave = carve(flower, 'wave')
+  assert.equal(wave.harjo?.motif, 'wave')
+  assert.equal(carve(wave, 'plain').harjo?.motif, 'plain')
+})

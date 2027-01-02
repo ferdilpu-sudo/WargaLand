@@ -253,3 +253,7 @@ Setelah mengobrol atau menjamu Pak Harjo, buka **Agenda → Buku Warga → Pak H
 ## P2 · Update 21 · Kudapan kerja bakti
 
 Sebagai Teman Pak Harjo, terima permintaan sukarela, bagikan satu bungkus keripik di balai, lalu kembali kepada beliau. **Sahabat** terbuka setelah cerita selesai dan kedekatan mencapai 50. [Panduan cerita](docs/p2-21.md).
+
+## P2 · Update 22 · Ukir papan bersama
+
+Sebagai Sahabat, temui Pak Harjo untuk mengukir papan alamat rumah. Pilih **Kembang melati**, **Ombak Tejakula** atau **Polos**. [Panduan papan](docs/p2-22.md).

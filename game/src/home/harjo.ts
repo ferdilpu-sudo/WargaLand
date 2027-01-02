@@ -1,3 +1,4 @@
+import { isMotif } from './plate.ts'
 import { serve } from './meals.ts'
 import { dayLength, now, realDay, villageTime, type Period } from './clock.ts'
 import { check } from './plan.ts'
@@ -87,11 +88,18 @@ function helpAtHall(s: State, h: Harjo, action: string, at: number) {
   }
 }
 
-const visits = [...story, 'dine', 'chat', 'host', 'gift']
+const visits = [...story, 'carve', 'dine', 'chat', 'host', 'gift']
 export const isVisit = (action: string) => visits.includes(action)
 
 export function visit(s: State, action: string, at: number, value?: unknown) {
   const h = (s.harjo ??= blank())
+  if (action === 'carve') {
+    check(friendship(h) === 'Sahabat', 'Mengukir bersama perlu status Sahabat.')
+    check(isMotif(value), 'Motif tidak tersedia.')
+    check((h.motif ?? 'plain') !== value, 'Motif sudah terpasang.')
+    h.motif = value
+    return
+  }
   if (story.includes(action)) return helpAtHall(s, h, action, at)
   if (action === 'dine') {
     check(canDine(h, at), 'Undangan makan belum tersedia.')

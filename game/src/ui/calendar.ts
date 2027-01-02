@@ -1,3 +1,4 @@
+import { workshop } from './plate.ts'
 import { snackNote } from './snack.ts'
 import { nextDay, now, realDay } from '../home/clock.ts'
 import { bond, friendship, isFriend, places } from '../home/harjo.ts'
@@ -12,7 +13,7 @@ export function friendCard(s: State) {
   return `<section id="friend-card"><h3>Pak Harjo · ${friendship(h)}</h3>
     <p>Kedekatan ${Math.floor(h.closeness)} · Jamuan ${h.hosted}</p>
     <details><summary>Jadwal waktu desa</summary><ul>${hours}</ul></details>
-    ${snackNote(h)}${invitation(s, true)}${button('harjo', 'Temui Pak Harjo')}</section>`
+    ${workshop(s, true)}${snackNote(h)}${invitation(s, true)}${button('harjo', 'Temui Pak Harjo')}</section>`
 }
 
 export function invitation(s: State, agenda: boolean) {

@@ -112,3 +112,20 @@ test('snack story returns to Pak Harjo and records Sahabat', async ({ page }) =>
   await expect(page.locator('#friend-card')).toContainText('Kudapan kerja bakti · Selesai')
   await expect(page.locator('#friend-card')).toContainText('Pak Harjo · Sahabat')
 })
+
+test('close friends carve a plate and keep the address across reload', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await offline(page, 7, { sold: 6, stored: 0, feast: 0, income: 24000 }, {
+    harjo: { closeness: 50, hosted: 1, day: 0, points: 0, topics: [], snack: 'done' },
+  })
+  await click(page, 'harjo')
+  await click(page, 'carve-flower')
+  await expect(page.locator('#workshop')).toContainText('Terpasang · Kembang melati')
+  await click(page, 'carve-wave')
+  await expect(page.locator('[data-key=carve-wave]')).toBeDisabled()
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#friend-card')).toContainText('Papan alamat · Ombak Tejakula')
+  await expect(page.locator('#friend-card svg text')).toContainText('Melati')
+})

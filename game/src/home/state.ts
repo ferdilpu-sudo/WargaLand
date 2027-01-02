@@ -1,3 +1,4 @@
+import type { Motif } from './plate.ts'
 import type { Meals } from './menu.ts'
 import { initial, type Plan } from './plan.ts'
 export const stages = [
@@ -40,6 +41,7 @@ export type Harjo = {
   hosted: number
   invitedDay?: number
   snack?: 'accepted' | 'shared' | 'done'
+  motif?: Motif
   gift?: 'pot' | 'lapak'
 }
 // One terrace task. Lease is the time until which another worker cannot take it over.

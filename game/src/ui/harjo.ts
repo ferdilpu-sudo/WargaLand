@@ -1,3 +1,4 @@
+import { workshop } from './plate.ts'
 import { snackStory } from './snack.ts'
 import { invitation } from './calendar.ts'
 import { mealOptions } from './meals.ts'
@@ -38,7 +39,7 @@ export function harjoPanel(s: State) {
     <div class="stats"><span>${friendship(h)}</span><span>Kedekatan ${Math.floor(h.closeness)}</span></div>
     ${button('chat', period === 'malam' ? 'Temani ronda sebentar' : 'Mengobrol', 'primary')}
     ${gift ? button('gift', gifts[gift]) : ''}
-    ${snackStory(h)}${invitation(s, false)}
+    ${workshop(s)}${snackStory(h)}${invitation(s, false)}
     ${button('host', meal ? 'Jamu Pak Harjo · 2 singkong' : 'Jamuan · ' + why, '', !meal)}
     ${mealOptions(s, 'host', !meal)}
     ${isFriend(h) ? '' : '<p>Menjadi teman perlu 20 kedekatan dan satu jamuan. Kedekatan tidak turun saat kamu pergi.</p>'}
