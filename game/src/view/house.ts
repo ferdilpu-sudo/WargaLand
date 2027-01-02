@@ -1,3 +1,4 @@
+import { furniture } from '../home/objects.ts'
 import { kit, type Kit } from './kit.ts'
 import { bounds, frames, paints, issue, type Plan } from '../home/plan.ts'
 import { stages, type State } from '../home/state.ts'
@@ -8,10 +9,12 @@ function walls(k: Kit, p: Plan, color: number, open: boolean) {
     x = p.door - 1.5
   box(color, 0, 1.44, -2.43, 4, 2.52, 0.14)
   for (const side of [-1, 1]) {
-    box(color, side * 1.93, 1.44, 0, 0.14, 2.52, 4.85)
-    for (const z of [-2.43, 2.43]) box(wood, side * 1.94, 1.45, z, 0.18, 2.65, 0.18)
+    const h = open ? 0.38 : 2.52
+    box(color, side * 1.93, 0.18 + h / 2, 0, 0.14, h, 4.85)
+    box(wood, side * 1.94, 1.45, -2.43, 0.18, 2.65, 0.18)
+    box(wood, side * 1.94, 0.19 + h / 2, 2.43, 0.18, h + 0.13, 0.18)
   }
-  if (open) return
+  if (open) return box(f, x, 0.216, 2.36, 1, 0.025, 0.28)
   box(color, 0, 2.46, 2.43, 4, 0.47, 0.14)
   for (const side of [-1, 1]) {
     const edge = x + side * 0.5,
@@ -75,14 +78,24 @@ function roof({ box }: Kit, ridge: number) {
   }
   box(0xa64325, 0, 4.24, 0, 0.24, 0.22, length + 0.24, 0, (ridge * Math.PI) / 2)
 }
-function furnish({ box }: Kit) {
-  box(wood, -1.23, 0.4, -1.22, 1.27, 0.4, 2.16)
-  box(0xfff4db, -1.23, 0.67, -1.22, 1.22, 0.16, 2.12)
-  box(0x2a9f95, -1.23, 0.79, -0.9, 1.23, 0.12, 1.4)
-  box(0xfffdf3, -1.23, 0.84, -1.97, 0.94, 0.19, 0.46)
-  box(wood, 1.23, 0.53, -1.7, 1.16, 0.7, 0.75)
-  box(0xdf9335, 1.23, 0.92, -1.7, 1.22, 0.15, 0.82)
-  box(0xffd453, 1.23, 0.72, -1.29, 0.19, 0.24, 0.04)
+function furnish({ box, part }: Kit, basket: boolean) {
+  const { bed, chest } = furniture
+  if (basket) {
+    const { x, z } = furniture.basket
+    part('stem', 0x975329, x, 0.38, z, 0.82, 0.36, 0.82)
+    for (const y of [0.31, 0.49, 0.56]) part('stem', 0xe09c45, x, y, z, 0.89, 0.05, 0.89)
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3
+      part('stem', 0xffe2a2, x + 0.18 * Math.cos(a), 0.61, z + 0.18 * Math.sin(a), 0.15, 0.38, 0.15, 0.32, a)
+    }
+  }
+  box(wood, bed.x, 0.4, bed.z, 1.27, 0.4, 2.16)
+  box(0xfff4db, bed.x, 0.67, bed.z, 1.22, 0.16, 2.12)
+  box(0x2a9f95, bed.x, 0.79, -0.9, 1.23, 0.12, 1.4)
+  box(0xfffdf3, bed.x, 0.84, -1.97, 0.94, 0.19, 0.46)
+  box(wood, chest.x, 0.53, chest.z, 1.16, 0.7, 0.75)
+  box(0xdf9335, chest.x, 0.92, chest.z, 1.22, 0.15, 0.82)
+  box(0xffd453, chest.x, 0.72, -1.29, 0.19, 0.24, 0.04)
 }
 export function house(state: State, plan: Plan, inside: boolean) {
   const k = kit(),
@@ -95,7 +108,7 @@ export function house(state: State, plan: Plan, inside: boolean) {
   if (!invalid && (preview || step >= 4))
     walls(k, plan, step === 4 || step === 5 ? 0xd8cdb9 : paints[state.paint], open)
   if (!invalid && !open && (preview || step >= 5)) roof(k, state.ridge)
-  if (open) furnish(k)
+  if (open) furnish(k, state.stage === 'basket')
   const g = k.finish()
   g.position.set(cx, 0, cz)
   g.rotation.y = (plan.turn * Math.PI) / 2

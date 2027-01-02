@@ -1,3 +1,5 @@
+import { actionFor } from './ui/actions.ts'
+import { targets, type Fixture } from './home/objects.ts'
 import { walkButtons } from './ui/walk.ts'
 import { presence } from './presence.ts'
 import { placement } from './home/placement.ts'
@@ -77,8 +79,10 @@ async function send(command: Command) {
     if (command.action !== 'avatar') {
       screen = 'house'
       if (view.cam.isPortrait()) view.cam.focus(0.55)
-      if (state.stage === 'bed' || state.spawn) inside = true
-      if (state.stage === 'bed') focusHouse()
+      if (state.stage === 'bed' || command.action === 'spawn') {
+        inside = true
+        focusHouse()
+      }
     } else if (view.cam.isPortrait()) view.cam.focus(0.55)
     draw()
     notify('Tersimpan · ' + (state.stage === 'home' ? 'Rumahmu siap' : 'Progres diperbarui'))
@@ -116,30 +120,28 @@ function target(q: Point) {
   const match = screen === 'house' ? placement(state, q) : undefined
   if (match === null) return notify('Ketuk tanda kuning pada denah.')
   if (match) return void send({ action: match })
-  const hit = view.click(q)
-  if (hit === 'chest') dispatch('chest')
-  if (hit === 'bed') notify(state.spawn ? 'Titik pulang aktif' : 'Tetapkan kasur melalui panel rumah.')
+  useObject(q)
 }
-function command(key: string): Command | undefined {
-  const actions: Record<string, unknown> = {
-    claim: plot,
-    spawn: null,
-    take: null,
-    confirm: null,
-    skip: null,
-    assist: null,
-    mark: null,
-    panel: null,
-    sell: state.bag,
-    store: state.bag,
-    feast: 2,
-    deposit: 1,
-    withdraw: 1,
-  }
-  if (Object.hasOwn(actions, key)) return { action: key, value: actions[key] }
-  if (key === 'four') return { action: 'sell', value: 4 }
-  if (key === 'teras' || key === 'kebun') return { action: 'goal', value: key }
-  if (/^(ridge|paint)\d$/.test(key)) return { action: key.slice(0, -1), value: Number(key.at(-1)) }
+function useObject(q?: Point) {
+  if (screen !== 'house' && !targets(state, inside).some((o) => o.id === screen)) return
+  const version = state.version
+  const previous = screen
+  view.click((id: Fixture) => {
+    if (!ready || busy || state.version !== version || screen !== previous) return
+    screen = id
+    draw()
+    document.querySelector('main')!.scrollTop = 0
+  }, q)
+}
+function passDoor() {
+  const door = targets(state, inside).find((t) => t.id === screen)
+  if (!door || !['enter', 'exit'].includes(door.id)) return
+  inside = !inside
+  screen = 'house'
+  focusHouse()
+  draw()
+  const other = targets(state, inside).find((t) => t.id === (inside ? 'exit' : 'enter'))
+  if (other) view.player()?.place(state.plan, inside, other.stand)
 }
 function focusHouse() {
   view.cam.focus(
@@ -177,7 +179,7 @@ function dispatch(key: string, q?: Point, value = 0) {
   if (navigate(key)) return
   if (state.stage === 'land') return choose(key, value)
   if (state.stage === 'draft' && screen === 'house') return revise(key, value)
-  const action = command(key)
+  const action = actionFor(key, state, plot)
   if (action) void send(action)
 }
 function selectAvatar(index: number) {
@@ -215,7 +217,7 @@ function revise(key: string, value: number) {
   }
   const next = change(draft, key, value)
   if (next) return edit(next)
-  const action = command(key)
+  const action = actionFor(key, state, plot)
   if (action) void send(action)
 }
 function canPreview() {
@@ -258,18 +260,20 @@ window.addEventListener('pagehide', (e) => {
 void load(true)
 
 function navigate(key: string) {
+  if (key === 'nearest') {
+    if (!view.cam.isPortrait()) useObject()
+    return true
+  }
+  if (key === 'pass') {
+    passDoor()
+    return true
+  }
   if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'tour', 'live'].includes(key)) {
-    if (screen === 'live') room.stop()
-    view.tour.show(key === 'tour' || key === 'live')
-    if (key === 'live') room.start()
-    if (screen === 'map' || key === 'map') view.map(key === 'map')
-    if (screen === 'map' && key !== 'map' && inside) focusHouse()
-    screen = key as Screen
-    if (issue(draft)) draft = state.plan
-    draw()
+    openScreen(key as Screen)
     return true
   }
   if (key === 'interior' || key === 'return') {
+    screen = 'house'
     inside = key === 'return' || !inside
     focusHouse()
     if (key === 'return') view.draw(state, false, plot)
@@ -278,7 +282,17 @@ function navigate(key: string) {
   }
   return false
 }
-
+function openScreen(key: Screen) {
+  view.player()?.follow([])
+  if (screen === 'live') room.stop()
+  view.tour.show(key === 'tour' || key === 'live')
+  if (key === 'live') room.start()
+  if (screen === 'map' || key === 'map') view.map(key === 'map')
+  if (screen === 'map' && key !== 'map' && inside) focusHouse()
+  screen = key as Screen
+  if (issue(draft)) draft = state.plan
+  draw()
+}
 function steer(key: string) {
   if (key === 'west' || key === 'east' || key === 'halt') room.steer({ west: -1, east: 1, halt: 0 }[key])
   else navigate(key)

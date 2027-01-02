@@ -38,18 +38,20 @@ export async function character(kind: Adult | 'kids') {
 export async function actor(kind: Adult) {
   const { model, animate, detail } = await character(kind)
   let path: Point[] = []
+  let arrived: (() => void) | undefined
   const pos = model.position
-  function place(p: Plan, spawn: boolean) {
-    path = []
-    const q = spawn ? spot(p, 0, -1) : { x: 0, z: 8 }
+  function place(p: Plan, spawn: boolean, position?: Point) {
+    follow([])
+    const q = position ?? (spawn ? spot(p, 0, -1) : { x: 0, z: 8 })
     pos.set(q.x, spawn ? 0.21 : 0.135, q.z)
     model.rotation.y = spawn ? (p.turn * Math.PI) / 2 : 0.3
   }
   function plan(p: Plan, q: Point, inside: boolean) {
-    path = []
+    follow([])
     return route(p, pos, q, inside)
   }
-  function follow(points: Point[]) {
+  function follow(points: Point[], done?: () => void) {
+    arrived = done
     path = points
     return path.length > 0
   }
@@ -59,7 +61,7 @@ export async function actor(kind: Adult) {
   function update(dt: number, p: Plan, inside: boolean, keys: Set<string>) {
     const dx = Number(keys.has('d')) - Number(keys.has('a')),
       dz = Number(keys.has('s')) - Number(keys.has('w'))
-    if (dx || dz) path = []
+    if (dx || dz) follow([])
     const q = dx || dz ? { x: pos.x + dx, z: pos.z + dz } : path[0]
     const moving = q && advance(q, dt, p, inside)
     animate(dt, !!moving)
@@ -71,7 +73,7 @@ export async function actor(kind: Adult) {
     const x = pos.x + (q.x - pos.x) * f,
       z = pos.z + (q.z - pos.z) * f
     if (!walkable(p, { x, z }, inside)) {
-      path = []
+      follow([])
       return false
     }
     if (d > 0.001) model.rotation.y = Math.atan2(q.x - pos.x, q.z - pos.z)
@@ -79,7 +81,14 @@ export async function actor(kind: Adult) {
     const onFloor = Math.abs(r.x) < 2 && Math.abs(r.z) < 2.6
     const height = onFloor ? 0.21 : z > 7.61 ? 0.135 : 0.056
     pos.set(x, height, z)
-    if (f === 1) path.shift()
+    if (f === 1) {
+      path.shift()
+      if (!path.length && arrived) {
+        const done = arrived
+        arrived = undefined
+        done()
+      }
+    }
     return true
   }
   return { model, plan, follow, move, place, update, detail }

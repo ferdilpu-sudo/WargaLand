@@ -18,7 +18,7 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
     current = s
     street.retryOnChange()
     inside = interior
-    if (reset) player?.place(s.plan, inside && s.spawn)
+    if (reset) player?.place(s.plan, inside)
     const kind = s.avatar ?? 'female'
     if (requested === kind) return
     requested = kind
@@ -30,7 +30,7 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
       if (player) dispose(player.model)
       player = next
       group.add(player.model)
-      player.place(current.plan, inside && current.spawn)
+      player.place(current.plan, inside)
       canvas.dataset.adult = kind
       canvas.dataset.avatar = 'ready'
     } catch {

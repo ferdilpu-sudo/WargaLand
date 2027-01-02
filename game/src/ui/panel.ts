@@ -27,7 +27,8 @@ import {
 import { address, price, type State } from '../home/state.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
-export type Screen = 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'chest' | 'tour' | 'live'
+import type { Fixture } from '../home/objects.ts'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'tour' | 'live'
 export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
 export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
 export function button(key: string, label: string, style = '', disabled = false) {
@@ -122,7 +123,9 @@ function storage(s: State) {
     (can
       ? button('withdraw', 'Ambil satu dari peti', '', !s.chest) +
         button('deposit', 'Masukkan satu ke peti', '', !s.bag)
-      : '<p>Selesaikan pengenalan untuk memindahkan barang.</p>') +
+      : s.stage === 'choice'
+        ? button('store', 'Simpan semua di peti', 'primary')
+        : '<p>Selesaikan pengenalan untuk memindahkan barang.</p>') +
     button('house', 'Kembali', 'link')
   )
 }
@@ -134,12 +137,12 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
       return draft(p)
     case 'bed':
       return (
-        '<h1>Selamat datang!</h1><p>Tetapkan kasur sebagai titik pulang agar kamu kembali ke sini saat masuk lagi.</p>' +
+        '<h1>Selamat datang!</h1><p>Ketuk kasur atau tekan F untuk memilih objek terdekat.</p>' +
         button('spawn', icon('bed') + 'Tetapkan titik pulang', 'primary')
       )
     case 'basket':
       return (
-        '<h1>Panen pertama</h1><p>Satu keranjang contoh untuk rumah barumu.</p>' +
+        '<h1>Panen pertama</h1><p>Ketuk keranjang di depan peti untuk mengambil hasil panen.</p>' +
         button('take', 'Ambil enam singkong', 'primary')
       )
     case 'choice':
@@ -157,6 +160,41 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
       )
     default:
       return project(s)
+  }
+}
+function objectPanel(id: Exclude<Fixture, 'chest'>, s: State) {
+  const back = button('house', 'Kembali', 'link')
+  switch (id) {
+    case 'bed':
+      return (
+        '<h1>Kasur</h1>' +
+        (s.spawn
+          ? '<p>Titik pulang aktif. Kamu akan kembali ke sisi kasur saat masuk lagi.</p>' +
+            button('return', 'Pulang ke kasur', 'primary')
+          : button('spawn', 'Tetapkan titik pulang', 'primary')) +
+        back
+      )
+    case 'basket':
+      return (
+        '<h1>Keranjang panen</h1><p>Enam singkong siap dipindahkan ke tas.</p>' +
+        button('take', 'Ambil enam singkong', 'primary') +
+        back
+      )
+    case 'enter':
+    case 'exit':
+      return (
+        '<h1>Pintu rumah</h1>' +
+        button('pass', id === 'enter' ? 'Masuk rumah' : 'Keluar ke halaman', 'primary') +
+        back
+      )
+    case 'gate':
+      return (
+        '<h1>Jembatan kavling</h1><p>' +
+        address(s.plot!) +
+        ' · Tejakula</p>' +
+        button('map', 'Buka peta Bali', 'primary') +
+        back
+      )
   }
 }
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean) {
@@ -194,8 +232,10 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
         button('tour', 'Tur 30 rumah', 'primary') +
         button('house', 'Kembali ke kavling')
       )
-    default:
+    case 'house':
       return tutorial(s, p, id, occupied)
+    default:
+      return objectPanel(screen, s)
   }
 }
 export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false) {

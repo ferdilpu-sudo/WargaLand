@@ -43,6 +43,7 @@ export function controls(
         e.preventDefault()
         dispatch('undo')
       }
+      if (k === 'f' && !view.path.choosing()) dispatch('nearest')
       if (k === 'r') dispatch('rotate')
       if (k === 'q' || k === 'e') dispatch(k)
     },

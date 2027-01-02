@@ -85,3 +85,7 @@ Pada layar Rumah, ketuk tujuan atau tahan untuk melihat jalur dan jarak. Lepaska
 ## Jalur tanpa menahan jari · Update 11
 
 Tekan **Jalur** di dekat kontrol kamera, ketuk tanah untuk melihat rute, lalu pilih **Jalan** atau **Batal**. Tujuan bisa diubah sebelum berangkat. [Panduan dan pengujian](docs/p0-11.md).
+
+## Interaksi rumah · Update 12
+
+Sesudah rumah berdiri, ketuk atau klik kasur, keranjang panen, peti, ambang pintu atau jembatan kavling. Tekan **F** untuk memilih objek terdekat. Karakter berjalan mendekat, lalu kamu memilih tindakan di panel. [Penggunaan dan pengujian](docs/p0-12.md).

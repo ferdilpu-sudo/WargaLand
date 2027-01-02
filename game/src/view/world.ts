@@ -3,14 +3,15 @@ import { villageTour } from './tour.ts'
 import * as T from 'three'
 import { residents } from './residents.ts'
 import { backdrop } from './backdrop.ts'
-import type { actor } from './actor.ts'
+import { interact } from './interaction.ts'
+import type { Fixture } from '../home/objects.ts'
 import { mapLayer } from './mapLayer.ts'
 import { cameraFor } from './camera.ts'
 import { village, yard } from './village.ts'
 import { house } from './house.ts'
 import { dispose } from './kit.ts'
 import { light } from './light.ts'
-import { local, type Point } from '../home/walk.ts'
+import { type Point } from '../home/walk.ts'
 import { type State, start } from '../home/state.ts'
 
 export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) {
@@ -51,7 +52,8 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     cam.focus(far ? 0 : 0.55, far)
   }
   const preview = (q: Point) => path.show(people.player(), state.plan, q, inside)
-  const click = (q: Point) => interact(q, state, inside, people.player(), notify)
+  const click = (ready: (id: Fixture) => void, q?: Point) =>
+    interact(people.player(), state, inside, cam.camera, ready, notify, q)
   const loop = animate(people, region, keys, { renderer, scene, cam, localWorld })
   function disposeWorld() {
     ended = true
@@ -158,16 +160,4 @@ function setup(canvas: HTMLCanvasElement) {
   const localWorld = village()
   scene.add(localWorld)
   return { scene, cam, renderer, fog, release, localWorld }
-}
-
-function interact(
-  q: Point,
-  state: State,
-  inside: boolean,
-  player: Awaited<ReturnType<typeof actor>> | undefined,
-  notify: (msg: string) => void,
-) {
-  const r = local(state.plan, q)
-  if (inside && r.z < 0 && Math.abs(r.x) < 2 && r.z > -2.6) return r.x > 0 ? 'chest' : 'bed'
-  if (!player?.move(state.plan, q, inside)) notify('Pilih jalan kosong di dalam pagar.')
 }
