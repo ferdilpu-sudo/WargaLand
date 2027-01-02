@@ -1,3 +1,4 @@
+import { realDay } from '../src/home/clock.ts'
 import { yardScore, medal } from '../src/home/contest.ts'
 import { ribbon } from '../src/view/ribbon.ts'
 import { randomUUID } from 'node:crypto'
@@ -117,4 +118,51 @@ test('a lower weekly score keeps the best ribbon and respects the display settin
   assert.deepEqual(again.contest, { start: next, score: 1, best: 6, visible: false })
   assert.equal(judge(again, 'show', next).contest?.visible, true)
   assert.ok(ribbon(0.5, 6).children.length > 0)
+})
+
+test('hall volunteering shares the terrace cap and resets each weekend', () => {
+  const help = (s: State, task: string, at = saturday, start = saturday) =>
+    apply(s, { action: 'volunteer', value: { start, task } }, at)
+  assert.throws(() => help(home, 'other'))
+  assert.throws(() => help(home, 'sweep', monday))
+  assert.throws(() => help({ ...home, chipBag: 0 }, 'food'))
+  const s = help({ ...home, chipBag: 0 }, 'sweep')
+  assert.equal(s.needs?.clean, 75)
+  assert.equal(s.harmony, 10)
+  assert.equal(s.helped?.count, 1)
+  assert.throws(() => help({ ...s, chipBag: 2 }, 'food'))
+  const capped = help({ ...home, helped: { day: realDay(saturday), plots: [2, 3, 4], count: 3 } }, 'food')
+  assert.equal(capped.chipBag, 1)
+  assert.equal(capped.community?.points, 0)
+  const next = fairWindow(monday).next
+  assert.throws(() => help(capped, 'sweep', next))
+  const again = help(capped, 'sweep', next, next)
+  assert.equal(again.community?.count, 2)
+  assert.equal(again.harmony, 10)
+})
+
+test('D1 counts each helper once across retries and returns only the other participant count', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: saturday * 1000 })
+  const { db, sqlite } = d1()
+  async function contribute(plot: number) {
+    const writer = randomUUID()
+    const { account } = await enter(db, 'helper' + plot, writer, 'open')
+    sqlite.prepare("UPDATE residents SET plot=?,version=1,request_id='seed',command='{}',state=? WHERE account=?")
+      .run(plot, JSON.stringify({ ...home, plot, version: 1 }), account)
+    const req = { action: 'volunteer', id: randomUUID(), version: 1, value: { start: saturday, task: 'food' } }
+    const send = () => execute(db, { account, writer }, req, 'open')
+    const result = await send()
+    assert.equal(result.chipBag, 1)
+    assert.equal(result.harmony, 10)
+    assert.deepEqual(await send(), result)
+    return account
+  }
+  const a = await contribute(1)
+  const tally = async () => (await village(db, a, 'open')).tally
+  assert.deepEqual(await tally(), { start: saturday, others: 0 })
+  await contribute(2)
+  assert.deepEqual(await tally(), { start: saturday, others: 1 })
+  const next = fairWindow(monday).next
+  t.mock.timers.setTime(next * 1000)
+  assert.deepEqual(await tally(), { start: next, others: 0 })
 })

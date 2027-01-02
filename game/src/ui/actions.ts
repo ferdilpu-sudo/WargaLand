@@ -30,6 +30,8 @@ function numbered(key: string, state: State): Command | undefined {
   return variantCommand(key)
 }
 function variantCommand(key: string): Command | undefined {
+  const task = /^volunteer-(sweep|food)-(\d+)$/.exec(key)
+  if (task) return { action: 'volunteer', value: { task: task[1], start: Number(task[2]) } }
   const consent = /^memory-(share|hide)-(\d+)$/.exec(key)
   if (consent) return { action: 'fair', value: { start: Number(consent[2]), share: consent[1] === 'share' } }
   const event = /^(fair|contest)-([a-z]+|\d+)$/.exec(key)
@@ -98,6 +100,10 @@ export function screenAfter(action: string, screen: Screen) {
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'
-  if (isVisit(action)) return screen
+  if (isVisit(action) || action === 'volunteer') return screen
+  return tradeScreen(action, screen)
+}
+
+function tradeScreen(action: string, screen: Screen) {
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'
 }

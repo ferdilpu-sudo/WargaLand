@@ -1,3 +1,4 @@
+import { setTally } from './home/community.ts'
 import { setMemories } from './home/fair.ts'
 import { isTable } from './home/table.ts'
 import { now, setClock } from './home/clock.ts'
@@ -17,6 +18,14 @@ function follow(read: () => Promise<unknown>) {
     void read().catch(() => undefined)
   }
 }
+function updateVillage(snapshot: Snapshot) {
+  setClock(snapshot.now)
+  setShop(snapshot.shop)
+  setMemories(snapshot.memories)
+  setTally(snapshot.tally)
+  setProjects(snapshot.projects)
+}
+
 function connection() {
   let writer = ''
   async function post<T>(path: string, data?: unknown): Promise<T> {
@@ -35,18 +44,12 @@ function connection() {
   async function login(): Promise<Snapshot> {
     const session = await post<Snapshot & { writer: string }>('start')
     writer = session.writer
-    setClock(session.now)
-    setShop(session.shop)
-    setMemories(session.memories)
-    setProjects(session.projects)
+    updateVillage(session)
     return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
   async function read(renew = false) {
     const snapshot = await post<Snapshot>(renew ? 'state?offer=new' : 'state')
-    setClock(snapshot.now)
-    setShop(snapshot.shop)
-    setMemories(snapshot.memories)
-    setProjects(snapshot.projects)
+    updateVillage(snapshot)
     return snapshot
   }
   return {

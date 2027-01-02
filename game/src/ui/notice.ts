@@ -20,6 +20,7 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  volunteer: 'Terima kasih sudah membantu di balai',
   contest: 'Lomba halaman · Buku Warga diperbarui',
   fair: 'Pasar malam · Buku Warga diperbarui',
   celebrate: 'Syukuran selesai · Kenangan tersimpan di Teras',

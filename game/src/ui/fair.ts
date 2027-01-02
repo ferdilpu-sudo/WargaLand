@@ -1,3 +1,4 @@
+import { communityCard } from './community.ts'
 import { contestCard } from './contest.ts'
 import { now } from '../home/clock.ts'
 import { fairWindow } from '../home/fair.ts'
@@ -7,7 +8,7 @@ import './fair.css'
 
 const styles = { sunset: 'Senja', sea: 'Laut', off: 'Lepas' }
 
-export function fairCard(s: State) {
+export function fairCard(s: State, online = false) {
   if (s.stage !== 'home') return ''
   const last = s.fair
   const controls = last ? Object.entries(styles).map(([key, label]) =>
@@ -19,7 +20,7 @@ export function fairCard(s: State) {
     ${button('fair-join', 'Bagikan 1 bungkus dari tas', 'primary', !s.chipBag || !!s.job)}
     ${last ? `<p>Ikut ${last.count} kali · Lampion ${last.lantern === 'off' ? 'dilepas' : styles[last.lantern]}</p>
       <div class="row">${controls}</div>` : ''}
-    ${contestCard(s)}
+    ${contestCard(s)}${communityCard(s, online)}
   </section>`
 }
 

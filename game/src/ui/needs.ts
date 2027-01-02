@@ -1,3 +1,4 @@
+import { communityCard } from './community.ts'
 import { snackAtHall } from './snack.ts'
 import { mealOptions } from './meals.ts'
 import { now } from '../home/clock.ts'
@@ -42,11 +43,11 @@ export function needsPanel(s: State) {
 }
 
 // The volunteers at the hall help with every condition, free of charge.
-export function balaiPanel(s: State) {
+export function balaiPanel(s: State, online = false) {
   const low = weak(s)
   return `<h1>Balai warga</h1><blockquote>${low.length ? '“Duduk dulu. Kamu kelihatan ' + low.map((m) => about[m].weak).join(' dan ') + '.”' : '“Kamu kelihatan segar. Mampir saja kalau capek.”'}</blockquote>
     ${low.map((m, i) => button('aid-' + m, `${about[m].help} · gratis`, i ? '' : 'primary')).join('')}
-    ${snackAtHall(s)}
+    ${snackAtHall(s)}${communityCard(s, online, true)}
     ${button('needs', 'Lihat kondisiku')}${button('house', 'Kembali', 'link')}`
 }
 export function needsEntry(s: State) {

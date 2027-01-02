@@ -281,3 +281,7 @@ Di **Agenda → Buku Warga → Papan kenangan kampung** online, pilih apakah ala
 ## P2 · Update 28 · Lomba halaman
 
 Buka **Agenda → Buku Warga → Pasar malam → Lomba halaman** untuk melihat perkiraan nilai kebun atau teras. Ikut saat pasar buka dan pasang pita rekor di pintu rumah. [Aturan lomba](docs/p2-28.md).
+
+## P2 · Update 29 · Kerja bakti balai
+
+Buka **Agenda → Buku Warga → Kerja bakti balai** atau datangi balai saat pasar malam. Pilih menyapu atau menyumbang keripik sekali tiap pekan. [Panduan kerja bakti](docs/p2-29.md).

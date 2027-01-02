@@ -15,11 +15,19 @@ type RequestAction = Command & { id: string; version: number }
 type Receipt = { command: string; result: string }
 
 const plots = (db: D1Database, viewer: string) => db.prepare(`SELECT plot,
+  CASE WHEN account<>COALESCE((SELECT account FROM devices WHERE device=?1),?1)
+    THEN json_extract(state,'$.community.start') END AS helpedAt,
   CASE WHEN json_extract(state,'$.fair.shared')=1 AND EXISTS (
     SELECT 1 FROM residents AS reader WHERE reader.plot IS NOT NULL
     AND reader.account=COALESCE((SELECT account FROM devices WHERE device=?1),?1)
   ) THEN json_extract(state,'$.fair.start') END AS sharedStart
   FROM residents WHERE plot IS NOT NULL`).bind(viewer)
+
+// Only the aggregate leaves the server. The client adds its own latest receipt.
+function tally(rows: { plot: number; helpedAt?: number | null }[]) {
+  const { start } = fairWindow(now())
+  return { start, others: rows.filter(row => row.helpedAt === start).length }
+}
 
 function memories(rows: { plot: number; sharedStart?: number | null }[], at: number) {
   return rows.flatMap(({ plot, sharedStart }) =>
@@ -45,6 +53,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
     account,
     now: now(),
     memories: memories(addresses.results, now()),
+    tally: tally(addresses.results),
     shop: shopFrom(shop.results),
     projects: projectsFrom(works.results),
     state: settleAgenda(JSON.parse(owner.results[0].state), now()),
@@ -94,6 +103,7 @@ export async function village(db: D1Database, account: string, mode: Registratio
   return {
     now: now(),
     memories: memories(addresses.results, now()),
+    tally: tally(addresses.results),
     shop: {
       ...shopFrom(shop.results),
       tables: (tables.results as unknown as Offer[]).map<Offer>(({ homeStall, ...offer }) =>

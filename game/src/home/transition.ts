@@ -1,3 +1,4 @@
+import { volunteer } from './community.ts'
 import { contest } from './contest.ts'
 import { nightMarket } from './fair.ts'
 import { recordVisit } from './explore.ts'
@@ -93,6 +94,7 @@ function live(s: State, action: string, value: unknown, at: number, project?: Pr
 }
 
 function dailyAction(s: State, action: string, value: unknown, at: number, reference?: number) {
+  if (action === 'volunteer') return volunteer(s, value, at)
   if (isGarden(action)) {
     const beds = tend(s, action, value, at)
     // A full garden is one muddy job. One bed is a sixth of it.

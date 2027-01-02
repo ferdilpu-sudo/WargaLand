@@ -1,7 +1,8 @@
 import { celebrate } from './celebration.ts'
 import { decorate } from './decor.ts'
 import { practice } from './skills.ts'
-import { realDay } from './clock.ts'
+import { thank } from './harmony.ts'
+export { helpLimit } from './harmony.ts'
 import { check, integer } from './plan.ts'
 import { duration, labor, low } from './needs.ts'
 import type { Project, State, Task } from './state.ts'
@@ -98,18 +99,6 @@ function assign(s: State, value: unknown, at: number, project?: Project) {
   s.balance += npc ? -wage : wage
   check(s.balance >= 0, 'Uangmu belum cukup untuk tukang.')
   s.terrace.npc[task] = npc
-}
-
-export const helpLimit = 3
-// Ten goodwill for the first finished task at each site, for three sites a day.
-function thank(s: State, plot: number, at: number) {
-  const day = realDay(at)
-  const helped = (s.helped ??= { day, count: 0, plots: [] })
-  if (helped.day !== day) Object.assign(helped, { day, count: 0 })
-  if (helped.plots.includes(plot) || helped.count >= helpLimit) return
-  helped.plots.push(plot)
-  helped.count++
-  s.harmony = (s.harmony ?? 0) + 10
 }
 
 export function construct(s: State, action: string, value: unknown, at: number, project?: Project) {
