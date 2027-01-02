@@ -1,17 +1,16 @@
-import { chromium } from '@playwright/test'
+import { target, coldRuns } from './android.mjs'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const seconds = Number(process.env.SECONDS_TO_TEST || 300)
 const mobile = process.argv.includes('--mobile')
 const viewport = mobile ? { width: 390, height: 844 } : { width: 1024, height: 600 }
-const path = process.env.RESULT || (mobile ? 'tour-mobile' : 'tour-desktop')
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-})
+const mode = process.argv.includes('--adb') ? 'adb' : process.argv.includes('--pixel') ? 'pixel' : null
+const path = process.env.RESULT || (mode ? 'android-' + mode : mobile ? 'tour-mobile' : 'tour-desktop')
+if (mode) assert.ok(process.env.ACTIVE === '1' && process.env.BASE_URL === 'http://127.0.0.1:8796')
+assert.ok(Number.isFinite(seconds) && seconds >= 3)
+const { page, close, platform } = await target(mode, viewport, mobile)
 let load
 try {
-  const page = await browser.newPage({ viewport, hasTouch: mobile })
   const errors = []
   page.on('console', (m) => {
     if (m.type() === 'info') console.log(m.text())
@@ -63,12 +62,15 @@ try {
       return result
     }
   })
-  await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8792')
-  await page.waitForSelector('canvas[data-kids=ready]')
-  if (load) {
-    for (const key of ['claim', 'skip', 'spawn'])
-      await page.locator('[data-key=' + key + ']').click({ timeout: 10000 })
-    await page.waitForSelector('[data-key=take]')
+  const cold = mode ? await coldRuns(page, process.env.BASE_URL, errors) : undefined
+  if (!mode) {
+    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8792')
+    await page.waitForSelector('canvas[data-kids=ready]')
+    if (load) {
+      for (const key of ['claim', 'skip', 'spawn'])
+        await page.locator('[data-key=' + key + ']').click({ timeout: 10000 })
+      await page.waitForSelector('[data-key=take]')
+    }
   }
   await page.locator('nav [data-key=map]').click()
   await page.waitForSelector('canvas[data-atlas=ready]')
@@ -91,6 +93,11 @@ try {
   await page.waitForTimeout(1000)
   load?.start()
   const data = await page.evaluate(async (seconds) => {
+    if (document.hidden) throw Error('Tab not in foreground')
+    let hidden = false
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) hidden = true
+    })
     const frames = window.framesDrawn
     frames.length = 0
     let report = 60
@@ -101,13 +108,16 @@ try {
         console.info('elapsed', report, frames.length)
         report += 60
       }
+      if (hidden) throw Error('Test interrupted by backgrounding')
       if (performance.now() - start > seconds * 1000 + 10000) throw Error('Missing WebGL frames')
     }
     const gl = document.querySelector('canvas').getContext('webgl2')
     return {
       frames,
       buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
-      renderer: gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),
+      renderer: gl.getParameter(
+        gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER,
+      ),
     }
   }, seconds)
   const { frames, ...details } = data
@@ -124,7 +134,9 @@ try {
   const summary = {
     active,
     ...details,
-    viewport,
+    platform,
+    cold,
+    viewport: cold?.viewport ?? viewport,
     seconds: round(elapsed / 1000),
     frames: frames.length,
     triangles: frames[0].count / 3 + frames[0].walkers,
@@ -146,5 +158,5 @@ try {
   if (summary.fps < 30) process.exitCode = 1
 } finally {
   load?.stop()
-  await browser.close()
+  await close()
 }

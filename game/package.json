@@ -14,7 +14,9 @@
     "e2e": "playwright test",
     "offline": "npm run prebuild && node scripts/portable.cjs",
     "tour": "node scripts/benchmark.mjs",
-    "active": "node scripts/active.mjs"
+    "active": "node scripts/active.mjs",
+    "pixel": "node scripts/active.mjs --pixel",
+    "android": "node scripts/active.mjs --adb"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "5.2.7",

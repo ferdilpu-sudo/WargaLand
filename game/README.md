@@ -69,3 +69,7 @@ Sesudah build, jalankan `npm run e2e -- tests/startup.spec.ts --repeat-each=3`. 
 ## Batas kavling · Update 07
 
 Di **Atur rumah inti**, pilih **Dekat jalan** lalu geser satu petak ke depan. Tekan **Tunjukkan** untuk melihat petak bergaris. **Kembali** menutup denah, sedangkan **Geser & simpan** memindahkan rumah ke posisi terdekat yang sah. [Aturan dan pengujian](docs/p0-07.md).
+
+## Pengukuran Android · Update 08
+
+Jalankan `npm run pixel` untuk regresi profil Pixel 7 pada Chromium lokal atau `npm run android` dengan perangkat uji khusus yang terhubung lewat ADB. Keduanya memakai D1 sementara, enam pengukuran masuk dan tur lima menit dengan 30 pemain. [Prasyarat, metode dan status validasi](docs/p0-08.md).
