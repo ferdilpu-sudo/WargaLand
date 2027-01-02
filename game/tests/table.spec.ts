@@ -38,7 +38,7 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
 }, info) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await settle(page, 26)
-  seed("UPDATE residents SET state=json_set(state,'$.orders',1,'$.chest',2) WHERE plot=27")
+  seed("UPDATE residents SET state=json_set(state,'$.orders',1,'$.chest',2,'$.xp.trading',40) WHERE plot=27")
   await reload(page)
   await click(page, 'warung')
   await click(page, 'buyOil')
@@ -48,6 +48,7 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
   seed("UPDATE residents SET state=json_set(state,'$.batch.due',unixepoch()-1) WHERE plot=27")
   await reload(page)
   await page.locator('nav [data-key=bag]').click()
+  await expect(page.locator('#shelf-labels')).toHaveCount(0)
   await click(page, 'takeChips')
   await page.locator('nav [data-key=house]').click()
   await click(page, 'warung')
@@ -73,8 +74,13 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
   await expect(page.locator('#cash')).toHaveText('Rp29.125')
   await click(page, 'warung')
   await expect(page.locator('#board')).toContainText('masuk Rp7.125')
+  await page.locator('#margins summary').click()
+  await expect(page.locator('#margins li')).toContainText('Laba Rp1.725')
+  await expect(page.locator('#margins li')).toContainText('bahan Rp5.400')
   await page.locator('#board p').filter({ hasText: 'Terjual terakhir' }).scrollIntoViewIfNeeded()
   await page.screenshot({ path: info.outputPath('sale.png') })
+  await page.locator('nav [data-key=bag]').click()
+  await expect(page.locator('#shelf-labels')).toContainText('Muat 3 kali produksi')
 })
 
 test('Agenda queues watering, cooking and automatic posting at the selected price', async ({ page }) => {

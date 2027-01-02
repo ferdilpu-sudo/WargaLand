@@ -64,6 +64,7 @@ export type State = {
   homeStall?: boolean
   listing?: Listing
   purchase?: { plot: number; unit: number; ticket: number; fee: number; at: number }
+  margins?: { unit: number; fee: number; cassava: number; at: number }[]
   sale?: { plot: number; unit: number; fee: number; at: number }
   oil?: number
   chips?: number

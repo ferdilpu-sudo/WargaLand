@@ -1,3 +1,4 @@
+import { marginHistory } from './margins.ts'
 import { customers, progress } from '../home/catering.ts'
 import { now } from '../home/clock.ts'
 import { stall } from '../home/warung.ts'
@@ -69,6 +70,7 @@ export function board(s: State, offers: Offer[] = []) {
     `<p>Kebun ${(s.orders ?? 0) - (s.kitchenOrders ?? 0)} · Dapur ${s.kitchenOrders ?? 0} · Pembeli keripik berbeda ${customers(s)}. Setiap pembeli dihitung sekali.</p>` +
     stallEntry(s) +
     seller(s) +
+    marginHistory(s) +
     (s.sale
       ? `<p>Terjual terakhir · ${rupiah(s.sale.unit)} − ${rupiah(s.sale.fee)} biaya · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>`
       : '') +

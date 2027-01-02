@@ -56,6 +56,8 @@ test('one last pack, one payment, fee and receipts survive retry and seller re-e
   const lost = await buyers[1 - i].read()
   assert.deepEqual([lost.balance, lost.chipBag], [7500, 0])
   const s = (await enter(db, 'warga1', randomUUID(), 'open')).state
+  assert.equal(s.margins?.length, 1)
+  assert.equal(s.margins?.[0].cassava, 4400)
   assert.deepEqual([s.balance, s.sale?.fee, s.listing, s.chipBag, s.version], [7125, 375, undefined, 1, 3])
   assert.deepEqual(await offers(), [])
 })
@@ -111,6 +113,7 @@ test('automatic sales report uses frozen replacement price and distinguishes wit
   sqlite.exec("UPDATE residents SET state=json_set(state,'$.oil',1,'$.chest',2) WHERE plot=1")
   const plan = await seller.act('makeAndList', 7499)
   const cost = plan.batch!.auto!.cassava! + 1000
+  sqlite.exec("UPDATE cassava_market SET reference=5000")
   assert.equal(cost, 5400)
   sqlite.exec(
     "UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1",
@@ -119,6 +122,7 @@ test('automatic sales report uses frozen replacement price and distinguishes wit
   assert.equal(consignmentReport(await seller.read())?.sold, 0)
   await a.act('buyChips', offer)
   const sale = await seller.read()
+  assert.equal(sale.margins?.[0].cassava, 4400)
   assert.deepEqual(consignmentReport(sale), {
     sold: 1,
     remaining: 1,
@@ -239,4 +243,19 @@ test('switching a private business goal keeps reservations, sales and house prog
   assert.equal(clear.kitchenOrders, 1)
   assert.equal(progress(clear), 2)
   assert.equal(clear.balance, paid.balance)
+})
+
+test('only five paid packs remain, in order, at their own replacement prices', async () => {
+  const { seller, a, sqlite } = await market()
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.chipBag',6) WHERE plot=1")
+  await seller.act('listChips', { unit: 1000, quantity: 6 })
+  for (let i = 0; i < 6; i++) {
+    sqlite.prepare('UPDATE cassava_market SET reference=?').run(4000 + i * 100)
+    await a.act('buyChips', { ...buy, unit: 1000 }, i + 1)
+  }
+  const state = await seller.read()
+  assert.deepEqual(state.margins?.map(m => m.cassava), [4510, 4620, 4730, 4840, 4950])
+  assert.equal(state.balance, 5700)
+  assert.equal(state.xp?.trading, 10)
+  assert.equal((await a.read()).margins, undefined)
 })

@@ -241,3 +241,7 @@ Buka **Peta → Rute desa** atau masuk dari Album temuan. Pada tingkat 2 Menjela
 ## P2 · Update 18 · Lauk dan jamuan
 
 Pada Memasak tingkat 2, pilih lauk di **Kondisi** atau cara menyajikan jamuan di **Pak Harjo**. [Panduan hidangan](docs/p2-18.md).
+
+## P2 · Update 19 · Berdagang
+
+Terapkan migrasi 0011 setelah 0010. Berdagang tingkat 2 membuka **Warung → Meja pasar umum → Riwayat margin** online dan label tambahan di **Tas → Persediaan dapur**. [Panduan margin dan rak](docs/p2-19.md).

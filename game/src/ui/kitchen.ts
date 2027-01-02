@@ -1,3 +1,4 @@
+import { shelfLabels } from './margins.ts'
 import { consignmentReport } from '../home/table.ts'
 import { examplePrice, maxUnit, oilPrice } from '../home/market.ts'
 import { holding, listingSeconds, cooking, seconds, shelf, unavailable } from '../home/kitchen.ts'
@@ -20,6 +21,7 @@ export function pantry(s: State) {
   if (s.stage !== 'home') return ''
   return (
     `<h2>Persediaan dapur</h2><p>Minyak ${s.oil ?? 0} · Keripik di tas ${s.chipBag ?? 0} · Rak peti ${s.chips ?? 0}/${shelf}</p>` +
+    shelfLabels(s) +
     (s.chips ? button('takeChips', `Ambil ${s.chips} bungkus ke tas`) : '') +
     (s.parcel
       ? `<p>Paket klaim · ${s.parcel} bungkus tanpa kedaluwarsa</p>` +
