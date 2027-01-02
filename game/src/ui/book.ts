@@ -1,3 +1,4 @@
+import { friendGoal } from './friendGoal.ts'
 import { volunteerGoal } from './community.ts'
 import { resumeCard } from './resume.ts'
 import { memoryBoard } from './memories.ts'
@@ -23,6 +24,7 @@ export function book(s: State, online = true) {
 }
 
 function suggestion(s: State) {
+  if (s.interest === 'friend') return friendGoal(s)
   if (s.interest === 'volunteering') return volunteerGoal(s)
   if (s.interest === 'stories') {
     const tip = s.job ? 'Selesaikan tugas bangunan dahulu.' :
@@ -36,7 +38,7 @@ function personalGoals(s: State, online: boolean) {
   const goals = milestones(s)
   const active = s.interest && goals[s.interest]
   const choices = interests
-    .filter((key) => key !== s.interest && (online || key === 'stories' || key === 'volunteering'))
+    .filter((key) => key !== s.interest && (online || !['stall', 'kitchen', 'customers'].includes(key)))
     .map((key) => {
       const { label, done } = goals[key]
       return button('focus-' + key, label + (done ? ' · Tercapai' : ''))

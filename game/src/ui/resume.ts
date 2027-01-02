@@ -1,3 +1,4 @@
+import { tickFriendGoal } from './friendGoal.ts'
 import { now } from '../home/clock.ts'
 import { homeSummary } from '../home/resume.ts'
 import type { State } from '../home/state.ts'
@@ -12,7 +13,9 @@ export function resumeCard(s: State) {
 export function tickResume() {
   const card = document.getElementById('resume')
   if (!card || !current) return
-  const { lines, place, label } = homeSummary(current, now())
+  const at = now()
+  tickFriendGoal(current, at)
+  const { lines, place, label } = homeSummary(current, at)
   const stamp = lines.join('|')
   if (card.dataset.stamp === stamp) return
   card.dataset.stamp = stamp

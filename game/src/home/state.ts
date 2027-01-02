@@ -64,7 +64,7 @@ export type State = {
   meals?: Meals
   xp?: { trading?: number; cooking?: number; farming?: number; carpentry?: number; exploration?: number }
   discoveries?: Partial<Record<import('./village.ts').Site, number>>
-  interest?: 'stall' | 'kitchen' | 'customers' | 'stories' | 'volunteering'
+  interest?: 'stall' | 'kitchen' | 'customers' | 'stories' | 'volunteering' | 'friend'
   homeStall?: boolean
   listing?: Listing
   purchase?: { plot: number; unit: number; ticket: number; fee: number; at: number }

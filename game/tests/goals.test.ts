@@ -1,3 +1,5 @@
+import { bond } from '../src/home/harjo.ts'
+import { friendStep } from '../src/home/friendGoal.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { milestones } from '../src/home/book.ts'
@@ -41,4 +43,25 @@ test('three private contributions count across gaps, different tasks and changes
   assert.equal(milestones(focus(final, 'volunteering')).volunteering.done, true)
   assert.equal(final.chipBag, 0)
   assert.ok(!final.community?.shared)
+})
+
+test('friend goal needs both a meal and closeness and never spends stock on selection', () => {
+  const h = { ...bond(home), closeness: 20 }
+  const selected = focus({ ...home, harjo: h }, 'friend')
+  assert.equal(milestones(selected).friend.count, 1)
+  assert.equal(milestones(selected).friend.done, false)
+  assert.equal(selected.bag, home.bag)
+  assert.equal(milestones({ ...home, harjo: { ...h, closeness: 19.9, hosted: 1 } }).friend.done, false)
+  const served = apply(selected, { action: 'host' }, jan + 18 * 75)
+  assert.equal(milestones(focus(focus(served, 'stories'), 'friend')).friend.done, true)
+})
+
+test('friend tips respect village hours, reserved food and the real daily limit', () => {
+  const s = { ...home, feast: 1, bag: 0 }
+  assert.match(friendStep(s, jan + 16 * 75), /1 singkong lagi/)
+  assert.match(friendStep({ ...s, bag: 1 }, jan + 16 * 75), /Sekarang sore/)
+  assert.match(friendStep(home, jan + 21 * 75), /pos ronda/)
+  const capped = { ...home, harjo: { ...bond(home), hosted: 1, day: 0, points: 10 } }
+  assert.match(friendStep(capped, 0), /Batas kedekatan/)
+  assert.match(friendStep(capped, 86400), /topik baru/)
 })
