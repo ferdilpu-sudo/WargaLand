@@ -1,5 +1,5 @@
 import { now } from '../home/clock.ts'
-import { harvestPlan } from '../home/savings.ts'
+import { harvestPlan, terraceBudgets } from '../home/savings.ts'
 import { stall } from '../home/warung.ts'
 import { wage } from '../home/terrace.ts'
 import type { State } from '../home/state.ts'
@@ -31,6 +31,20 @@ function harvestAdvice(s: State, target: number, online: boolean) {
     Penjualan mengikuti harga dan kuota Warung saat transaksi.</p>`
 }
 
+function compareBuilders(s: State, online: boolean) {
+  const budgets = terraceBudgets(s, online, stall(now()).marketReference)
+  const rows = budgets.map(({ hired, total, wages, left, plan }) => {
+    const label = hired ? `${hired} tugas tukang` : 'Tanpa tukang'
+    const balance = left < 0 ? 'Kurang ' + rupiah(-left) : 'Sisa ' + rupiah(left)
+    const sales = plan ? ` · jual ${plan.sell} singkong` +
+      (plan.grow ? ` (panen ${plan.grow} lagi)` : ' dari stok') : ''
+    return `<li><b>${label} · ${rupiah(total)}</b><br>Upah ${rupiah(wages)} · ${balance}${sales}</li>`
+  })
+  return `<details id="builder-budgets"><summary>Bandingkan biaya tukang</summary>
+    <p>Total termasuk bahan yang belum dimiliki. Perkiraan jual mengikuti harga dan kuota Warung.</p>
+    <ul>${rows.join('')}</ul><p>Pilih tugas tukang saat meninjau biaya teras.</p></details>`
+}
+
 export function savingsAdvice(s: State, target: number, online: boolean) {
   if (s.terrace) return '<p>Bahan teras sudah dibayar.</p>'
   const left = s.balance - target
@@ -40,5 +54,6 @@ export function savingsAdvice(s: State, target: number, online: boolean) {
     <p>${status}. Tukang opsional menambah ${rupiah(wage)} per tugas.</p>
     <p>Saldo tetap bisa dipakai sampai kamu menyetujui pembangunan.</p>
     ${left < 0 ? harvestAdvice(s, target, online) : ''}
+    ${compareBuilders(s, online)}
     ${left < 0 ? earn(s) : ready(s)}</section>`
 }
