@@ -34,10 +34,17 @@ export function needsPanel(s: State) {
     ${restButton(s)}
     ${button('wash', 'Mandi · Kebersihan +65')}
     ${weak(s).map((m) => button('aid-' + m, `${about[m].help} · gratis sampai ${suggest}`)).join('')}
-    <p>Kondisi berhenti turun saat kamu diam atau keluar. Barang dan uangmu aman walau kondisi rendah.</p>
+    <p>Tindakan dilakukan di tempatnya, jadi kamu akan berjalan dulu.</p><p>Kondisi berhenti turun saat kamu diam atau keluar. Barang dan uangmu aman walau kondisi rendah.</p>
     ${button('house', 'Kembali', 'link')}`
 }
 
+// The volunteers at the hall help with every condition, free of charge.
+export function balaiPanel(s: State) {
+  const low = weak(s)
+  return `<h1>Balai warga</h1><blockquote>${low.length ? '“Duduk dulu. Kamu kelihatan ' + low.map((m) => about[m].weak).join(' dan ') + '.”' : '“Kamu kelihatan segar. Mampir saja kalau capek.”'}</blockquote>
+    ${low.map((m, i) => button('aid-' + m, `${about[m].help} · gratis`, i ? '' : 'primary')).join('')}
+    ${button('needs', 'Lihat kondisiku')}${button('house', 'Kembali', 'link')}`
+}
 export function needsEntry(s: State) {
   const list = weak(s)
   return button('needs', icon('heart') + 'Kondisi · ' + (list.map((m) => about[m].weak).join(', ') || 'baik'))

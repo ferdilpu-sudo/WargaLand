@@ -1,9 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { click } from './click.ts'
 
-const click = async (page: Page, key: string) => {
-  await page.locator(`main [data-key=${key}]`).last().click()
-  await expect(page.locator('body')).not.toHaveClass(/busy/)
-}
 const ready = (page: Page) => page.waitForSelector('canvas[data-avatar=ready]')
 
 test('sell at the shared stall, take an order, see it from another account', async ({ page, browser }, info) => {
@@ -19,7 +16,10 @@ test('sell at the shared stall, take an order, see it from another account', asy
   await expect(page.locator('main h1')).toHaveText('Warung Bu Sari')
   await expect(page.locator('main [data-key=supply]')).toBeDisabled()
   await expect(page.locator('main')).toContainText('setelah penjualan pertamamu')
+  // The chest is at home, so fetching from it is a walk back.
   await click(page, 'withdrawAll')
+  await expect(page.locator('main')).toContainText('Buka peti · 0')
+  await click(page, 'warung')
   await expect(page.locator('main [data-key=supply]')).toHaveText('Jual 6 · +Rp24.000')
   await click(page, 'supplyOne')
   await expect(page.locator('#cash')).toHaveText('Rp4.000')

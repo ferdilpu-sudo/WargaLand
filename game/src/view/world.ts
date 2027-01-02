@@ -1,3 +1,4 @@
+import { signposts } from './signposts.ts'
 import { addNameplate } from './nameplate.ts'
 import { bounds, type Plan } from '../home/plan.ts'
 import { trail } from './trail.ts'
@@ -17,7 +18,7 @@ import { deck } from './deck.ts'
 import { gardenBeds, keepsake, plannedSite } from './site.ts'
 import { now, type Period } from '../home/clock.ts'
 import { site, type Goal } from '../home/yard.ts'
-import { type Point } from '../home/walk.ts'
+import type { Point } from '../home/walk.ts'
 import { type State, start } from '../home/state.ts'
 
 function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
@@ -34,16 +35,16 @@ function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
   return lot
 }
 
-export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) {
+export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void, left: () => void) {
   const { scene, cam, renderer, fog, sunlight, localWorld } = setup(canvas)
   let state = start()
   let [inside, ended] = [false, false]
-  const people = residents(canvas, notify)
+  const people = residents(canvas, notify, left)
   scene.add(people.group)
   const path = trail(people.group)
+  const signs = signposts(cam.camera, people.player, () => ({ state, inside }))
   const region = mapLayer(scene, canvas, notify, () => ended)
-  let lot = new T.Group(),
-    selected = 1
+  let [lot, selected] = [new T.Group(), 1]
   const keys = new Set<string>()
   function draw(s: State, interior: boolean, plot: number, previewBuild = false) {
     if (s === state && interior === inside && selected === plot) return
@@ -67,14 +68,9 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     cam.focus(far ? 0 : 0.55, far)
   }
   const preview = (q: Point) => path.show(people.player(), state.plan, q, inside)
-  const click = (ready: (id: Fixture) => void, q?: Point | Fixture) =>
+  const click = (ready: (id: Fixture, sample?: number) => void, q?: Point | Fixture) =>
     interact(people.player(), state, inside, cam.camera, ready, notify, q)
-  const loop = animate(people, region, keys, { renderer, scene, cam, localWorld })
-  function disposeWorld() {
-    ended = true
-    people.close()
-    cleanup(loop.stop, cam, sunlight.dispose, scene, renderer)
-  }
+  const loop = animate(people, region, keys, { renderer, scene, cam, localWorld }, signs.update)
   return {
     preview,
     previewBuild(field: 'ridge' | 'paint' | 'goal', value: number | Goal) {
@@ -84,6 +80,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     },
     // The cached backdrop redraws together with the shadows.
     daylight: (period: Period) => sunlight.mood(period, renderer.shadowMap),
+    signs,
     path,
     tour: loop.tour,
     draw,
@@ -92,7 +89,11 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     keys,
     click,
     player: people.player,
-    dispose: disposeWorld,
+    dispose() {
+      ended = true
+      people.close()
+      cleanup(loop.stop, cam, sunlight.dispose, scene, renderer)
+    },
   }
 }
 // Look from the yard toward the house, so the walls never hide the area.
@@ -127,6 +128,7 @@ function animate(
     cam,
     localWorld,
   }: Pick<ReturnType<typeof setup>, 'renderer' | 'scene' | 'cam' | 'localWorld'>,
+  moved: () => void,
 ) {
   const tour = villageTour(renderer)
   const nativeScale = renderer.getPixelRatio()
@@ -156,12 +158,16 @@ function animate(
     cam.orbit.update()
     if (!region.render(renderer, cam.camera)) {
       if (cam.isPortrait() && keys.size) cam.focus(0.55)
-      let remaining = dt
+      let remaining = dt,
+        walking = false
       while (remaining > 0) {
         const step = Math.min(remaining, 0.05)
-        people.update(step, keys, cam.isPortrait() || cam.camera.zoom >= 1.7)
+        walking = people.update(step, keys, cam.isPortrait() || cam.camera.zoom >= 1.7)
         remaining -= step
       }
+      const player = people.player()
+      if (player) cam.track(player.model.position, people.inside(), walking, dt)
+      moved()
       cache.render()
     }
   })

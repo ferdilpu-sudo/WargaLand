@@ -1,5 +1,4 @@
-import { address, type State } from '../home/state.ts'
-import type { Fixture } from '../home/objects.ts'
+import type { State } from '../home/state.ts'
 import { restButton } from './needs.ts'
 import { button } from './button.ts'
 
@@ -17,7 +16,7 @@ export function storage(s: State) {
   )
 }
 
-export function objectPanel(id: Exclude<Fixture, 'chest' | 'garden'>, s: State) {
+export function objectPanel(id: 'bed' | 'basket', s: State) {
   const back = button('house', 'Kembali', 'link')
   switch (id) {
     case 'bed':
@@ -34,21 +33,6 @@ export function objectPanel(id: Exclude<Fixture, 'chest' | 'garden'>, s: State) 
       return (
         '<h1>Keranjang panen</h1><p>Enam singkong siap dipindahkan ke tas.</p>' +
         button('take', 'Ambil enam singkong', 'primary') +
-        back
-      )
-    case 'enter':
-    case 'exit':
-      return (
-        '<h1>Pintu rumah</h1>' +
-        button('pass', id === 'enter' ? 'Masuk rumah' : 'Keluar ke halaman', 'primary') +
-        back
-      )
-    case 'gate':
-      return (
-        '<h1>Jembatan kavling</h1><p>' +
-        address(s.plot!) +
-        ' · Tejakula</p>' +
-        button('map', 'Buka peta Bali', 'primary') +
         back
       )
   }

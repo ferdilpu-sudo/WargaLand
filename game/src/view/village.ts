@@ -2,6 +2,7 @@ import { kit, type Kit } from './kit.ts'
 import type { Plan } from '../home/plan.ts'
 import { bounds, conflicts } from '../home/plan.ts'
 import { paving } from '../home/yard.ts'
+import { places } from './places.ts'
 const greens = [0x7aaf43, 0x458746, 0xa8c74c, 0x43875a]
 function palm({ part }: Kit, x: number, z: number, h: number) {
   part('stem', 0x9e6b42, x, h / 2, z, 0.38, h, 0.4)
@@ -61,8 +62,10 @@ export function village() {
     const z = i * 24 + 11
     box(0xc49b72, 0, -0.036, z, 100, 0.065, 5)
     box(0x69a9a8, 0, -0.015, z - 2.77, 100, 0.07, 0.49)
-    for (const x of [-31, -18, -10, 11, 22, 35]) if (Math.abs(i) < 2) shop(scenery, x, z - 7)
+    for (const x of [-31, -18, -10, 11, 22, 35]) if (Math.abs(i) === 1) shop(scenery, x, z - 7)
   }
+  places(scenery)
+  shop(scenery, 31, 4)
   for (let i = -5; i <= 5; i++) box(0xc99155, i * 0.36, 0.065, 8.24, 0.32, 0.13, 1.25)
   for (const x of [-6, 6]) fence(k, x, -8, 16, true)
   fence(k, -6, -8, 12, false)
@@ -71,8 +74,7 @@ export function village() {
     [-6.6, 3, 5.1],
     [6.6, -5, 5.6],
     [-6.6, -6, 4.3],
-    [7, 6, 5.7],
-    [-9, 8, 4.4],
+    [7.2, 1.5, 5.7],
   ])
     palm(scenery, x, z, h)
   plants(k)
@@ -89,6 +91,8 @@ function plants({ part }: Kit) {
       z = 56 * random() - 34
     if ((Math.abs(x) < 6.4 && z > -8) || Math.abs(z - 11) < 3 || Math.abs(z + 13) < 3) continue
     const h = 1 + random() * 4
+    // Keep the street fronts clear, and the trees before the camera low.
+    if (Math.abs(x) < 35 && ((z > 0 && z < 14) || (z > 13 && z < 21 && h > 1.6))) continue
     part('stem', 0x895431, x, h * 0.35, z, 0.46, h * 0.7, 0.46)
     part('fruit', greens[i % 4], x, h * 0.81, z, h * 0.85, h, h * 0.92)
   }

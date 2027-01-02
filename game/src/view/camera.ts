@@ -1,5 +1,9 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { close, glide } from './glide.ts'
+
+// A room is seen up close, a street from eye level, and the road from nearby.
+const zoomFor = (room: boolean, street: boolean, away: boolean) => (room ? 2.25 : street ? 1.48 : away ? close : 1)
 export function cameraFor(canvas: HTMLCanvasElement) {
   let portrait = false
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 3000)
@@ -14,6 +18,7 @@ export function cameraFor(canvas: HTMLCanvasElement) {
   orbit.minZoom = 0.68
   orbit.maxZoom = 2.6
   let far = false
+  const follow = glide(camera, orbit)
   function resize() {
     const w = innerWidth,
       h = innerHeight,
@@ -28,7 +33,10 @@ export function cameraFor(canvas: HTMLCanvasElement) {
     portrait = false
     far = overview
     const distance = far ? 1600 : 48
-    orbit.target.set(room?.cx ?? 0, far ? 0 : 1, room?.cz ?? 0)
+    const road = far ? undefined : follow.center()
+    const { cx, cz } = room ?? road ?? { cx: 0, cz: 0 }
+    follow.stop()
+    orbit.target.set(cx, far ? 0 : 1, cz)
     orbit.enablePan = !overview
     orbit.cursor.copy(orbit.target)
     orbit.maxTargetRadius = room ? 2 : 6
@@ -37,7 +45,7 @@ export function cameraFor(canvas: HTMLCanvasElement) {
       .normalize()
       .multiplyScalar(distance)
       .add(orbit.target)
-    camera.zoom = room ? 2.25 : street ? 1.48 : 1
+    camera.zoom = zoomFor(!!room, street, !!road)
     resize()
     orbit.update()
   }
@@ -50,5 +58,9 @@ export function cameraFor(canvas: HTMLCanvasElement) {
     resize()
     orbit.update()
   }
-  return { camera, orbit, focus, resize, inspect, isPortrait: () => portrait }
+  function track(pos: { x: number; z: number }, inside: boolean, moving: boolean, dt: number) {
+    follow.locate(pos, inside)
+    if (!inside && !portrait && !far) follow.move(moving, dt)
+  }
+  return { camera, orbit, track, leave: follow.leave, focus, resize, inspect, isPortrait: () => portrait }
 }

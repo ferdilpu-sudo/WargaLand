@@ -1,9 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { click } from './click.ts'
 
-const click = async (page: Page, key: string) => {
-  await page.locator(`main [data-key=${key}]`).last().click()
-  await expect(page.locator('body')).not.toHaveClass(/busy/)
-}
 async function offline(page: Page, hour: number, firstHarvest: object, items: object) {
   await page.addInitScript(
     ({ hour, firstHarvest, items }) => {

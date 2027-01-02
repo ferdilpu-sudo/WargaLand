@@ -5,8 +5,9 @@ import { button, icon } from './button.ts'
 import { workWarning } from './needs.ts'
 import { jobPanel, taskRows } from './terrace.ts'
 
-export function helpPanel(s: State) {
+export function helpPanel(s: State, online: boolean) {
   const back = button('house', 'Kembali', 'link')
+  if (!online) return `<h1>Papan kerja bakti</h1><p>Di versi offline belum ada tetangga yang bisa dibantu.</p>${back}`
   const stats = `<div class="stats"><span>Kerukunan</span><span id="harmony">${s.harmony ?? 0}</span></div>`
   if (s.job) return `<h1>Bekerja di ${address(s.job.plot)}</h1>${stats}${jobPanel(s)}${back}`
   const sites = openSites(s.plot).filter((p) => !complete(p, now()))

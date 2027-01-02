@@ -28,6 +28,7 @@ test('offline HTML accepts a pre-avatar save and never contacts the API', async 
   await expect(canvas).toHaveAttribute('data-adult', 'male')
   await expect(page.locator('main')).toContainText('Buka peti · 3')
   await expect(page.locator('#cash')).toContainText('12.000')
+  await page.locator('main .places summary').click()
   await page.locator('[data-key=interior]').click()
   await expect(canvas).toHaveAttribute('data-kids', 'ready')
   await page.locator('[data-key=map]').click()

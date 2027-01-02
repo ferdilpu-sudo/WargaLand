@@ -1,9 +1,6 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { click } from './click.ts'
 
-const click = async (page: Page, key: string) => {
-  await page.locator(`main [data-key=${key}]`).last().click()
-  await expect(page.locator('body')).not.toHaveClass(/busy/)
-}
 for (const size of ['normal', 'largest'])
   test('recover from every low condition without money, text ' + size, async ({ page }, info) => {
     await page.setViewportSize(size === 'largest' ? { width: 320, height: 568 } : { width: 360, height: 640 })

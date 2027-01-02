@@ -1,0 +1,93 @@
+#markers button {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: block;
+  padding: 4px;
+  background: none;
+  transition: none;
+  pointer-events: none;
+}
+#markers button[hidden],
+body:has(#route:not([hidden])) #markers {
+  display: none;
+}
+#markers span {
+  display: block;
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fffcf1e8;
+  box-shadow: 0 2px 8px #12312440;
+  font-size: 0.8125rem;
+  font-weight: 900;
+}
+#markers .hot span {
+  background: #ffdf85;
+}
+.gain {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  color: #fff6cf;
+  background: #086557;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 1000;
+  pointer-events: none;
+  animation: gain 1.6s ease-out forwards;
+}
+@keyframes gain {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -46px;
+  }
+}
+:root[data-reduce-motion] .gain {
+  animation: none;
+}
+.places summary {
+  min-height: 44px;
+  padding: 12px 2px 0;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+.places button {
+  width: 100%;
+  margin-top: 9px;
+}
+/* At home the village matters more than the panel. */
+[data-section='house-home'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+}
+[data-section='house-home'] > :not(button) {
+  grid-column: 1 / -1;
+}
+[data-section='house-home'] > button {
+  font-size: 0.875rem;
+  margin: 4px 0;
+}
+@media (max-width: 720px) {
+  [data-section='house-home'] .tag {
+    display: none;
+  }
+  [data-section='house-home'] h1 {
+    font-size: 1.125rem;
+    letter-spacing: -0.5px;
+  }
+  [data-section='house-home'] p {
+    font-size: 0.875rem;
+    margin: 2px 0 4px;
+  }
+  [data-section='house-home'] .places summary {
+    padding-top: 10px;
+    min-height: 36px;
+  }
+}
+[data-text='largest'] [data-section='house-home'] {
+  display: block;
+}

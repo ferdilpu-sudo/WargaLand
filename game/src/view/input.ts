@@ -21,6 +21,11 @@ export function controls(
   }
   hold(canvas, controller.signal, {
     project: point,
+    label(e) {
+      const key = view.path.choosing() ? undefined : view.signs.hit(e.clientX, e.clientY)
+      if (key) dispatch(key)
+      return !!key
+    },
     select: (q) => {
       if (!view.path.choosing()) dispatch('target', q)
       else if (canPreview()) view.preview(q)

@@ -7,7 +7,7 @@ import { gardenEntry, gardenPanel } from './garden.ts'
 import { helpEntry, helpPanel } from './help.ts'
 import { bindTerrace, terraceEntry, terracePanel } from './terrace.ts'
 import { harjoEntry, harjoPanel } from './harjo.ts'
-import { needsEntry, needsPanel } from './needs.ts'
+import { balaiPanel, needsEntry, needsPanel } from './needs.ts'
 import { startCountdown } from './countdown.ts'
 import { warungEntry, warungPanel } from './warung.ts'
 import { objectPanel, storage } from './objects.ts'
@@ -50,10 +50,13 @@ import {
 } from 'lucide'
 import { address, price, type Entry, type State } from '../home/state.ts'
 import { whereabouts } from '../home/harjo.ts'
+import { hint } from '../home/guide.ts'
+import { now } from '../home/clock.ts'
+import './places.css'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'harjo' | 'terrace' | 'help' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'needs' | 'tour' | 'live'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -131,6 +134,15 @@ function harvest(s: State) {
     button('feast', 'Sisihkan dua untuk jamuan', '', n < 2)
   )
 }
+// The world is the main way to play. This panel suggests one step and keeps a list of places.
+let listed = false
+function homePanel(s: State, online: boolean) {
+  const next = hint(s, now())
+  return `<h1>Rumahmu siap</h1><p>${next.text}</p>${button('go-' + next.place, next.label, 'primary')}${needsEntry(s)}
+    <details class="places" ${listed ? 'open' : ''}><summary>Semua tempat</summary><p>Rencana berikutnya, ${s.goal}.</p>
+    ${button('chest', icon('package') + 'Buka peti · ' + s.chest)}${terraceEntry(s)}${gardenEntry(s)}${warungEntry(s)}${harjoEntry()}
+    ${online ? helpEntry(s) : ''}${button('interior', 'Lihat dalam / luar')}${button('return', 'Pulang ke kasur')}</details>`
+}
 function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   switch (s.stage) {
     case 'land':
@@ -152,21 +164,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
     case 'goal':
       return goalControls(s) + receipt(s)
     case 'home':
-      return (
-        '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
-        s.goal +
-        ((s.goal === 'kebun' ? s.garden : s.terrace) ? '. Halamanmu mulai terisi.' : '. Patok kuning menandai tempatnya di halaman.') +
-        ' Ketuk untuk berjalan.</p>' +
-        button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
-        terraceEntry(s) +
-        gardenEntry(s) +
-        warungEntry(s) +
-        harjoEntry() +
-        (online ? helpEntry(s) : '') +
-        needsEntry(s) +
-        button('interior', 'Lihat dalam / luar') +
-        button('return', 'Pulang ke kasur')
-      )
+      return homePanel(s, online)
     default:
       return project(s)
   }
@@ -177,6 +175,7 @@ const places: Partial<Record<Screen, (s: State, online: boolean) => string>> = {
   garden: gardenPanel,
   warung: warungPanel,
   needs: needsPanel,
+  balai: balaiPanel,
   harjo: harjoPanel,
   terrace: terracePanel,
   help: helpPanel,
@@ -221,7 +220,13 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return objectPanel(screen as Parameters<typeof objectPanel>[0], s)
   }
 }
+function bindControls(root: HTMLElement, s: State) {
+  root.querySelector('.places')?.addEventListener('toggle', (e) => (listed = (e.target as HTMLDetailsElement).open))
+  bindSplit(root, s)
+  bindTerrace(root, s)
+}
 export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false, inside = false, entry: Entry = 'open') {
+  if (screen !== 'house') listed = false
   document.body.classList.toggle('live', screen === 'live')
   document.body.classList.toggle('tour', screen === 'tour' || screen === 'live')
   const pin = document.querySelector<HTMLElement>('#pin')!
@@ -242,8 +247,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
     const name = inside ? { bed: 'kasur', basket: 'keranjang', chest: 'peti' }[goal] : 'pintu masuk'
     root.querySelector(':scope > button')?.insertAdjacentHTML('beforebegin', button('approach', 'Dekati ' + name))
   }
-  bindSplit(root, s)
-  bindTerrace(root, s)
+  bindControls(root, s)
   startCountdown()
   if (screen === 'bag') preferences(root)
   for (const el of document.querySelectorAll('nav button'))

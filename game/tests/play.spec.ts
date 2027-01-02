@@ -16,6 +16,9 @@ async function enter(page: Page) {
 function controls(page: Page, touch = false) {
   return async (key: string) => {
     const button = page.locator('[data-key="' + key + '"]').last()
+    await button.waitFor({ state: 'attached' })
+    if (await page.locator(`.places:not([open]) [data-key="${key}"]`).count())
+      await page.locator('.places summary').click()
     if (touch) await button.tap()
     else await button.click()
     await expect(page.locator('body')).not.toHaveClass(/busy/)

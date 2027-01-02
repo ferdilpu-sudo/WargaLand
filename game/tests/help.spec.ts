@@ -1,10 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { test, expect, type Page } from '@playwright/test'
+import { click } from './click.ts'
 
-const click = async (page: Page, key: string) => {
-  await page.locator(`main [data-key=${key}]`).last().click()
-  await expect(page.locator('body')).not.toHaveClass(/busy/)
-}
 const ready = (page: Page) => page.waitForSelector('canvas[data-avatar=ready]')
 const sql = (command: string) =>
   execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'pulang', '--local',

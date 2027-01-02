@@ -65,7 +65,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 // Gardening and trading continue on the same screen.
 export function screenAfter(action: string, screen: string) {
   if (isGarden(action)) return 'garden'
-  if (isCare(action)) return 'needs'
+  if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'
   if (isVisit(action)) return 'harjo'
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'

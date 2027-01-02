@@ -18,10 +18,18 @@ test('furniture and thresholds remain accessible at plot edges', () => {
       assert.ok(path.length && distance(path.at(-1)!, item.stand) < 1e-8)
       assert.ok(path.every((q) => walkable(plan, q, true)))
     }
-    const [entry, gate] = targets(s, false)
-    const outside = route(plan, gate.stand, entry.stand, false)
-    assert.ok(outside.length && distance(outside.at(-1)!, entry.stand) < 1e-8)
-    assert.ok(outside.every((q) => walkable(plan, q, false)))
+    const places = targets({ ...s, stage: 'home', goal: i & 1 ? 'teras' : 'kebun' }, false)
+    assert.deepEqual(
+      places.map((t) => t.id),
+      ['enter', i & 1 ? 'terrace' : 'garden', 'harjo', 'warung', 'balai', 'well', 'help'],
+    )
+    // Everything in the village can be reached on foot, from the gate and from the bed.
+    for (const { stand } of places)
+      for (const [from, inside] of [[{ x: 0, z: 8 }, false], [spawn, true]] as const) {
+        const path = route(plan, from, stand, inside)
+        assert.ok(path.length && distance(path.at(-1)!, stand) < 1e-8)
+        assert.ok(path.every((q) => walkable(plan, q, inside)))
+      }
   }
 })
 test('only show basket while the first harvest is available', () => {

@@ -165,3 +165,7 @@ Jalankan migrasi setelah memperbarui. Pilih rencana teras, periksa biaya, lalu k
 ## Bantuan tetangga · Update 31
 
 Jalankan migrasi setelah memperbarui. Pemilik mengundang tetangga dari layar Teras. Tetangga mengambil tugas lewat **Bantu tetangga**. [Catatan](docs/p1-31.md).
+
+## Kampung · Update 32
+
+Ketuk tanah untuk berjalan, juga ke luar pagar. Ketuk tanaman, warga atau bangunan untuk memakainya. Tidak ada migrasi baru. [Catatan](docs/p1-32.md).

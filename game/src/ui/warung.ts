@@ -43,7 +43,7 @@ export function warungPanel(s: State) {
     ${order(s, room)}
     ${most > 1 ? button('supplyOne', 'Jual satu · +' + rupiah(price)) : ''}
     ${button('supply', most ? `Jual ${most} · +${rupiah(most * price)}` : s.bag ? 'Warung sedang penuh' : 'Tas kosong', '', !most)}
-    ${s.chest ? button('withdrawAll', `Ambil ${s.chest} singkong dari peti`) : ''}
+    ${s.chest ? button('withdrawAll', `Ambil ${s.chest} singkong di rumah`) : ''}
     ${button('house', 'Kembali', 'link')}`
 }
 
