@@ -161,3 +161,7 @@ Pak Harjo berpindah mengikuti jam kampung dan mengingat panen pertamamu. Ajak me
 ## Teras · Update 30
 
 Jalankan migrasi setelah memperbarui. Pilih rencana teras, periksa biaya, lalu kerjakan sendiri atau serahkan tugas ke tukang. [Catatan](docs/p1-30.md).
+
+## Bantuan tetangga · Update 31
+
+Jalankan migrasi setelah memperbarui. Pemilik mengundang tetangga dari layar Teras. Tetangga mengambil tugas lewat **Bantu tetangga**. [Catatan](docs/p1-31.md).

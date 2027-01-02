@@ -1,9 +1,19 @@
-import { setClock } from './home/clock.ts'
-import { isBuild, setProjects } from './home/terrace.ts'
+import { now, setClock } from './home/clock.ts'
+import { allProjects, complete, isBuild, setProjects } from './home/terrace.ts'
 import { isTrade, setShop } from './home/warung.ts'
 import type { Command, Snapshot, State } from './home/state.ts'
 export class Refused extends Error {
   name = 'Refused'
+}
+// While a site is open, neighbours can change it. Nothing is asked when nothing is being built.
+function follow(read: () => Promise<unknown>) {
+  let synced = 0
+  return () => {
+    const at = now()
+    if (at - synced < 15 || !allProjects().some((p) => !complete(p, at))) return
+    synced = at
+    void read().catch(() => undefined)
+  }
 }
 function connection() {
   let writer = ''
@@ -37,6 +47,7 @@ function connection() {
   }
   return {
     online: true,
+    sync: follow(read),
     connect() {
       const url = new URL('/api/room', location.href)
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'

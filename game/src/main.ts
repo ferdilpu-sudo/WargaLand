@@ -233,12 +233,13 @@ window.addEventListener('pagehide', (e) => {
 })
 const stopClock = startClock((period) => {
   view.daylight(period)
+  if (ready && !busy) api.sync?.()
   // Plants ripen while the page is open.
   const news = ready && !busy && watch(state, now())
   if (!news) return
   if (news.grown) view.draw((state = { ...state }), inside, plot)
   if (news.ripened) notify('Ada singkong yang siap dipanen')
-  if (['garden', 'warung', 'harjo', state.terrace && 'terrace'].includes(screen) || (news.grown && screen === 'house')) draw()
+  if (['garden', 'warung', 'harjo', 'help', state.terrace && 'terrace'].includes(screen) || (news.grown && screen === 'house')) draw()
 })
 void load(true)
 
@@ -259,10 +260,10 @@ function navigate(key: string) {
     passDoor()
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'harjo', 'terrace', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'harjo', 'terrace', 'help', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
-    // Neighbours share the stock.
-    if (key === 'warung') void load()
+    // Neighbours share the stock and the building sites.
+    if (key === 'warung' || key === 'help') void load()
     return true
   }
   if (key === 'interior' || key === 'return') {

@@ -1,3 +1,4 @@
+import { realDay } from './clock.ts'
 import { check, integer } from './plan.ts'
 import { duration, labor, low } from './needs.ts'
 import type { Project, State, Task } from './state.ts'
@@ -50,9 +51,11 @@ let projects: Project[] = []
 export function setProjects(list: Project[] = []) {
   projects = list
 }
+export const allProjects = () => projects
+export const openSites = (plot: number | null) => projects.filter((p) => p.help && p.plot !== plot)
 export const projectAt = (plot: number | null) => projects.find((p) => p.plot === plot)
 
-const builds = ['build', 'work', 'finish', 'quit', 'assign', 'open']
+const builds = ['build', 'work', 'finish', 'quit', 'assign', 'open', 'welcome']
 export const isBuild = (action: string) => builds.includes(action)
 // The project an action depends on, so the server can read it first.
 export function projectPlot(s: State, { action, value }: { action: string; value?: unknown }) {
@@ -75,7 +78,7 @@ function begin(s: State, value: unknown, at: number) {
 
 function take(s: State, value: unknown, at: number, project?: Project) {
   check(!s.job, 'Selesaikan tugasmu dulu.')
-  check(project && project.plot === s.plot, 'Proyek ini belum terbuka untukmu.')
+  check(project && (project.plot === s.plot || project.help), 'Proyek ini belum terbuka untukmu.')
   const task = integer((value as { task?: unknown }).task, 2)
   check(progress(project, at)[task].status === 'ready', 'Tugas ini belum bisa dikerjakan.')
   // Condition is read once, before the work starts.
@@ -94,6 +97,18 @@ function assign(s: State, value: unknown, at: number, project?: Project) {
   s.terrace.npc[task] = npc
 }
 
+export const helpLimit = 3
+// Ten goodwill for the first finished task at each site, for three sites a day.
+function thank(s: State, plot: number, at: number) {
+  const day = realDay(at)
+  const helped = (s.helped ??= { day, count: 0, plots: [] })
+  if (helped.day !== day) Object.assign(helped, { day, count: 0 })
+  if (helped.plots.includes(plot) || helped.count >= helpLimit) return
+  helped.plots.push(plot)
+  helped.count++
+  s.harmony = (s.harmony ?? 0) + 10
+}
+
 export function construct(s: State, action: string, value: unknown, at: number, project?: Project) {
   switch (action) {
     case 'build':
@@ -102,9 +117,14 @@ export function construct(s: State, action: string, value: unknown, at: number, 
       return take(s, value, at, project)
     case 'assign':
       return assign(s, value, at, project)
+    case 'welcome':
+      check(s.terrace && !s.terrace.done && typeof value === 'boolean')
+      s.terrace.help = value
+      return
     case 'open':
       check(project && s.terrace && !s.terrace.done && complete(project, at), 'Teras belum selesai.')
       s.terrace.done = true
+      delete s.terrace.help
       return
   }
   const { job } = s
@@ -113,6 +133,7 @@ export function construct(s: State, action: string, value: unknown, at: number, 
   if (action === 'quit') return
   check(at >= job.ready, 'Pekerjaan belum selesai.')
   s.built = (s.built ?? 0) + 1
+  if (job.plot !== s.plot) thank(s, job.plot, at)
   labor(s, 'teras-' + job.task, { heavy: true, hungry: job.hungry, mud: job.task ? 0 : 12 }, at)
 }
 
@@ -127,5 +148,5 @@ export function record(project: Project | undefined, prev: State, next: State, a
     const built = (next.built ?? 0) > (prev.built ?? 0)
     Object.assign(tasks[prev.job.task], { mine: false, lease: 0, finished: built ? at : null })
   }
-  return { ...project, tasks }
+  return { ...project, help: next.terrace.help, tasks }
 }

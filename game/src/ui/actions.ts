@@ -12,6 +12,7 @@ function numbered(key: string, state: State): Command | undefined {
   const bed = /^(plant|water|harvest)(\d|All)$/.exec(key)
   if (bed) return { action: bed[1], value: bed[2] === 'All' ? null : Number(bed[2]) }
   if (key === 'build') return { action: key, value: buildValue() }
+  if (key === 'welcomeOn' || key === 'welcomeOff') return { action: 'welcome', value: key === 'welcomeOn' }
   const part = /^(work-(\d+)|hire|dismiss)-(\d)$/.exec(key)
   if (part?.[2]) return { action: 'work', value: { plot: Number(part[2]), task: Number(part[3]) } }
   if (part) return { action: 'assign', value: { task: Number(part[3]), npc: part[1] === 'hire' } }
@@ -65,7 +66,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: string) {
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return 'needs'
-  if (isBuild(action)) return 'terrace'
+  if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'
   if (isVisit(action)) return 'harjo'
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'
 }

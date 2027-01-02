@@ -4,6 +4,7 @@ import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
 import { button, icon } from './button.ts'
 import { gardenEntry, gardenPanel } from './garden.ts'
+import { helpEntry, helpPanel } from './help.ts'
 import { bindTerrace, terraceEntry, terracePanel } from './terrace.ts'
 import { harjoEntry, harjoPanel } from './harjo.ts'
 import { needsEntry, needsPanel } from './needs.ts'
@@ -45,13 +46,14 @@ import {
   Store,
   Heart,
   User,
+  Users,
 } from 'lucide'
 import { address, price, type Entry, type State } from '../home/state.ts'
 import { whereabouts } from '../home/harjo.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'harjo' | 'terrace' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'harjo' | 'terrace' | 'help' | 'tour' | 'live'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -160,6 +162,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
         gardenEntry(s) +
         warungEntry(s) +
         harjoEntry() +
+        (online ? helpEntry(s) : '') +
         needsEntry(s) +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')
@@ -169,17 +172,18 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
   }
 }
 // Screens that depend only on the resident.
-const places: Partial<Record<Screen, (s: State) => string>> = {
+const places: Partial<Record<Screen, (s: State, online: boolean) => string>> = {
   chest: storage,
   garden: gardenPanel,
   warung: warungPanel,
   needs: needsPanel,
   harjo: harjoPanel,
   terrace: terracePanel,
+  help: helpPanel,
 }
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   const place = places[screen]
-  if (place) return place(s)
+  if (place) return place(s, online)
   switch (screen) {
     case 'bag':
       return storage(s) + receipt(s) + avatarChoice(s) + devicesPanel(s, online)
@@ -272,6 +276,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
       Store,
       Heart,
       User,
+      Users,
     },
   })
   finish()

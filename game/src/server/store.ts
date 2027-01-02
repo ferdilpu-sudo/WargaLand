@@ -2,7 +2,7 @@ import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
 import { start, type State, type Command } from '../home/state.ts'
-import { ownWorks, projectsFrom, readProject } from './works.ts'
+import { visibleWorks, projectsFrom, readProject } from './works.ts'
 import { projectPlot } from '../home/terrace.ts'
 import { refuse, shopFrom, stall } from './shop.ts'
 import { apply } from '../home/transition.ts'
@@ -28,7 +28,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
   ])
   const { account } = owner.results[0]
   const taken = addresses.results.map((row) => row.plot)
-  const works = await ownWorks(db, account).all()
+  const works = await visibleWorks(db, account).all()
   return {
     account,
     now: now(),
@@ -51,7 +51,7 @@ export async function village(db: D1Database, account: string, mode: Registratio
     db.prepare(plots),
     reservations(db),
     stall(db),
-    ownWorks(db, account),
+    visibleWorks(db, account),
   ])
   const taken = addresses.results.map((r) => r.plot)
   return {

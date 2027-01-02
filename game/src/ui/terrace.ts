@@ -1,5 +1,5 @@
 import { now } from '../home/clock.ts'
-import type { Project, State } from '../home/state.ts'
+import { address, type Project, type State } from '../home/state.ts'
 import { complete, parts, progress, projectAt, quote, wage, workTime, type Status } from '../home/terrace.ts'
 import { duration } from '../home/needs.ts'
 import { button, icon } from './button.ts'
@@ -69,18 +69,22 @@ export const jobPanel = (s: State) =>
       button('quit', 'Berhenti mengerjakan', 'link')
     : ''
 
-export function terracePanel(s: State) {
+export function terracePanel(s: State, online: boolean) {
   const back = button('house', 'Kembali', 'link')
   if (!s.terrace) return plan(s) + back
   if (s.terrace.done)
     return `<h1>Terasmu sudah jadi</h1><p>Tempat duduk buat tetangga dan Pak Harjo. Sore hari paling ramai.</p>${button('harjo', 'Temui Pak Harjo', 'primary')}${back}`
   const project = projectAt(s.plot)
+  if (s.job && s.job.plot !== s.plot) return `<h1>Bekerja di ${address(s.job.plot)}</h1>${jobPanel(s)}${back}`
   if (!project) return `<h1>Teras</h1><p>Memuat proyek…</p>${button('refresh', 'Periksa lagi')}${back}`
   if (s.job) return `<h1>${verbs[s.job.task]}</h1><p>Tetap di sini sampai selesai. Bahan tidak hilang kalau kamu berhenti.</p>${jobPanel(s)}${back}`
   const ready = complete(project, now())
+  const { help } = s.terrace
+  const invite = button(help ? 'welcomeOff' : 'welcomeOn', help ? 'Tutup bantuan tetangga' : 'Undang tetangga membantu')
   return `<h1>Membangun teras</h1>${workWarning(s)}
     <ol class="works">${taskRows(s, project, true)}</ol>
-    ${ready ? button('open', 'Resmikan teras', 'primary') : ''}${back}`
+    ${ready ? button('open', 'Resmikan teras', 'primary') : online ? invite : ''}
+    ${help && !ready ? '<p>Tetangga bisa mengambil tugas yang siap. Mereka tidak bisa mengubah rumahmu.</p>' : ''}${back}`
 }
 export function bindTerrace(root: HTMLElement, s: State) {
   const fields = root.querySelectorAll<HTMLInputElement>('fieldset input')
@@ -105,6 +109,7 @@ export function terraceMessage(action: string, s: State) {
     quit: 'Kamu berhenti. Tugasnya terbuka lagi',
     assign: 'Pembagian tugas diubah · Saldo ' + rupiah(s.balance),
     open: 'Teras diresmikan',
+    welcome: s.terrace?.help ? 'Tetangga sekarang bisa membantu' : 'Bantuan tetangga ditutup',
   }
   return texts[action]
 }

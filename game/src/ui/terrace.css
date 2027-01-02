@@ -37,6 +37,10 @@ main fieldset input {
   padding: 8px 0;
   border-bottom: 1px solid #d9dfc6;
 }
+main h2 {
+  font-size: 1.0625rem;
+  margin: 14px 0 2px;
+}
 .works small {
   margin: 2px 0 6px;
 }
