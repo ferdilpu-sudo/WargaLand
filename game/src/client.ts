@@ -1,5 +1,20 @@
+import { now, setClock } from './home/clock.ts'
+import { allProjects, complete, isBuild, setProjects } from './home/terrace.ts'
+import { isTrade, setShop } from './home/warung.ts'
 import type { Command, Snapshot, State } from './home/state.ts'
-export class Refused extends Error {}
+export class Refused extends Error {
+  name = 'Refused'
+}
+// While a site is open, neighbours can change it. Nothing is asked when nothing is being built.
+function follow(read: () => Promise<unknown>) {
+  let synced = 0
+  return () => {
+    const at = now()
+    if (at - synced < 15 || !allProjects().some((p) => !complete(p, at))) return
+    synced = at
+    void read().catch(() => undefined)
+  }
+}
 function connection() {
   let writer = ''
   async function post<T>(path: string, data?: unknown): Promise<T> {
@@ -18,11 +33,21 @@ function connection() {
   async function login(): Promise<Snapshot> {
     const session = await post<Snapshot & { writer: string }>('start')
     writer = session.writer
-    return { state: session.state, occupied: session.occupied }
+    setClock(session.now)
+    setShop(session.shop)
+    setProjects(session.projects)
+    return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
-  const read = () => post<Snapshot>('state')
+  async function read() {
+    const snapshot = await post<Snapshot>('state')
+    setClock(snapshot.now)
+    setShop(snapshot.shop)
+    setProjects(snapshot.projects)
+    return snapshot
+  }
   return {
     online: true,
+    sync: follow(read),
     connect() {
       const url = new URL('/api/room', location.href)
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -32,14 +57,19 @@ function connection() {
       return (first ??= login())
     },
     read,
+    pair: () => post<{ code: string; seconds: number }>('pair'),
+    link: (code: string) => post('link', { code }),
+    unlink: () => post('unlink'),
+    redeem: (code: string) => post('invite', { code }),
     async act(command: Command, version: number) {
       const body = { ...command, id: crypto.randomUUID(), version }
-      try {
-        return await post<State>('action', body)
-      } catch (e) {
+      const next = await post<State>('action', body).catch((e) => {
         if (e instanceof Refused) throw e
         return post<State>('action', body)
-      }
+      })
+      // The action is already saved. A failed refresh only leaves older shared numbers on screen.
+      if (isTrade(command.action) || isBuild(command.action)) await read().catch(() => undefined)
+      return next
     },
   }
 }

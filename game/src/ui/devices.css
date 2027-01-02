@@ -1,0 +1,48 @@
+.devices {
+  background: #eef0dc;
+  padding: 10px 12px;
+  border-radius: 14px;
+  margin: 10px 0;
+  font-size: 0.9375rem;
+}
+.devices p {
+  margin: 4px 0 8px;
+}
+.devices p:empty,
+.devices output:empty {
+  display: none;
+}
+.devices summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.devices summary:focus-visible {
+  outline: 3px solid #164f9f;
+}
+.devices button {
+  background: var(--cream);
+  width: 100%;
+  margin-top: 6px;
+}
+.devices output {
+  display: block;
+  font-size: 1.375rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.devices input {
+  font: 850 1.125rem Nunito;
+  color: inherit;
+  background: var(--cream);
+  border: 2px solid #477464;
+  border-radius: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  text-transform: uppercase;
+}

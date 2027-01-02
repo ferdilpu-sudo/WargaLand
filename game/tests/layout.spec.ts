@@ -2,6 +2,13 @@ import { test, expect, type Page } from '@playwright/test'
 
 const screens = [
   [320, 568],
+  [360, 640],
+  [320, 320],
+  [499, 360],
+  [500, 320],
+  [720, 540],
+  [721, 540],
+  [1041, 640],
   [390, 844],
   [568, 320],
   [667, 375],
@@ -19,6 +26,7 @@ async function audit(page: Page) {
     const hud = [...document.querySelectorAll<HTMLElement>('header, main, aside, nav')].filter(
       (el) => el.offsetWidth,
     )
+    if (document.querySelector('main')!.clientHeight < 100) problems.push('panel too short')
     for (const [index, el] of hud.entries()) {
       const a = el.getBoundingClientRect()
       if (

@@ -1,10 +1,12 @@
 import * as T from 'three'
 import { actor, character } from './actor.ts'
 import { dispose } from './kit.ts'
+import { neighbours } from './neighbours.ts'
+import { outdoors } from '../home/walk.ts'
 import type { State, Adult } from '../home/state.ts'
 
 // One controllable adult. The child stays on the public street, outside the lot.
-export function residents(canvas: HTMLCanvasElement, notify: (message: string) => void) {
+export function residents(canvas: HTMLCanvasElement, notify: (message: string) => void, left: () => void) {
   const group = new T.Group()
   let player: Awaited<ReturnType<typeof actor>> | undefined
   let requested: Adult | undefined,
@@ -13,12 +15,15 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
   let current: State,
     inside = false
   const street = streetChild(group, canvas, notify, () => closed)
+  const others = neighbours(group, canvas, () => closed)
   const stale = (id: number) => closed || id !== generation
   async function sync(s: State, interior: boolean, reset: boolean) {
     current = s
     street.retryOnChange()
+    // Someone who walked out of the door keeps their position.
+    const walked = inside && !interior && player && outdoors(s.plan, player.model.position)
     inside = interior
-    if (reset) player?.place(s.plan, inside)
+    if (reset && !walked) player?.place(s.plan, inside)
     const kind = s.avatar ?? 'female'
     if (requested === kind) return
     requested = kind
@@ -41,20 +46,24 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
     }
   }
   function update(dt: number, keys: Set<string>, high: boolean) {
-    if (!current) return
+    if (!current) return false
     player?.detail(high)
+    player?.labour(!!current.job)
     const motion = player?.update(dt, current.plan, inside, keys) ? 'walk' : 'idle'
     if (canvas.dataset.motion !== motion) canvas.dataset.motion = motion
-    if (player) street.update(dt, inside, high)
+    if (!player) return motion === 'walk'
+    street.update(dt, inside, high)
+    others.update(dt, !inside && current.stage === 'home', player.model.position)
+    if (inside && current.spawn && outdoors(current.plan, player.model.position)) left()
+    return motion === 'walk'
   }
   return {
     group,
     sync,
     update,
     player: () => player,
-    close: () => {
-      closed = true
-    },
+    inside: () => inside,
+    close: () => void (closed = true),
   }
 }
 

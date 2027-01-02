@@ -1,4 +1,5 @@
 import { type Plan, spot } from './plan.ts'
+import { onStreet } from './village.ts'
 export type Point = { x: number; z: number }
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 export function local(p: Plan, point: Point) {
@@ -12,6 +13,7 @@ export function local(p: Plan, point: Point) {
   }
 }
 export function walkable(p: Plan, q: Point, inside: boolean) {
+  if (onStreet(q.x, q.z)) return true
   if (Math.abs(q.x) > 5.55 || q.z < -7.6 || q.z > 8.6) return false
   if (q.z > 7.65 && Math.abs(q.x) > 1.65) return false
   const { x, z } = local(p, q)
@@ -19,6 +21,11 @@ export function walkable(p: Plan, q: Point, inside: boolean) {
   if (!inside) return false
   if (z > 2.24) return Math.abs(x - (p.door - 1.5)) <= 0.29
   return Math.abs(x) < 1.7 && z > -2.19 && (z > 0 || Math.abs(x) < 0.52)
+}
+// Standing anywhere beyond the walls, including on the road.
+export function outdoors(p: Plan, q: Point) {
+  const { x, z } = local(p, q)
+  return Math.abs(x) > 2.3 || Math.abs(z) > 2.8
 }
 const steps = [
   [0.5, 0],

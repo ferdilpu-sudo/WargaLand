@@ -7,6 +7,8 @@ type Callbacks = {
   release: () => void
   hide: () => void
   select: (point: Point) => void
+  // Returns true when the tap belonged to a label.
+  label: (event: PointerEvent) => boolean
 }
 export function hold(canvas: HTMLCanvasElement, signal: AbortSignal, actions: Callbacks) {
   const tap = tapGesture()
@@ -35,6 +37,7 @@ export function hold(canvas: HTMLCanvasElement, signal: AbortSignal, actions: Ca
     clearTimeout(timer)
     if (!valid) return actions.hide()
     if (preview) return actions.release()
+    if (actions.label(e)) return
     const q = actions.project(e)
     if (q) actions.select(q)
   }

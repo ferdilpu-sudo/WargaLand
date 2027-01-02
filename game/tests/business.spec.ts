@@ -6,6 +6,7 @@ test('offline earnings survive reload and simulations never spend stock or cash'
   await page.goto(url)
   await page.waitForSelector('canvas[data-avatar=ready]')
   for (const key of ['claim', 'skip', 'spawn', 'take', 'four', 'store', 'kebun']) {
+    if (key === 'kebun') await page.locator('[data-goal=kebun]').tap()
     await page
       .locator('[data-key=' + key + ']')
       .last()

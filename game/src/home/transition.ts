@@ -1,21 +1,12 @@
 import { check, integer, validate } from './plan.ts'
-import { price, type State, type Command } from './state.ts'
-function harvest(s: State, action: string, value: unknown) {
-  const qty = integer(value, s.bag, 1)
-  if (action === 'sell') {
-    const revenue = qty * price
-    const sales = (s.harvestSales ??= { units: 0, revenue: 0 })
-    sales.units += qty
-    sales.revenue += revenue
-    s.balance += revenue
-  } else if (action === 'store') s.chest += qty
-  else {
-    check(action === 'feast' && qty === 2)
-    s.feast += qty
-  }
-  s.bag -= qty
-  if (!s.bag) s.stage = 'goal'
-}
+import { harvest } from './harvest.ts'
+import { isGarden, tend } from './garden.ts'
+import { care, isCare, labor, passTime } from './needs.ts'
+import { isVisit, visit } from './harjo.ts'
+import { isTrade, trade } from './warung.ts'
+import { now } from './clock.ts'
+import { construct, isBuild } from './terrace.ts'
+import type { Project, State, Command } from './state.ts'
 function inventory(s: State, action: string, value: unknown) {
   if (action === 'goal') {
     check(value === 'teras' || value === 'kebun')
@@ -34,18 +25,28 @@ function inventory(s: State, action: string, value: unknown) {
 }
 function build(s: State, action: string, value: unknown) {
   if (action === 'assist') {
+    delete s.placed
     s.stage = 'bed'
     return
   }
   switch (s.stage) {
     case 'foundation':
-      check(action === 'mark')
-      s.stage = 'structure'
+    case 'structure': {
+      const foundation = s.stage === 'foundation'
+      check(action === (foundation ? 'mark' : 'panel'))
+      // A null/omitted value is the original automatic stage action.
+      if (value != null) {
+        const index = integer(value, 3)
+        check(index === (s.placed ?? 0), 'Ikuti tanda kuning berikutnya.')
+        if (index < 3) {
+          s.placed = index + 1
+          return
+        }
+      }
+      delete s.placed
+      s.stage = foundation ? 'structure' : 'roof'
       break
-    case 'structure':
-      check(action === 'panel')
-      s.stage = 'roof'
-      break
+    }
     case 'roof':
       check(action === 'ridge')
       s.ridge = integer(value, 1)
@@ -58,7 +59,27 @@ function build(s: State, action: string, value: unknown) {
       break
   }
 }
-export function apply(prev: State, { action, value }: Command): State {
+function live(s: State, action: string, value: unknown, at: number, project?: Project) {
+  passTime(s, at)
+  if (isBuild(action)) {
+    delete s.resting
+    construct(s, action, value, at, project)
+    return
+  }
+  check(!s.job, 'Selesaikan tugas bangunanmu dulu.')
+  if (action !== 'wake') delete s.resting
+  if (isGarden(action)) {
+    const beds = tend(s, action, value, at)
+    // A full garden is one muddy job. One bed is a sixth of it.
+    labor(s, action, { heavy: action === 'till', mud: action === 'water' ? 0 : beds * 2, together: true }, at)
+  } else if (isTrade(action)) {
+    trade(s, action, value, at)
+    if (action === 'deliver') labor(s, action, {}, at)
+  } else if (isVisit(action)) visit(s, action, at)
+  else if (isCare(action)) care(s, action, value, at)
+  else inventory(s, action, value)
+}
+export function apply(prev: State, { action, value }: Command, at = now(), project?: Project): State {
   const s = structuredClone(prev)
   if (action === 'avatar') {
     check(value === 'female' || value === 'male')
@@ -86,7 +107,6 @@ export function apply(prev: State, { action, value }: Command): State {
       case 'basket':
         check(action === 'take')
         s.bag = 6
-        s.harvestSales = { units: 0, revenue: 0 }
         s.stage = 'choice'
         break
       case 'choice':
@@ -97,7 +117,7 @@ export function apply(prev: State, { action, value }: Command): State {
         inventory(s, action, value)
         break
       case 'home':
-        inventory(s, action, value)
+        live(s, action, value, at, project)
         break
       default:
         build(s, action, value)

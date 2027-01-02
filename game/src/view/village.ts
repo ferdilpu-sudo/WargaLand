@@ -1,6 +1,8 @@
 import { kit, type Kit } from './kit.ts'
 import type { Plan } from '../home/plan.ts'
-import { bounds, conflicts, spot } from '../home/plan.ts'
+import { bounds, conflicts } from '../home/plan.ts'
+import { paving } from '../home/yard.ts'
+import { places } from './places.ts'
 const greens = [0x7aaf43, 0x458746, 0xa8c74c, 0x43875a]
 function palm({ part }: Kit, x: number, z: number, h: number) {
   part('stem', 0x9e6b42, x, h / 2, z, 0.38, h, 0.4)
@@ -60,8 +62,10 @@ export function village() {
     const z = i * 24 + 11
     box(0xc49b72, 0, -0.036, z, 100, 0.065, 5)
     box(0x69a9a8, 0, -0.015, z - 2.77, 100, 0.07, 0.49)
-    for (const x of [-31, -18, -10, 11, 22, 35]) if (Math.abs(i) < 2) shop(scenery, x, z - 7)
+    for (const x of [-31, -18, -10, 11, 22, 35]) if (Math.abs(i) === 1) shop(scenery, x, z - 7)
   }
+  places(scenery)
+  shop(scenery, 31, 4)
   for (let i = -5; i <= 5; i++) box(0xc99155, i * 0.36, 0.065, 8.24, 0.32, 0.13, 1.25)
   for (const x of [-6, 6]) fence(k, x, -8, 16, true)
   fence(k, -6, -8, 12, false)
@@ -70,8 +74,7 @@ export function village() {
     [-6.6, 3, 5.1],
     [6.6, -5, 5.6],
     [-6.6, -6, 4.3],
-    [7, 6, 5.7],
-    [-9, 8, 4.4],
+    [7.2, 1.5, 5.7],
   ])
     palm(scenery, x, z, h)
   plants(k)
@@ -88,6 +91,8 @@ function plants({ part }: Kit) {
       z = 56 * random() - 34
     if ((Math.abs(x) < 6.4 && z > -8) || Math.abs(z - 11) < 3 || Math.abs(z + 13) < 3) continue
     const h = 1 + random() * 4
+    // Keep the street fronts clear, and the trees before the camera low.
+    if (Math.abs(x) < 35 && ((z > 0 && z < 14) || (z > 13 && z < 21 && h > 1.6))) continue
     part('stem', 0x895431, x, h * 0.35, z, 0.46, h * 0.7, 0.46)
     part('fruit', greens[i % 4], x, h * 0.81, z, h * 0.85, h, h * 0.92)
   }
@@ -99,8 +104,7 @@ function plants({ part }: Kit) {
   }
 }
 export function yard(p: Plan, editing: boolean) {
-  const { box, finish } = kit(),
-    door = spot(p, p.door - 1.5, 3.1)
+  const { box, finish } = kit()
   const { cx, cz, w } = bounds(p)
   if (editing) {
     for (const { x, z } of conflicts(p)) {
@@ -110,15 +114,13 @@ export function yard(p: Plan, editing: boolean) {
     for (let i = -8; i <= 8; i++) box(0xf6f5ce, 0, 0.011, i, 12, 0.012, 0.023)
     for (let i = -6; i <= 6; i++) box(0xf6f5ce, i, 0.011, 0, 0.023, 0.012, 16)
   }
-  const side = p.turn === 2 ? cx - w / 2 - 0.5 : door.x
   function path(x: number, z: number, x2: number, z2: number) {
     const n = Math.ceil(Math.hypot(x2 - x, z2 - z) / 0.86)
     for (let i = 0; i < n; i++)
       box(0xeed2a0, x + ((x2 - x) * i) / n, 0.03, z + ((z2 - z) * i) / n, 0.73, 0.055, 0.72)
   }
-  path(door.x, door.z, side, door.z)
-  path(side, door.z, side, 7.38)
-  path(side, 7.38, 0, 7.38)
+  const points = paving(p)
+  points.slice(1).forEach((to, i) => path(points[i].x, points[i].z, to.x, to.z))
   box(0xeed2a0, 0, 0.03, 7.38, 0.8, 0.055, 0.8)
   if (editing) box(0xd5bd76, cx, 0.015, cz, w, 0.02, 9 - w)
   return finish()

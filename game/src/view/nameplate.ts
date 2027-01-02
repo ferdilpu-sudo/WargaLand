@@ -1,0 +1,27 @@
+import * as T from 'three'
+import { address, stages, type State } from '../home/state.ts'
+
+// The plate belongs to the facade, so it follows the door and the house rotation.
+export function addNameplate(building: T.Group, s: State, inside: boolean, preview: boolean) {
+  if (inside || !s.plot || (s.stage !== 'finish' && stages.indexOf(s.stage) < stages.indexOf('bed'))) return
+  if (s.stage === 'finish' && !preview) return
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#57321c'
+  ctx.fillRect(0, 0, 512, 128)
+  ctx.fillStyle = '#ffce78'
+  ctx.fillRect(7, 7, 498, 114)
+  ctx.fillStyle = '#12423b'
+  ctx.fillRect(12, 12, 488, 104)
+  ctx.font = 'bold 74px Nunito, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillStyle = '#fff8dc'
+  ctx.fillText(address(s.plot), 256, 89, 438)
+  const map = new T.CanvasTexture(canvas)
+  map.colorSpace = T.SRGBColorSpace
+  const plate = new T.Mesh(new T.PlaneGeometry(1.68, 0.42), new T.MeshBasicMaterial({ map }))
+  plate.position.set(s.plan.door - 1.5, 2.46, 2.57)
+  building.add(plate)
+}

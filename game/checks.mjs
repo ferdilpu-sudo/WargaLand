@@ -1,6 +1,8 @@
 import { globSync, readFileSync } from 'node:fs'
-import { resolve, dirname, relative } from 'node:path'
+import { resolve, dirname, relative as between } from 'node:path'
 import ts from 'typescript'
+// Layer names use forward slashes on every platform.
+const relative = (from, to) => between(from, to).replaceAll('\\', '/')
 const done = new Set()
 function visit(file, path = []) {
   if (path.includes(file)) throw Error('Cycle ' + [...path, file].join(' -> '))

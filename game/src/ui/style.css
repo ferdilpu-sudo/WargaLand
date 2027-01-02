@@ -137,6 +137,13 @@ p {
 a {
   color: inherit;
 }
+blockquote {
+  margin: 8px 0 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #eef0dc;
+  line-height: 1.4;
+}
 button,
 select {
   font: 850 0.9375rem Nunito;

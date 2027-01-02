@@ -19,7 +19,7 @@ Buka http://127.0.0.1:8792/ di mesin pengembang. Wrangler lokal menyajikan hasil
 3. Periksa biaya sebelum mengunci denah. Ketuk tanda kuning atau gunakan tombol untuk memasang fondasi dan struktur. Pilih arah atap dan warna cat.
 4. Tetapkan kasur. Ambil enam singkong dan bagi antara penjualan, peti dan persiapan jamuan. Pilih kebun atau teras di Agenda.
 5. Berjalan dengan WASD atau ketuk tanah di dalam pagar. Gunakan Q/E untuk memutar kamera. Gulir atau cubit untuk zoom. Coba tombol dalam/luar dan Pulang ke kasur.
-6. Muat ulang di profil browser yang sama. Sesi baru mengambil alih akses tulis. Profil lain mendapat identitas uji terpisah. Menghapus cookie membuat progres lama tidak dapat diakses dari browser tersebut.
+6. Muat ulang di profil browser yang sama. Sesi baru mengambil alih akses tulis. Profil lain mendapat identitas uji terpisah kecuali dihubungkan dengan kode dari Tas. Jika cookie terhapus, hubungkan lagi dari perangkat lain yang masih aktif.
 
 ## Verifikasi
 
@@ -97,6 +97,78 @@ Di **Tas → Gerakan**, pilih **Ikuti perangkat**, **Kurangi gerakan**, atau **P
 ## Keterbacaan · Update 14
 
 Buka **Tas → Ukuran teks** untuk memilih 100%, 125%, atau 150%. Pada layar kecil, gulir panel untuk melihat tindakan berikutnya. Pilihan tersimpan di browser dan berlaku juga di edisi offline. [Pengujian tata letak](docs/p0-14.md).
+
+## Keyboard · Update 15
+
+Pakai **Tab** dan **Shift+Tab** untuk berpindah kontrol, lalu **Enter** untuk memilih. Fokus tetap pada tombol setelah menggeser rumah. [Panduan editor](docs/p0-15.md).
+
+## Bandingkan halaman · Update 16
+
+Di **Atur rumah inti**, bandingkan **Dekat jalan** dan **Agak mundur**. Denah kecil menampilkan rumah dari atas dengan jalan di bawah. Putar rumah untuk melihat perubahan kedalaman halaman sebelum memilih. [Panduan pratinjau](docs/p0-16.md).
+
+## Agenda Pulang · Update 17
+
+Buka **Agenda** untuk melihat enam tahap pengenalan dan tindakan yang tersisa. Pilih **Lanjutkan** untuk kembali ke langkah aktif. Sesudah pengenalan, kamu bisa mengubah pilihan teras atau kebun di Agenda. [Panduan progres](docs/p0-17.md).
+
+## Bangun per bagian · Update 18
+
+Ketuk penanda kuning satu per satu untuk memasang empat patok dan empat panel. Gunakan **Pasang satu patok** atau **Pasang satu panel** jika sasaran tertutup dinding. **Lengkapi patok** dan **Lengkapi panel** menyelesaikan sisa tahap saat ini. [Panduan pembangunan](docs/p0-18.md).
+
+## Pratinjau atap · Update 19
+
+Pilih **Memanjang** atau **Melintang** untuk membandingkan arah bubungan pada rumah 3D. Tekan **Pasang genteng** untuk menyimpan pilihan dan lanjut ke pengecatan. [Panduan atap](docs/p0-19.md).
+
+## Sentuhan akhir · Update 20
+
+Pilih **Krem**, **Mint** atau **Persik** untuk melihat dinding, kusen dan papan alamat di rumah. Tekan **Terapkan cat** untuk mengecat seluruh rumah dan masuk ke tahap kasur. [Panduan finishing](docs/p0-20.md).
+
+## Panduan perabot · Update 21
+
+Tanda kuning di lantai menunjukkan perabot untuk langkah berikutnya. Di panel **Rumah**, pilih **Dekati kasur**, **Dekati keranjang** atau **Dekati peti**. Setelah karakter tiba, pilih tindakan yang diinginkan. [Panduan perabot](docs/p0-21.md).
+
+## Pembagian panen · Update 22
+
+Sesudah mengambil singkong, buka **Bagi singkong sendiri**. Pilih jumlah yang dijual dan disisihkan untuk jamuan. Sisa masuk peti setelah konfirmasi. Periksa pendapatan serta saldo akhir sebelum menyimpan. Ringkasan panen bisa dibuka lagi di **Tas**. [Panduan transaksi](docs/p0-22.md).
+
+## Letak teras dan kebun · Update 23
+
+Di **Rencana berikutnya**, pilih **Teras** atau **Kebun** untuk melihat letaknya di halaman, lalu konfirmasi. Patok kuning menandai rencana yang tersimpan. Ganti pilihan lewat **Agenda**. [Panduan rencana](docs/p0-23.md).
+
+## Lanjut di perangkat lain · Update 24
+
+Jalankan `npm run migrate` setelah memperbarui. Di perangkat lama buka **Tas → Buat kode**, lalu masukkan kode itu di layar pilih kavling pada perangkat baru. **Putuskan perangkat lain** mencabut akses perangkat yang hilang. [Panduan dan aturan](docs/p0-24.md).
+
+## Undangan · Update 25
+
+Jalankan migrasi setelah memperbarui. `npm run invite -- 7` membuat undangan untuk kavling 7. Pemain memasukkannya di **Punya undangan?** pada layar pilih kavling. Ubah `REGISTRATION` menjadi `invite` di `wrangler.jsonc` untuk menutup pendaftaran umum. [Panduan pengelola](docs/p0-25.md).
+
+## Jam dan kebun · Update 26
+
+P1 dimulai. Semua pemain berbagi jam kampung, satu hari 30 menit nyata. Setelah memilih rencana kebun, buka kebun percobaan lalu tanam, siram dan panen enam petak. [Catatan](docs/p1-26.md).
+
+## Warung Bu Sari · Update 27
+
+Jalankan migrasi setelah memperbarui. Jual hasil kebun atau antar pesanan lima singkong lewat **Warung Bu Sari** di layar Rumah. Stok warung dipakai bersama satu kampung. [Catatan](docs/p1-27.md).
+
+## Kondisi · Update 28
+
+Kenyang, energi, kebersihan dan suasana hati turun saat bermain aktif. Pulihkan lewat **Kondisi** di layar Rumah. Balai selalu gratis. [Catatan](docs/p1-28.md).
+
+## Pak Harjo · Update 29
+
+Pak Harjo berpindah mengikuti jam kampung dan mengingat panen pertamamu. Ajak mengobrol atau jamu pada sore hari. [Catatan](docs/p1-29.md).
+
+## Teras · Update 30
+
+Jalankan migrasi setelah memperbarui. Pilih rencana teras, periksa biaya, lalu kerjakan sendiri atau serahkan tugas ke tukang. [Catatan](docs/p1-30.md).
+
+## Bantuan tetangga · Update 31
+
+Jalankan migrasi setelah memperbarui. Pemilik mengundang tetangga dari layar Teras. Tetangga mengambil tugas lewat **Bantu tetangga**. [Catatan](docs/p1-31.md).
+
+## Kampung · Update 32
+
+Ketuk tanah untuk berjalan, juga ke luar pagar. Ketuk tanaman, warga atau bangunan untuk memakainya. Tidak ada migrasi baru. [Catatan](docs/p1-32.md).
 
 ## P2 · Mencari nafkah · Laporan pertama
 

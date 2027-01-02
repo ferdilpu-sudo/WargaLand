@@ -31,12 +31,12 @@ test('partial sales and inventory transfers keep distinct private totals', () =>
   const first = apply(taken, { action: 'sell', value: 2 })
   const next = apply(JSON.parse(JSON.stringify(first)), { action: 'sell', value: 1 })
   const stored = apply(next, { action: 'store', value: 3 })
-  assert.deepEqual(taken.harvestSales, { units: 0, revenue: 0 })
-  assert.deepEqual(first.harvestSales, { units: 2, revenue: 8000 })
-  assert.deepEqual(stored.harvestSales, { units: 3, revenue: 12000 })
+  assert.equal(taken.firstHarvest, undefined)
+  assert.deepEqual(first.firstHarvest, { sold: 2, income: 8000, stored: 0, feast: 0 })
+  assert.deepEqual(stored.firstHarvest, { sold: 3, income: 12000, stored: 3, feast: 0 })
   assert.equal(stored.balance, 12175)
   assert.equal(stored.chest, 3)
   assert.throws(() => apply(first, { action: 'sell', value: { quantity: 1, price: 999999 } }))
-  delete first.harvestSales
-  assert.deepEqual(apply(first, { action: 'sell', value: 1 }).harvestSales, { units: 1, revenue: 4000 })
+  delete first.firstHarvest
+  assert.deepEqual(apply(first, { action: 'sell', value: 1 }).firstHarvest, { sold: 3, income: 12000, stored: 0, feast: 0 })
 })

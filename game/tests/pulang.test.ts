@@ -122,3 +122,33 @@ test('the bridge is the only traversable crossing of the drainage channel', () =
   assert.ok(walkable(initial, { x: 0, z: 8 }, false))
   assert.ok(!walkable(initial, { x: 3, z: 8 }, false))
 })
+
+test('each rotated construction target advances once, without changing inventory', () => {
+  for (const turn of [0, 1, 2, 3]) {
+    let s = start()
+    s.stage = 'foundation'
+    s.plan.turn = turn
+    for (const [action, points] of [
+      ['mark', [[-2, 2.5], [2, 2.5], [2, -2.5], [-2, -2.5]]],
+      ['panel', [[0, 2.5], [2, 0], [0, -2.5], [-2, 0]]],
+    ] as const) {
+      for (const [i, [x, z]] of points.entries()) {
+        const target = spot(s.plan, x, z)
+        assert.equal(placement(s, target), action)
+        assert.throws(() => apply(s, { action, value: i + 1 }))
+        s = apply(s, { action, value: i })
+        assert.throws(() => apply(s, { action, value: i }))
+        assert.notEqual(placement(s, target), action)
+        assert.equal(s.placed, i === 3 ? undefined : i + 1)
+      }
+    }
+    assert.equal(s.stage, 'roof')
+    assert.equal(s.balance, 0)
+    assert.equal(s.version, 8)
+  }
+})
+test('assistance clears partial work', () => {
+  const s = apply({ ...start(), stage: 'structure', placed: 2 }, { action: 'assist' })
+  assert.equal(s.stage, 'bed')
+  assert.equal(s.placed, undefined)
+})

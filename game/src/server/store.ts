@@ -1,23 +1,41 @@
 import { check, Conflict } from '../home/plan.ts'
+import { now } from '../home/clock.ts'
+import type { Credentials } from './session.ts'
 import { start, type State, type Command } from '../home/state.ts'
+import { visibleWorks, projectsFrom, readProject } from './works.ts'
+import { projectPlot } from '../home/terrace.ts'
+import { refuse, shopFrom, stall } from './shop.ts'
 import { apply } from '../home/transition.ts'
-export type Credentials = { account: string; writer: string }
+import { admission, claimable, reservations, type Registration, type Reservation } from './invites.ts'
 type RequestAction = Command & { id: string; version: number }
 type Receipt = { command: string; result: string }
 
 const plots = 'SELECT plot FROM residents WHERE plot IS NOT NULL'
-export async function enter(db: D1Database, { account, writer }: Credentials) {
+// Resolve a linked device inside the insert, so a revoked device cannot slip into the old account.
+export async function enter(db: D1Database, device: string, writer: string, mode: Registration) {
   const session = db
     .prepare(
-      `INSERT INTO residents(account,writer,state) VALUES(?,?,?)
- ON CONFLICT(account) DO UPDATE SET writer=excluded.writer RETURNING state`,
+      `INSERT INTO residents(account,writer,state) VALUES(COALESCE((SELECT account FROM devices WHERE device=?1),?1),?2,?3)
+ ON CONFLICT(account) DO UPDATE SET writer=excluded.writer RETURNING account,state`,
     )
-    .bind(account, writer, JSON.stringify(start()))
+    .bind(device, writer, JSON.stringify(start()))
   // Issue the session and read the address list in one D1 transaction.
-  const [owner, addresses] = await db.batch<{ state: string; plot: number }>([session, db.prepare(plots)])
+  const [owner, addresses, reserved, shop] = await db.batch<{ account: string; state: string; plot: number }>([
+    session,
+    db.prepare(plots),
+    reservations(db),
+    stall(db),
+  ])
+  const { account } = owner.results[0]
+  const taken = addresses.results.map((row) => row.plot)
+  const works = await visibleWorks(db, account).all()
   return {
+    account,
+    now: now(),
+    shop: shopFrom(shop.results),
+    projects: projectsFrom(works.results),
     state: JSON.parse(owner.results[0].state) as State,
-    occupied: addresses.results.map((row) => row.plot),
+    ...admission(mode, account, taken, reserved.results as Reservation[]),
   }
 }
 export async function current(db: D1Database, { account, writer }: Credentials): Promise<State> {
@@ -28,9 +46,20 @@ export async function current(db: D1Database, { account, writer }: Credentials):
   check(record, 'Sesi lain aktif. Muat ulang untuk mengambil alih.')
   return JSON.parse(record)
 }
-export async function occupied(db: D1Database) {
-  const rows = await db.prepare(plots).all<{ plot: number }>()
-  return rows.results.map((r) => r.plot)
+export async function village(db: D1Database, account: string, mode: Registration) {
+  const [addresses, reserved, shop, works] = await db.batch<Reservation>([
+    db.prepare(plots),
+    reservations(db),
+    stall(db),
+    visibleWorks(db, account),
+  ])
+  const taken = addresses.results.map((r) => r.plot)
+  return {
+    now: now(),
+    shop: shopFrom(shop.results),
+    projects: projectsFrom(works.results),
+    ...admission(mode, account, taken, reserved.results),
+  }
 }
 async function receipt(db: D1Database, owner: string, id: string, command: string): Promise<State | null> {
   const old = await db
@@ -42,7 +71,7 @@ async function receipt(db: D1Database, owner: string, id: string, command: strin
   return JSON.parse(old.result)
 }
 // Single compare-and-swap. The unique plot constraint and trigger share its transaction.
-export async function execute(db: D1Database, auth: Credentials, req: RequestAction) {
+export async function execute(db: D1Database, auth: Credentials, req: RequestAction, mode: Registration) {
   const { account, writer } = auth
   const { action, value, version, id } = req
   const command = JSON.stringify([version, action, value])
@@ -50,19 +79,22 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
   const prior = await receipt(db, account, id, command)
   if (prior) return prior
   check(version === state.version, 'Progres berubah. Periksa lagi.')
-  const next = apply(state, { action, value })
+  const project = await readProject(db, account, projectPlot(state, req))
+  const next = apply(state, { action, value }, now(), project)
   const updated = await db
     .prepare(
-      `UPDATE residents SET state=?,version=version+1,plot=?,request_id=?,command=?
- WHERE account=? AND writer=? AND version=?
- AND NOT EXISTS (SELECT 1 FROM residents WHERE plot=? AND account<>?)`,
+      `UPDATE residents SET state=?4,version=version+1,plot=?1,request_id=?5,command=?6
+ WHERE account=?2 AND writer=?7 AND version=?8
+ AND NOT EXISTS (SELECT 1 FROM residents WHERE plot=?1 AND account<>?2)
+ AND (?9 OR (${claimable}))`,
     )
-    .bind(JSON.stringify(next), next.plot, id, command, account, writer, version, next.plot, account)
+    .bind(next.plot, account, mode, JSON.stringify(next), id, command, writer, version, action === 'claim' ? 0 : 1)
     .run()
+    .catch(refuse)
   if (updated.meta.changes) return next
   const retry = await receipt(db, account, id, command)
   if (retry) return retry
   throw new Conflict(
-    action === 'claim' ? 'Kavling sudah diambil. Pilih yang lain.' : 'Progres berubah. Periksa lagi.',
+    action === 'claim' ? 'Kavling tidak tersedia untukmu. Periksa lagi pilihannya.' : 'Progres berubah. Periksa lagi.',
   )
 }

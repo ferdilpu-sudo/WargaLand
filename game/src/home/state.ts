@@ -14,10 +14,38 @@ export const stages = [
 ] as const
 export type Stage = (typeof stages)[number]
 export type Adult = 'female' | 'male'
+// Planting time in server seconds. An empty bed is null.
+export type Bed = { planted: number; watered: boolean } | null
+// Four conditions from 0 to 100, the last active time and the current run of identical work.
+export type Needs = {
+  fed: number
+  energy: number
+  clean: number
+  mood: number
+  at: number
+  job?: string
+  streak?: number
+  worked?: number
+}
+// Private memory of one neighbour. Topics are the lines this resident has already heard.
+export type Harjo = {
+  closeness: number
+  day: number
+  points: number
+  topics: string[]
+  last?: string
+  met?: number
+  hosted: number
+  gift?: 'pot' | 'lapak'
+}
+// One terrace task. Lease is the time until which another worker cannot take it over.
+export type Task = { npc: boolean; started: number; lease: number; finished: number | null; mine: boolean }
+export type Project = { plot: number; help?: boolean; tasks: Task[] }
 export type State = {
   avatar?: Adult
   version: number
   plot: number | null
+  placed?: number
   stage: Stage
   plan: Plan
   ridge: number
@@ -26,10 +54,29 @@ export type State = {
   bag: number
   chest: number
   feast: number
-  harvestSales?: { units: number; revenue: number }
+  firstHarvest?: { sold: number; stored: number; feast: number; income: number }
   balance: number
   goal: 'teras' | 'kebun' | null
+  garden?: Bed[]
+  // Cassava sold to the stall, the reserved order and the number of orders delivered.
+  supplied?: number
+  order?: { quantity: number; due: number }
+  orders?: number
+  needs?: Needs
+  // Server time when the current rest is complete.
+  resting?: number
+  harjo?: Harjo
+  // Building materials left, the terrace contract, the task in hand and the number completed.
+  materials?: { ubin: number; tiang: number; panel: number }
+  terrace?: { started: number; done: boolean; npc: boolean[]; help?: boolean }
+  job?: { plot: number; task: number; ready: number; hungry: boolean }
+  built?: number
+  // Goodwill from helping, with the sites already rewarded and today's count.
+  harmony?: number
+  helped?: { day: number; count: number; plots: number[] }
 }
+// Shared stock at a server time, plus what every open order has reserved.
+export type Shop = { stock: number; at: number; reserved: number }
 export function start(): State {
   return {
     avatar: 'female',
@@ -53,4 +100,6 @@ export const address = (id: number) =>
   String(((id - 1) % 10) + 1).padStart(2, '0')
 export const price = 4000
 export type Command = { action: string; value?: unknown }
-export type Snapshot = { state: State; occupied: number[] }
+// How a resident without a home can get a plot.
+export type Entry = 'open' | 'invite' | 'invited'
+export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }

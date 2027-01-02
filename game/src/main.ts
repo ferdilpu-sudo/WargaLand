@@ -1,83 +1,91 @@
-import { actionFor } from './ui/actions.ts'
-import { targets, type Fixture } from './home/objects.ts'
+import { notify, savedMessage, stopped } from './ui/notice.ts'
+import { bindPanel, listen } from './ui/bindings.ts'
+import { actionFor, screenAfter } from './ui/actions.ts'
+import { nextFixture, type Fixture } from './home/objects.ts'
+import { gain } from './home/guide.ts'
+import { journey } from './view/journey.ts'
 import { walkButtons } from './ui/walk.ts'
 import { presence } from './presence.ts'
 import { placement } from './home/placement.ts'
 import './ui/style.css'
 import './ui/mobile.css'
 import { world } from './view/world.ts'
+import { moveCamera } from './view/keys.ts'
+import { startClock } from './ui/clock.ts'
+import { now } from './home/clock.ts'
+import { homeWatch } from './home/watch.ts'
 import { controls } from './view/input.ts'
 import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
 import { api, Refused } from './client.ts'
-import { start, type Command } from './home/state.ts'
+import { start, type Command, type Entry } from './home/state.ts'
 import { bounds, fit, issue, type Plan } from './home/plan.ts'
+import { freePlot, previousPlot } from './home/plots.ts'
 import type { Point } from './home/walk.ts'
-
 const canvas = document.querySelector('canvas')!
-let timer = 0
-function notify(text: string) {
-  const el = document.querySelector<HTMLElement>('#notice')!
-  el.hidden = false
-  el.textContent = text
-  clearTimeout(timer)
-  timer = window.setTimeout(() => (el.hidden = true), 3600)
-}
-const view = world(canvas, notify)
+const view = world(canvas, notify, leftHouse)
 const room = presence(canvas, view.tour, view.keys, api.connect)
 let state = start(),
   draft = state.plan,
   screen: Screen = 'house',
   occupied: number[] = [],
+  entry: Entry = 'open',
   plot = 1
 let busy = false,
   inside = false,
   ready = false
+const watch = homeWatch()
+const { go, tap, visit, perform, stepThrough } = journey(view, {
+  now: () => ({ state, inside, busy: busy || !ready, screen }),
+  pass: passDoor,
+  open: openScreen,
+  send: (command, after) => void send(command, after),
+  notify,
+})
 const history: Plan[] = []
 function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
   view.draw(state, inside, plot)
-  panel(screen, state, draft, plot, occupied, api.online)
+  view.signs.label(screen === 'house')
+  panel(screen, state, draft, plot, occupied, api.online, inside, entry)
+  bindPanel(view.previewBuild, state.goal, api)
 }
 function select(id: number) {
-  const available = Array.from({ length: 30 }, (_, i) => 1 + ((id + 29 + i) % 30)).find(
-    (n) => !occupied.includes(n),
-  )
-  plot = state.plot ?? available ?? 1
+  plot = state.plot ?? freePlot(id, occupied) ?? 1
 }
 async function load(first = false) {
   if (busy) return
   busy = true
   try {
     const data = await (first ? api.start() : api.read())
-    state = data.state
-    occupied = data.occupied
+    ;({ state, occupied, entry = 'open' } = data)
     draft = state.plan
     select(plot)
-    inside = state.spawn || state.stage === 'bed'
-    if (inside && screen !== 'map') focusHouse()
+    // Later loads only refresh data. They never move a player who is out in the village.
+    if (!ready) {
+      inside = state.spawn || state.stage === 'bed'
+      if (inside && screen !== 'map') focusHouse()
+    }
     ready = true
     draw()
   } catch (e) {
     ready = false
-    document.querySelector('main')!.innerHTML =
-      '<h1>Koneksi terhenti</h1><p></p><button data-key="reload">Masuk kembali</button>'
-    document.querySelector('main p')!.textContent =
-      e instanceof Refused ? e.message : 'Periksa jaringan lalu coba lagi.'
+    stopped(e instanceof Refused ? e.message : 'Periksa jaringan lalu coba lagi.')
   } finally {
     busy = false
   }
 }
-async function send(command: Command) {
+async function send(command: Command, after?: Screen) {
   busy = true
   document.body.classList.add('busy')
   try {
     const next = await api.act(command, state.version)
     if (command.action === 'edit') history.push(state.plan)
+    view.signs.gain(gain(state, next))
     state = next
     draft = next.plan
     if (command.action !== 'avatar') {
-      screen = 'house'
+      screen = after ?? screenAfter(command.action, screen)
       if (view.cam.isPortrait()) view.cam.focus(0.55)
       if (state.stage === 'bed' || command.action === 'spawn') {
         inside = true
@@ -85,7 +93,7 @@ async function send(command: Command) {
       }
     } else if (view.cam.isPortrait()) view.cam.focus(0.55)
     draw()
-    notify('Tersimpan · ' + (state.stage === 'home' ? 'Rumahmu siap' : 'Progres diperbarui'))
+    notify(savedMessage(command.action, state))
   } catch (e) {
     notify(e instanceof Refused ? e.message : 'Memeriksa progres terakhir…')
     busy = false
@@ -100,7 +108,6 @@ function edit(candidate: Plan) {
   draft = p
   if (issue(p)) {
     panel(screen, state, p, plot, occupied)
-    document.querySelector('[data-key="showConflict"]')?.scrollIntoView({ block: 'nearest' })
     view.draw({ ...state, plan: p }, false, plot)
     return
   }
@@ -119,51 +126,23 @@ function target(q: Point) {
   }
   const match = screen === 'house' ? placement(state, q) : undefined
   if (match === null) return notify('Ketuk tanda kuning pada denah.')
-  if (match) return void send({ action: match })
-  useObject(q)
+  if (match) return void send({ action: match, value: state.placed ?? 0 })
+  tap(q)
 }
-function useObject(q?: Point) {
-  if (screen !== 'house' && !targets(state, inside).some((o) => o.id === screen)) return
-  const version = state.version
-  const previous = screen
-  view.click((id: Fixture) => {
-    if (!ready || busy || state.version !== version || screen !== previous) return
-    screen = id
-    draw()
-    document.querySelector('main')!.scrollTop = 0
-  }, q)
-}
-function passDoor() {
-  const door = targets(state, inside).find((t) => t.id === screen)
-  if (!door || !['enter', 'exit'].includes(door.id)) return
-  inside = !inside
+function passDoor(id: 'enter' | 'exit') {
+  inside = id === 'enter'
   screen = 'house'
   focusHouse()
   draw()
-  const other = targets(state, inside).find((t) => t.id === (inside ? 'exit' : 'enter'))
-  if (other) view.player()?.place(state.plan, inside, other.stand)
+  stepThrough()
+}
+function leftHouse() {
+  inside = false
+  view.cam.leave()
+  draw()
 }
 function focusHouse() {
-  view.cam.focus(
-    (state.plan.turn * Math.PI) / 2 + 0.35,
-    false,
-    false,
-    inside ? bounds(state.plan) : undefined,
-  )
-}
-function camera(key: string) {
-  if (key === 'inspect') {
-    const model = view.player()?.model
-    if (model) view.cam.inspect(model.position, model.rotation.y + 0.18)
-  } else if (key === 'camera' || key === 'street')
-    view.cam.focus(key === 'street' ? 0 : 0.55, screen === 'map', key === 'street')
-  else if (key === 'e' || key === 'q')
-    view.cam.focus(
-      view.cam.orbit.getAzimuthalAngle() + ((key === 'e' ? 1 : -1) * Math.PI) / 2,
-      screen === 'map',
-    )
-  else return false
-  return true
+  view.cam.focus((state.plan.turn * Math.PI) / 2 + 0.35, false, false, inside ? bounds(state.plan) : undefined)
 }
 function dispatch(key: string, q?: Point, value = 0) {
   if (key === 'reload') return location.reload()
@@ -172,15 +151,18 @@ function dispatch(key: string, q?: Point, value = 0) {
     steer(key)
     return
   }
-  if (camera(key)) return
+  if (moveCamera(view, key, screen === 'map')) return
   if (q) return target(q)
   if (key === 'avatar') return selectAvatar(value)
   if (key === 'refresh') return void load()
   if (navigate(key)) return
   if (state.stage === 'land') return choose(key, value)
   if (state.stage === 'draft' && screen === 'house') return revise(key, value)
+  press(key)
+}
+function press(key: string) {
   const action = actionFor(key, state, plot)
-  if (action) void send(action)
+  if (action) perform(key, action)
 }
 function selectAvatar(index: number) {
   void send({ action: 'avatar', value: index === 1 ? 'male' : 'female' })
@@ -188,11 +170,8 @@ function selectAvatar(index: number) {
 function choose(key: string, value: number) {
   if (key === 'claim') return void send({ action: key, value: plot })
   if (state.stage === 'land' && ['next', 'prev', 'plot'].includes(key)) {
-    if (key === 'prev') {
-      do {
-        plot = ((plot + 28) % 30) + 1
-      } while (occupied.length < 30 && occupied.includes(plot))
-    } else select(key === 'next' ? plot + 1 : value + 1)
+    if (key === 'prev') plot = previousPlot(plot, occupied)
+    else select(key === 'next' ? plot + 1 : value + 1)
     draw()
     return
   }
@@ -217,8 +196,7 @@ function revise(key: string, value: number) {
   }
   const next = change(draft, key, value)
   if (next) return edit(next)
-  const action = actionFor(key, state, plot)
-  if (action) void send(action)
+  press(key)
 }
 function canPreview() {
   return ready && !busy && walkScreen()
@@ -238,14 +216,7 @@ const unbindWalk = walkButtons({
   commit: () => view.path.commit(canPreview() ? view.player() : undefined),
 })
 const stop = controls(canvas, view, dispatch, canPreview)
-document.addEventListener('click', (e) => {
-  const key = (e.target as Element).closest('button')?.dataset.key
-  if (key) dispatch(key)
-})
-document.addEventListener('change', (e) => {
-  const select = e.target as HTMLSelectElement
-  if (select.dataset.select) dispatch(select.dataset.select, undefined, Number(select.value))
-})
+listen(dispatch)
 window.addEventListener('online', () => {
   if (screen !== 'live') void load()
 })
@@ -254,21 +225,41 @@ window.addEventListener('pagehide', (e) => {
     room.stop()
     unbindWalk()
     stop()
+    stopClock()
     view.dispose()
   }
+})
+const stopClock = startClock((period) => {
+  view.daylight(period)
+  if (ready && !busy) api.sync?.()
+  // Plants ripen while the page is open.
+  const news = ready && !busy && watch(state, now())
+  if (!news) return
+  if (news.grown) view.draw((state = { ...state }), inside, plot)
+  if (news.ripened) notify('Ada singkong yang siap dipanen')
+  if (['garden', 'warung', 'harjo', 'help', state.terrace && 'terrace'].includes(screen) || (news.grown && screen === 'house')) draw()
 })
 void load(true)
 
 function navigate(key: string) {
+  if (key === 'approach') {
+    const goal = nextFixture(state)
+    if (goal && screen === 'house') {
+      focusHouse()
+      go(goal)
+    }
+    return true
+  }
   if (key === 'nearest') {
-    if (!view.cam.isPortrait()) useObject()
+    if (!view.cam.isPortrait() && screen === 'house') tap()
     return true
   }
-  if (key === 'pass') {
-    passDoor()
+  const place = key.replace('go-', '')
+  if (['chest', 'garden', 'warung', 'balai', 'harjo', 'terrace', 'help'].includes(place) || place !== key) {
+    visit(place as Fixture)
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'needs', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
     return true
   }
@@ -289,7 +280,9 @@ function openScreen(key: Screen) {
   if (key === 'live') room.start()
   if (screen === 'map' || key === 'map') view.map(key === 'map')
   if (screen === 'map' && key !== 'map' && inside) focusHouse()
-  screen = key as Screen
+  screen = key
+  // Neighbours share the stock and the building sites.
+  if (key === 'warung' || key === 'help') void load()
   if (issue(draft)) draft = state.plan
   draw()
 }

@@ -1,0 +1,56 @@
+import { test, expect, type Page } from '@playwright/test'
+import { click } from './click.ts'
+
+async function offline(page: Page, hour: number, firstHarvest: object, items: object) {
+  await page.addInitScript(
+    ({ hour, firstHarvest, items }) => {
+      const real = Date.now
+      const shift = (hour * 75 - ((real() / 1000) % 1800)) * 1000
+      Date.now = () => real() + shift
+      const key = 'WargaLand.Pulang.offline.1'
+      if (localStorage.getItem(key)) return
+      const save = { avatar: 'female', version: 9, plot: 3, stage: 'home', ridge: 0, paint: 0, spawn: true }
+      const plan = { x: 4, z: 5, turn: 0, door: 2, frame: 0 }
+      const stock = { bag: 0, chest: 0, feast: 0, balance: 0, goal: 'kebun', ...items }
+      localStorage.setItem(key, JSON.stringify({ ...save, ...stock, plan, firstHarvest }))
+    },
+    { hour, firstHarvest, items },
+  )
+  await page.route('**/harjo', (r) =>
+    r.fulfill({ path: 'offline/WargaLand-Pulang.html', contentType: 'text/html' }),
+  )
+  await page.goto('/harjo')
+  await page.waitForSelector('canvas[data-avatar=ready]')
+}
+
+test('he remembers stored cassava and brings a flower pot', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await offline(page, 7, { sold: 0, stored: 6, feast: 0, income: 0 }, { chest: 6 })
+  await expect(page.locator('main [data-key=harjo]')).toHaveText('Pak Harjo · bengkel')
+  await click(page, 'harjo')
+  await expect(page.locator('#harjo-place')).toContainText('Di bengkel sampai 10.00')
+  await expect(page.locator('main [data-key=host]')).toBeDisabled()
+  await click(page, 'chat')
+  await expect(page.locator('#harjo-line')).toContainText('Aku ada pot nganggur')
+  await page.screenshot({ path: info.outputPath('harjo.png') })
+  await click(page, 'gift')
+  await expect(page.locator('main [data-key=gift]')).toHaveCount(0)
+  await click(page, 'chat')
+  await expect(page.locator('#harjo-line')).not.toContainText('pot nganggur')
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: info.outputPath('pot.png') })
+})
+
+test('a reserved meal becomes an evening together and the next story', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await offline(page, 18, { sold: 4, stored: 0, feast: 2, income: 16000 }, { feast: 2 })
+  await click(page, 'harjo')
+  await click(page, 'chat')
+  await expect(page.locator('#harjo-line')).toContainText('Sore nanti aku bawa alat masaknya')
+  await click(page, 'host')
+  await expect(page.locator('#notice')).toContainText('makan bersama')
+  await click(page, 'chat')
+  await expect(page.locator('#harjo-line')).toContainText('Tikar kemarin masih ada?')
+})

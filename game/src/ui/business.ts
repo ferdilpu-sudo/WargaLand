@@ -10,9 +10,11 @@ const scenarios = [
 ]
 
 function receipt(s: State, rp: Money) {
-  const sales = s.harvestSales
+  const sales = s.firstHarvest
+  if (!sales && (s.stage === 'basket' || (s.stage === 'choice' && s.bag === 6)))
+    return '<p>Belum ada singkong yang terjual.</p>'
   if (!sales) return '<p>Belum ada penjualan tercatat. Riwayat sebelum pembaruan tidak tersedia.</p>'
-  return '<p>Terjual ke Bu Sari</p><strong>' + sales.units + ' singkong · ' + rp(sales.revenue) + '</strong>'
+  return '<p>Terjual ke Bu Sari</p><strong>' + sales.sold + ' singkong · ' + rp(sales.income) + '</strong>'
 }
 
 function estimate(unit: number, index: number, rp: Money) {

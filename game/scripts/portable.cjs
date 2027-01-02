@@ -5,20 +5,38 @@ const files = ['warga.glb', 'male.glb', 'kids.glb', 'site.json', 'bali.jpg', 're
 const offline = `
 import {apply} from './home/transition.ts'
 import {start} from './home/state.ts'
+import {now} from './home/clock.ts'
+import {setShop,supply} from './home/warung.ts'
+import {setProjects,record} from './home/terrace.ts'
 export class Refused extends Error {}
 export function connection(){
- const key='WargaLand.Pulang.offline.1'
+ const key='WargaLand.Pulang.offline.1',stall='WargaLand.Pulang.offline.warung',site='WargaLand.Pulang.offline.teras'
+ function project(){
+   try {return JSON.parse(localStorage.getItem(site))??undefined}
+   catch {return undefined}
+ }
+ function shop(){
+   try {return JSON.parse(localStorage.getItem(stall))??{stock:12,at:now(),reserved:0}}
+   catch {return {stock:12,at:now(),reserved:0}}
+ }
  function current(){
     try {return JSON.parse(localStorage.getItem(key))??start()}
     catch {throw new Refused('Izinkan penyimpanan lokal di browser untuk bermain.')}
  }
- const read=async()=>{const state=current();return {state,occupied:state.plot?[state.plot]:[]}}
+ const read=async()=>{const state=current();setShop(shop());const work=project();setProjects(work?[work]:[]);return {state,occupied:state.plot?[state.plot]:[]}}
  return {start:read,read,async act(command,version){
    const state=current()
    if(state.version!==version)throw new Refused('Progres berubah di tab lain.')
-   const next=apply(state,command)
-   try {localStorage.setItem(key,JSON.stringify(next))}
+   const next=apply(state,command,now(),project())
+   const changed=supply(shop(),state,next,now()),work=record(project(),state,next,now())
+   try {
+     localStorage.setItem(key,JSON.stringify(next))
+     localStorage.setItem(stall,JSON.stringify(changed))
+     if(work)localStorage.setItem(site,JSON.stringify(work))
+   }
    catch{throw new Refused('Gagal menyimpan. Periksa izin penyimpanan browser.')}
+   setShop(changed)
+   setProjects(work?[work]:[])
    return next
  }}
 }
@@ -35,12 +53,12 @@ es.build({
     {
       name: 'offline',
       setup(b) {
-        b.onLoad({ filter: /src\/client\.ts$/ }, () => ({
+        b.onLoad({ filter: /src[\\/]client\.ts$/ }, () => ({
           contents: offline,
           loader: 'ts',
           resolveDir: process.cwd() + '/src',
         }))
-        b.onLoad({ filter: /view\/(models|atlas)\.ts$/ }, ({ path }) => {
+        b.onLoad({ filter: /view[\\/](models|atlas)\.ts$/ }, ({ path }) => {
           let contents = fs.readFileSync(path, 'utf8')
           for (const name of files)
             contents = contents.replaceAll("'/" + name + "'", 'assets["' + name + '"]')
@@ -55,6 +73,9 @@ es.build({
     z.gzipSync(fs.readFileSync('public/' + name), { level: 9 }).toString('base64'),
   ])
   const get = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text
+  // A missed replacement would ship a page that calls the server.
+  if (!get('.js').includes('WargaLand.Pulang.offline.1') || get('.js').includes('/api/'))
+    throw Error('Offline client was not embedded')
   const js = `(async()=>{
  const assets={}
  for(const [name,data] of ${JSON.stringify(assetData)}){

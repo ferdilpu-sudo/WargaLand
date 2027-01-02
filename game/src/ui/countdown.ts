@@ -1,0 +1,21 @@
+import { now } from '../home/clock.ts'
+
+// A button that waits for a server time, then offers its action.
+export function waiting(key: string, label: string, done: string, until: number) {
+  return `<button class="primary" data-key="${key}" data-until="${until}" data-label="${label}" data-done="${done}" disabled>${label}</button>`
+}
+function tick() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-until]')) {
+    const { until, label, done } = button.dataset
+    const left = Number(until) - now() + 1
+    button.disabled = left > 0
+    const text = left > 0 ? `${label} · ${left} detik` : done!
+    if (button.textContent !== text) button.textContent = text
+  }
+}
+let timer = 0
+export function startCountdown() {
+  tick()
+  clearInterval(timer)
+  if (document.querySelector('button[data-until]')) timer = window.setInterval(tick, 500)
+}

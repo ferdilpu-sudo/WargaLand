@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { whereabouts } from '../home/harjo.ts'
 import { offset, type Frame } from '../home/street.ts'
 
 // Aerial LOD: one instanced draw for all walkers. Swing legs in the vertex shader.
@@ -22,10 +23,10 @@ function silhouette() {
 }
 export function crowd() {
   const geometry = silhouette()
-  const motion = new T.InstancedBufferAttribute(new Float32Array(30 * 4), 4)
+  const motion = new T.InstancedBufferAttribute(new Float32Array(31 * 4), 4)
   geometry.setAttribute('motion', motion)
   const material = shader()
-  const mesh = new T.InstancedMesh(geometry, material, 30)
+  const mesh = new T.InstancedMesh(geometry, material, 31)
   mesh.frustumCulled = false
   mesh.count = 0
   const color = new T.Color()
@@ -33,7 +34,7 @@ export function crowd() {
   const last = new Map<number, number>()
   let received = 0
   function accept(frame: Frame, self: number) {
-    mesh.count = frame.players.length
+    mesh.count = frame.players.length + 1
     frame.players.forEach(([id, x, dir, male], i) => {
       const previous = last.get(id) ?? x
       motion.setXYZW(
@@ -49,6 +50,10 @@ export function crowd() {
       )
       last.set(id, x)
     })
+    // Pak Harjo follows the village clock, so every resident sees him at the same spot.
+    const { x } = whereabouts()
+    motion.setXYZW(frame.players.length, x, x, 13, 0)
+    mesh.setColorAt(frame.players.length, color.setHex(0xe07a2c, T.LinearSRGBColorSpace))
     motion.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     received = performance.now()

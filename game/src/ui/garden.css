@@ -1,0 +1,31 @@
+.beds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.beds button {
+  flex-direction: column;
+  gap: 0;
+  padding: 6px 4px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.beds small {
+  margin: 0;
+  color: inherit;
+}
+.beds .ripe {
+  background: #ffdf85;
+}
+.beds .growing:disabled {
+  opacity: 1;
+  color: #3f5f4c;
+}
+.beds .dry {
+  background: #cfe6ee;
+}
+@container (max-width: 15rem) {
+  .beds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
