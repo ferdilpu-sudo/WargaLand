@@ -139,3 +139,40 @@ test('the server keeps one project, one payment and one receipt', async () => {
   assert.equal((await current(db, auth)).xp?.carpentry, 20)
   for (const value of [{ plot: 2, task: 0 }, { plot: 'x' }, null]) await assert.rejects(send('work', value, 9))
 })
+
+test('private terrace celebration validates the project, guest, dish and available stock', () => {
+  const command = { action: 'celebrate', value: { guest: 'sari', dish: 'chips' } }
+  const s = home(123, { bag: 2, chest: 6, feast: 2, chips: 4, chipBag: 1 })
+  assert.throws(() => apply(s, command, t0))
+  s.terrace = { started: 1, done: false, npc: [false, false, false] }
+  assert.throws(() => apply(s, command, t0))
+  s.terrace.done = true
+  for (const value of [null, { guest: 'all', dish: 'chips' }, { guest: 'harjo', dish: 'credit' }])
+    assert.throws(() => apply(s, { action: 'celebrate', value }, t0))
+  assert.throws(() => apply({ ...s, chipBag: 0 }, command, t0))
+  const chips = apply(s, command, t0)
+  assert.deepEqual([chips.chipBag, chips.bag, chips.chips, chips.balance], [0, 2, 4, 123])
+  assert.equal(chips.celebration?.guest, 'sari')
+  assert.equal(chips.harjo, undefined)
+  const roots = { action: 'celebrate', value: { guest: 'harjo', dish: 'cassava' } }
+  assert.throws(() => apply(chips, roots, t0))
+  assert.throws(() => apply({ ...s, bag: 1 }, roots, t0))
+  const boiled = apply(s, roots, t0)
+  assert.deepEqual([boiled.bag, boiled.feast, boiled.chest, boiled.chipBag], [0, 2, 6, 1])
+  assert.equal(boiled.celebration?.guest, 'harjo')
+})
+
+test('a retried celebration returns the same D1 receipt and spends only one pack', async () => {
+  const { db, sqlite } = d1()
+  const writer = randomUUID()
+  const { account } = await enter(db, 'warga1', writer, 'open')
+  const state = home(0, { version: 1, chipBag: 2, terrace: { started: 1, done: true, npc: [false, false, false] } })
+  sqlite.prepare("UPDATE residents SET plot=1,version=1,request_id='seed',command='{}',state=? WHERE account=?")
+    .run(JSON.stringify(state), account)
+  const command = { action: 'celebrate', value: { guest: 'harjo', dish: 'chips' }, id: randomUUID(), version: 1 }
+  const send = () => execute(db, { account, writer }, command, 'open')
+  const first = await send()
+  assert.deepEqual(await send(), first)
+  await assert.rejects(execute(db, { account, writer }, { ...command, version: 2, id: randomUUID() }, 'open'))
+  assert.equal((await current(db, { account, writer })).chipBag, 1)
+})

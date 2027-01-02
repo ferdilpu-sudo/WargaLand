@@ -20,6 +20,7 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  celebrate: 'Syukuran selesai · Kenangan tersimpan di Teras',
   carve: 'Papan alamat terpasang di atas pintu rumah',
   acceptSnack: 'Pak Harjo menunggu kabar dari balai',
   shareSnack: 'Satu bungkus keripik dibagikan di balai',

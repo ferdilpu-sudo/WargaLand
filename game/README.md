@@ -265,3 +265,7 @@ Buka **Pak Harjo → Foto bersama** setelah menjadi Sahabat. Periksa kartu dan p
 ## P2 · Update 24 · Kunjungan Sahabat
 
 Di **Agenda → Buku Warga → Pak Harjo**, pilih **Undang Pak Harjo ke rumah**. Izin hanya berlaku selama adegan pribadi dibuka. [Panduan kunjungan](docs/p2-24.md).
+
+## P2 · Update 25 · Syukuran teras
+
+Setelah teras diresmikan, buka **Teras → Syukuran teras**. Pilih satu tamu dan satu hidangan dari tas. Foto kenangan dapat diunduh kapan saja. [Panduan syukuran](docs/p2-25.md).

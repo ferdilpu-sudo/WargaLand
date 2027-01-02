@@ -76,7 +76,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void, 
   const loop = animate(people, region, keys, { renderer, scene, cam, localWorld }, signs.update)
   return {
     preview,
-    portrait: (visit = false) => portrait(renderer, state, visit),
+    portrait: (mode?: 'visit' | 'party') => portrait(renderer, state, mode),
     previewBuild(field: 'ridge' | 'paint' | 'goal', value: number | Goal) {
       draw({ ...state, [field]: value }, inside, selected, true)
       if (field === 'goal') faceSite(cam, state.plan, value as Goal)

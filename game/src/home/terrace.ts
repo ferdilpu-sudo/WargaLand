@@ -1,3 +1,4 @@
+import { celebrate } from './celebration.ts'
 import { decorate } from './decor.ts'
 import { practice } from './skills.ts'
 import { realDay } from './clock.ts'
@@ -57,7 +58,7 @@ export const allProjects = () => projects
 export const openSites = (plot: number | null) => projects.filter((p) => p.help && p.plot !== plot)
 export const projectAt = (plot: number | null) => projects.find((p) => p.plot === plot)
 
-const builds = ['decorate', 'build', 'work', 'finish', 'quit', 'assign', 'open', 'welcome']
+const builds = ['celebrate', 'decorate', 'build', 'work', 'finish', 'quit', 'assign', 'open', 'welcome']
 export const isBuild = (action: string) => builds.includes(action)
 // The project an action depends on, so the server can read it first.
 export function projectPlot(s: State, { action, value }: { action: string; value?: unknown }) {
@@ -113,6 +114,8 @@ function thank(s: State, plot: number, at: number) {
 
 export function construct(s: State, action: string, value: unknown, at: number, project?: Project) {
   switch (action) {
+    case 'celebrate':
+      return celebrate(s, value, at)
     case 'decorate':
       return decorate(s,value)
     case 'build':

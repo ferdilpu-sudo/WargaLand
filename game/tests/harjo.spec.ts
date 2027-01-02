@@ -181,3 +181,25 @@ test('private guest needs fresh permission every time and cannot touch stock', a
   await expect(dialog).toHaveCount(0)
   expect(await save()).toBe(before)
 })
+
+test('terrace celebration remembers its guest and meal without opening the house', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await offline(page, 12, { sold: 6, stored: 0, feast: 0, income: 24000 }, {
+    goal: 'teras', chipBag: 2, terrace: { started: 1, done: true, npc: [false, false, false] },
+  })
+  await click(page, 'terrace')
+  await expect(page.locator('[data-key=celebrate-harjo-cassava]')).toBeDisabled()
+  await click(page, 'celebrate-sari-chips')
+  await expect(page.locator('#celebration')).toContainText('Keripik bersama Bu Sari')
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await click(page, 'terrace')
+  await click(page, 'partyPhoto')
+  await expect(page.locator('#portrait img')).toBeVisible()
+  await page.screenshot({ path: info.outputPath('party.png') })
+  await page.getByRole('button', { name: 'Tutup', exact: true }).click()
+  await expect(page.locator('[data-key^=celebrate-]')).toHaveCount(0)
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('WargaLand.Pulang.offline.1')!))
+  expect(s.chipBag).toBe(1)
+  expect(s.harjo).toBeUndefined()
+})

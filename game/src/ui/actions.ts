@@ -30,6 +30,8 @@ function numbered(key: string, state: State): Command | undefined {
   return variantCommand(key)
 }
 function variantCommand(key: string): Command | undefined {
+  const party = /^celebrate-(harjo|sari)-(cassava|chips)$/.exec(key)
+  if (party) return { action: 'celebrate', value: { guest: party[1], dish: party[2] } }
   const meal = /^(cook|host|carve)-([a-z]+)$/.exec(key)
   if (meal) return { action: meal[1], value: meal[2] }
 }

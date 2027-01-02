@@ -1,3 +1,5 @@
+import { partyDeck } from './party.ts'
+import { guests } from '../home/celebration.ts'
 import { guestRoom } from './guest.ts'
 import * as T from 'three'
 import { bond, friendship } from '../home/harjo.ts'
@@ -31,18 +33,30 @@ function backdrop(s: State) {
   return group
 }
 
-// Render a keepsake without moving live actors or capturing any interface or other players.
-export async function portrait(renderer: T.WebGLRenderer, s: State, visit = false) {
+type Mode = 'visit' | 'party'
+function setup(s: State, mode?: Mode) {
+  if (mode === 'party') {
+    const event = s.celebration
+    if (!event) throw Error('Syukuran')
+    return { setting: partyDeck(event), caption: 'Syukuran · ' + guests[event.guest], avatar: event.avatar, npc: event.guest }
+  }
   if (friendship(bond(s)) !== 'Sahabat') throw Error('Sahabat')
+  const setting = mode === 'visit' ? guestRoom(s) : backdrop(s)
+  return { setting, caption: 'Sahabat · Pak Harjo', avatar: s.avatar ?? 'female', npc: 'harjo' } as const
+}
+
+// Render a keepsake without moving live actors or capturing any interface or other players.
+export async function portrait(renderer: T.WebGLRenderer, s: State, mode?: Mode) {
+  const { setting, caption, avatar, npc } = setup(s, mode)
   const scene = new T.Scene()
   scene.background = new T.Color(0xffe2ad)
   const key = new T.DirectionalLight(0xffead1, 1.8)
   key.position.set(-3, 5, 4)
-  scene.add(visit ? guestRoom(s) : backdrop(s), key, new T.HemisphereLight(0xfff8ed, 0xffddbd, 1.95))
+  scene.add(setting, key, new T.HemisphereLight(0xfff8ed, 0xffddbd, 1.95))
   const camera = new T.OrthographicCamera(-1.6, 1.6, 1.6, -1.6, 0.1, 20)
   camera.position.set(0, 1.98, 7)
   camera.lookAt(0, 1.38, 0.8)
-  if (visit) {
+  if (mode) {
     camera.position.set(0, 4.5, 6)
     camera.lookAt(0, 0.95, 0.3)
     camera.zoom = 0.78
@@ -50,20 +64,24 @@ export async function portrait(renderer: T.WebGLRenderer, s: State, visit = fals
   }
   try {
     for (const side of [-1, 1]) {
-      const actor = side < 0 ? await character(s.avatar ?? 'female') : await character('male', 0xe07a2c)
+      const actor = side < 0 ? await character(avatar) : await guest(npc)
       scene.add(actor.model)
-      if (visit) actor.model.position.set(side * 0.56, 0.23, 0.54)
+      if (mode) actor.model.position.set(side * 0.56, 0.23, 0.54)
       else actor.model.position.set(side * 0.42, 0.08, 0.94)
-      actor.model.rotation.y = -side * (visit ? 0.95 : 0.15)
+      actor.model.rotation.y = -side * (mode === 'visit' ? 0.95 : 0.15)
       actor.animate(side < 0 ? 0.2 : 0.7, false)
     }
-    return renderCard(renderer, scene, camera)
+    return renderCard(renderer, scene, camera, caption)
   } finally {
     dispose(scene)
   }
 }
 
-function renderCard(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
+function guest(id?: string) {
+  return id === 'sari' ? character('female', 0xd8485a) : character('male', 0xe07a2c)
+}
+
+function renderCard(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, caption: string) {
   const size = 1024
   const target = new T.WebGLRenderTarget(size, size, { colorSpace: T.SRGBColorSpace })
   const previous = renderer.getRenderTarget()
@@ -89,7 +107,7 @@ function renderCard(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera)
   ctx.fillRect(0, size, size, 96)
   ctx.fillStyle = '#19473c'
   ctx.font = 'bold 38px Nunito, sans-serif'
-  ctx.fillText('Sahabat · Pak Harjo', 38, size + 61)
+  ctx.fillText(caption, 38, size + 61)
   ctx.textAlign = 'right'
   ctx.font = 'bold 30px Nunito, sans-serif'
   ctx.fillText('WargaLand   /   Tejakula', size - 38, size + 59)

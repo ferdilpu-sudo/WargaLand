@@ -16,10 +16,11 @@ export function bindPanel(preview: Preview, current: Goal | null, devices: Devic
 }
 
 // Panels are redrawn often, so one listener serves every button and select.
-export function listen(dispatch: (key: string, q?: undefined, value?: number) => void, render: (visit?: boolean) => Promise<string>) {
+export function listen(dispatch: (key: string, q?: undefined, value?: number) => void, render: (mode?: 'visit' | 'party') => Promise<string>) {
   document.addEventListener('click', (e) => {
     const key = (e.target as Element).closest('button')?.dataset.key
-    if (key === 'inviteGuest') return inviteGuest(() => render(true))
+    if (key === 'partyPhoto') return void showPortrait(() => render('party'), true)
+    if (key === 'inviteGuest') return inviteGuest(() => render('visit'))
     if (key === 'portrait') return void showPortrait(render)
     if (key) dispatch(key)
   })
