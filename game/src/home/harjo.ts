@@ -4,18 +4,18 @@ import { low } from './needs.ts'
 import type { Harjo, State } from './state.ts'
 
 // The public schedule. Everyone sees him in the same place, whatever they talk about.
-const places: Record<Period, { place: string; x: number; until: number }> = {
-  pagi: { place: 'bengkel', x: -38, until: 10 },
-  siang: { place: 'proyek balai', x: 4, until: 16 },
-  sore: { place: 'teras rumahnya', x: 40, until: 21 },
-  malam: { place: 'pos ronda', x: 62, until: 5 },
+const places: Record<Period, { site: import('./village.ts').Site; place: string; x: number; until: number }> = {
+  pagi: { site: 'bengkel', place: 'bengkel', x: -38, until: 10 },
+  siang: { site: 'balai', place: 'proyek balai', x: 4, until: 16 },
+  sore: { site: 'home', place: 'teras rumahnya', x: 40, until: 21 },
+  malam: { site: 'ronda', place: 'pos ronda', x: 62, until: 5 },
 }
 export function whereabouts(at = now()) {
   const { period } = villageTime(at)
-  const { place, x, until } = places[period]
+  const { site, place, x, until } = places[period]
   const end = (until * dayLength) / 24
   const left = (end - (at % dayLength) + dayLength) % dayLength
-  return { period, place, x, until, minutes: Math.ceil(left / 60) }
+  return { period, site, place, x, until, minutes: Math.ceil(left / 60) }
 }
 
 const blank = (): Harjo => ({ closeness: 0, day: 0, points: 0, topics: [], hosted: 0 })

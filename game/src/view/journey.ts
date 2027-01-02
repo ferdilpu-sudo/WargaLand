@@ -1,3 +1,4 @@
+import { destination } from '../home/explore.ts'
 import { now } from '../home/clock.ts'
 import { deed, placeOf } from '../home/guide.ts'
 import { targets, type Fixture } from '../home/objects.ts'
@@ -9,7 +10,7 @@ type Scene = {
   now: () => { state: State; inside: boolean; busy: boolean; screen: string }
   pass: (id: 'enter' | 'exit') => void
   open: (id: Fixture | 'house' | 'needs') => void
-  send: (command: Command, after?: 'house') => void
+  send: (command: Command, after?: 'house') => Promise<void>
   notify: (text: string) => void
 }
 const indoors = ['bed', 'chest', 'basket', 'exit']
@@ -23,9 +24,16 @@ export function journey(view: ReturnType<typeof world>, scene: Scene) {
   }
   function arrive(id: Fixture, sample?: number) {
     if (id === 'enter' || id === 'exit') return scene.pass(id)
+    if (id === 'harjo' && !view.signs.near(id)) return scene.notify('Pak Harjo sudah pindah. Temui lagi di tempat barunya.')
     const result = deed(scene.now().state, id, sample, now())
     if (typeof result === 'string') return scene.notify(result)
-    if (!result) return scene.open(id)
+    if (!result) {
+      const { state } = scene.now()
+      const site = destination(id, now())
+      if (state.stage === 'home' && site && state.discoveries?.[site] === undefined)
+        return void scene.send({ action: 'discover', value: site }, 'house').then(() => scene.open(id))
+      return scene.open(id)
+    }
     view.player()?.bend()
     scene.send(result, 'house')
   }

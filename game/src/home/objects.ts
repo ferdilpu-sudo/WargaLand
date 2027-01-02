@@ -42,13 +42,7 @@ export function gardenTarget(p: Plan): Target {
 }
 
 // Where Pak Harjo stands at each time of day.
-const posts: Record<string, number> = {
-  bengkel: sites.bengkel,
-  'proyek balai': sites.balai,
-  'teras rumahnya': sites.home,
-  'pos ronda': sites.ronda,
-}
-export const harjoSpot = (at?: number): Point => ({ x: posts[whereabouts(at).place] + 1.2, z: 7.2 })
+export const harjoSpot = (at?: number): Point => ({ x: sites[whereabouts(at).site] + 1.2, z: 7.2 })
 
 function streetTargets(): Target[] {
   const building = (id: Fixture, x: number, height: number): Target => ({

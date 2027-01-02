@@ -108,6 +108,8 @@ export function marks(s: State, inside: boolean, at: number): Mark[] {
 
 // Floating text above the player after work or a sale.
 export function gain(before: State, after: State) {
+  const xp = (after.xp?.exploration ?? 0) - (before.xp?.exploration ?? 0)
+  if (xp > 0) return '+' + xp + ' XP Menjelajah'
   const money = after.balance - before.balance
   const roots = after.bag - before.bag
   if (money > 0) return '+Rp' + money.toLocaleString('id-ID')

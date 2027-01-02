@@ -1,3 +1,4 @@
+import { recordVisit } from './explore.ts'
 import { practice } from './skills.ts'
 import { chooseInterest } from './book.ts'
 import { isTable, tradeChips } from './table.ts'
@@ -139,7 +140,8 @@ export function apply(
         inventory(s, action, value)
         break
       case 'home':
-        live(s, action, value, at, project, reference)
+        if (action !== 'discover') live(s, action, value, at, project, reference)
+        recordVisit(s, action, value, at)
         break
       default:
         build(s, action, value)

@@ -41,7 +41,7 @@ const { go, tap, visit, perform, stepThrough } = journey(view, {
   now: () => ({ state, inside, busy: busy || !ready, screen }),
   pass: passDoor,
   open: openScreen,
-  send: (command, after) => void send(command, after),
+  send,
   notify,
 })
 const history: Plan[] = []

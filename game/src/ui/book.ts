@@ -1,3 +1,4 @@
+import { album } from './album.ts'
 import { construction } from './construction.ts'
 import { skills } from './skills.ts'
 import { kitchenTimer } from './countdown.ts'
@@ -25,5 +26,5 @@ export function book(s: State) {
       button('focus-clear', 'Lepas fokus', 'link')
     : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
   return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}
-    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${site}${skills(s)}</section>`
+    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${site}${skills(s)}${album(s)}</section>`
 }

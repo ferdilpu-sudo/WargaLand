@@ -229,3 +229,7 @@ Di **Agenda → Buku Warga**, pantau empat tahap rumah inti, proyek teras, peker
 ## P2 · Update 15 · Modul dan ukiran teras
 
 Setelah meresmikan teras dan mencapai Pertukangan tingkat 2, buka **Teras → Modul teras**. Pilih warna dan ukiran, simpan satu kombinasi, lalu pasang kembali kapan saja. [Panduan modul](docs/p2-15.md).
+
+## P2 · Update 16 · Menjelajah
+
+Buka **Agenda → Buku Warga → Album temuan** untuk melihat lokasi yang sudah ditemukan dan waktu kunjungan pertama. Setiap lokasi baru memberi 10 XP Menjelajah. [Panduan penemuan](docs/p2-16.md).
