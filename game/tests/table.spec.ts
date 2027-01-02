@@ -101,6 +101,8 @@ test('Agenda queues watering, cooking and automatic posting at the selected pric
   await expect(page.locator('#board')).toContainText('Mejamu · 2 bungkus × Rp8.000')
   await page.locator('nav [data-key=agenda]').click()
   await expect(page.locator('#chip-report')).toContainText('Terjual 0/2 · Di meja 2')
+  await expect(page.locator('#agenda-report')).toContainText('Menunggu pembeli 2 · Ditarik 0 · Masuk Rp0')
+  await expect(page.locator('#agenda-report')).toContainText('1 disiram')
   await expect(page.locator('#skills .skill').filter({ hasText: 'Memasak' })).toContainText('3 XP')
 })
 

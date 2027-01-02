@@ -345,3 +345,7 @@ Pilih **Tabungan bahan teras** di Buku Warga untuk membandingkan saldo dengan bi
 ## P2 · Update 44 · Navigasi Agenda
 
 Setelah menetap, buka **Agenda** untuk langsung menuju dapur atau penyiraman. Tombol keluar tetap terlihat saat menggulir. [Panduan Agenda](docs/p2-44.md).
+
+## P2 · Update 45 · Laporan tugas Agenda
+
+Buka **Agenda → Hasil terakhir per kegiatan** untuk memeriksa penyiraman, hasil dapur dan titipan otomatis. [Panduan laporan](docs/p2-45.md).

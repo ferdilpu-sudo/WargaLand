@@ -60,6 +60,7 @@ test('select three dry plots and return to a partial watering report offline', a
   await expect(page.locator('main')).toContainText('Petak 1 · Sudah disiram')
   await page.locator('[data-key=stopWater]').tap()
   await expect(page.locator('main')).toContainText('Petak 3 · Dibatalkan')
+  await expect(page.locator('#agenda-report')).toContainText('1 disiram · 2 dibatalkan')
   await page.getByText('Petak 3 · Dibatalkan').scrollIntoViewIfNeeded()
   await page.screenshot({ path: info.outputPath('watering.png') })
   await page.reload()
