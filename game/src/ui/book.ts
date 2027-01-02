@@ -1,3 +1,4 @@
+import { construction } from './construction.ts'
 import { skills } from './skills.ts'
 import { kitchenTimer } from './countdown.ts'
 import { advice, interests, milestones } from '../home/book.ts'
@@ -6,7 +7,8 @@ import type { State } from '../home/state.ts'
 import { button } from './button.ts'
 
 export function book(s: State) {
-  if (s.stage !== 'home') return ''
+  const site = construction(s)
+  if (s.stage !== 'home') return site ? `<section id="book"><h2>Buku Warga</h2>${site}${skills(s)}</section>` : ''
   const goals = milestones(s)
   const active = s.interest && goals[s.interest]
   const choices = interests
@@ -23,5 +25,5 @@ export function book(s: State) {
       button('focus-clear', 'Lepas fokus', 'link')
     : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
   return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}
-    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${skills(s)}</section>`
+    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${site}${skills(s)}</section>`
 }

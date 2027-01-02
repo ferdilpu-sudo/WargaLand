@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { chooseInterest } from './book.ts'
 import { isTable, tradeChips } from './table.ts'
 import { busy, isKitchen, kitchen, settleAgenda } from './kitchen.ts'
@@ -62,6 +63,8 @@ function build(s: State, action: string, value: unknown) {
       s.stage = 'bed'
       break
   }
+  // Partial placements and free assistance return before the stage reward.
+  practice(s, 'carpentry', 'active')
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
   if (action === 'focus') return chooseInterest(s, value)

@@ -1,3 +1,4 @@
+import { refreshConstruction } from './ui/construction.ts'
 import { nextDue } from './home/kitchen.ts'
 import { notify, savedMessage, stopped } from './ui/notice.ts'
 import { bindPanel, listen } from './ui/bindings.ts'
@@ -238,9 +239,9 @@ const stopClock = startClock((period) => {
   if (!ready || busy) return
   if (agendaDue()) return void load()
   api.sync?.()
-  // Plants ripen while the page is open.
   const news = watch(state, now())
   if (!news) return
+  if (screen === 'agenda') refreshConstruction(state)
   if (news.grown) view.draw((state = { ...state }), inside, plot)
   if (news.ripened) notify('Ada singkong yang siap dipanen')
   if (['garden', 'warung', 'harjo', 'help', state.terrace && 'terrace'].includes(screen) || (news.grown && screen === 'house')) draw()

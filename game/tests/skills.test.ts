@@ -68,3 +68,21 @@ test('only completed water tasks earn XP across skipped, cancelled and replayed 
   assert.equal(settleAgenda(stop, 3000).xp?.farming, 13)
   assert.equal(settleAgenda(plan, 3000).xp?.farming, 9)
 })
+
+test('each core stage rewards once, partial placements, assistance and skipping never award XP', () => {
+  const initial: State = { ...start(), stage: 'draft', plot: 1 }
+  assert.equal(apply(initial, { action: 'skip' }).xp, undefined)
+  let s = apply(initial, { action: 'confirm' })
+  for (const value of [0, 1, 2]) s = apply(s, { action: 'mark', value })
+  assert.equal(s.xp, undefined)
+  assert.equal(apply(s, { action: 'assist' }).xp, undefined)
+  s = apply(s, { action: 'mark', value: 3 })
+  assert.equal(s.xp?.carpentry, 10)
+  assert.throws(() => apply(s, { action: 'mark' }))
+  assert.equal(apply(s, { action: 'assist' }).xp?.carpentry, 10)
+  s = apply(s, { action: 'panel' })
+  s = apply(s, { action: 'ridge', value: 0 })
+  s = apply(s, { action: 'paint', value: 1 })
+  assert.deepEqual(s.xp, { carpentry: 40 })
+  assert.equal(s.stage, 'bed')
+})

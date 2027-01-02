@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { realDay } from './clock.ts'
 import { check, integer } from './plan.ts'
 import { duration, labor, low } from './needs.ts'
@@ -133,6 +134,7 @@ export function construct(s: State, action: string, value: unknown, at: number, 
   if (action === 'quit') return
   check(at >= job.ready, 'Pekerjaan belum selesai.')
   s.built = (s.built ?? 0) + 1
+  practice(s, 'carpentry', 'active')
   if (job.plot !== s.plot) thank(s, job.plot, at)
   labor(s, 'teras-' + job.task, { heavy: true, hungry: job.hungry, mud: job.task ? 0 : 12 }, at)
 }

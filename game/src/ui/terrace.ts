@@ -105,7 +105,7 @@ export function terraceMessage(action: string, s: State) {
   const texts: Record<string, string> = {
     build: `Proyek dimulai · Saldo ${rupiah(s.balance)}`,
     work: 'Mulai bekerja',
-    finish: 'Tugas selesai · Energi ' + Math.round(s.needs!.energy),
+    finish: 'Pertukangan +10 XP · Energi ' + Math.round(s.needs!.energy),
     quit: 'Kamu berhenti. Tugasnya terbuka lagi',
     assign: 'Pembagian tugas diubah · Saldo ' + rupiah(s.balance),
     open: 'Teras diresmikan',

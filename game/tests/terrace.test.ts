@@ -120,7 +120,11 @@ test('the server keeps one project, one payment and one receipt', async () => {
   const ago = (seconds: number) =>
     sqlite.exec(`UPDATE residents SET state=json_set(state,'$.job.ready',unixepoch()-${seconds})`)
   ago(1)
-  assert.equal((await send('finish', null, taken.version)).built, 1)
+  const finishId = randomUUID()
+  const finished = await send('finish', null, taken.version, finishId)
+  assert.equal(finished.built, 1)
+  assert.equal(finished.xp?.carpentry, 10)
+  assert.deepEqual(await send('finish', null, taken.version, finishId), finished)
   await assert.rejects(send('finish', null, 4))
   // The hired helper starts after the floor.
   await assert.rejects(send('work', { plot: 1, task: 2 }, 4), /belum bisa/)
@@ -132,5 +136,6 @@ test('the server keeps one project, one payment and one receipt', async () => {
   ago(1)
   await send('finish', null, 7)
   assert.equal((await send('open', null, 8)).terrace!.done, true)
+  assert.equal((await current(db, auth)).xp?.carpentry, 20)
   for (const value of [{ plot: 2, task: 0 }, { plot: 'x' }, null]) await assert.rejects(send('work', value, 9))
 })

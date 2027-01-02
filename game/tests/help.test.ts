@@ -62,8 +62,11 @@ test('two accounts finish one terrace, and the helper never edits the owner', as
   assert.ok(!JSON.stringify(seen).includes(tono.account))
   const helper = JSON.parse(String(sqlite.prepare('SELECT state FROM residents WHERE plot=2').get()!.state)) as State
   // Two tasks at one site are thanked once, and the helper was paid nothing.
+  assert.equal(helper.xp?.carpentry, 20)
   assert.deepEqual([helper.harmony, helper.built, helper.balance], [10, 2, 50000])
-  assert.equal((await dini.send('open')).terrace!.done, true)
+  const opened = await dini.send('open')
+  assert.equal(opened.terrace!.done, true)
+  assert.equal(opened.xp?.carpentry, 10)
   assert.deepEqual(await tono.projects(), [])
 })
 
@@ -83,7 +86,9 @@ test('two helpers racing for a task, a lost connection and a takeover', async ()
   await owner.send('work', { plot: 1, task: 0 })
   skip()
   await assert.rejects(first.send('finish'), /baru saja berubah/)
-  assert.equal((await first.send('quit')).harmony, undefined)
+  const quit = await first.send('quit')
+  assert.equal(quit.harmony, undefined)
+  assert.equal(quit.xp, undefined)
   const id = randomUUID()
   const done = await owner.send('finish', null, id)
   assert.equal(done.harmony, undefined)

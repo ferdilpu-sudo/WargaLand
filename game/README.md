@@ -221,3 +221,7 @@ Terapkan migrasi 0010 setelah 0009. Di **Agenda → Buku Warga**, periksa tingka
 ## P2 · Update 13 · Bertani dan pola tanam
 
 Tanam, siram dan panen untuk meningkatkan keahlian Bertani di Buku Warga. Pada tingkat 2, buka **Kebun → Simpan pola petak terisi**. Setelah panen, gunakan pola untuk menanam kembali hanya di petak kosong yang tersimpan. [Panduan Bertani](docs/p2-13.md).
+
+## P2 · Update 14 · Pertukangan dan pembangunan rumah
+
+Di **Agenda → Buku Warga**, pantau empat tahap rumah inti, proyek teras, pekerjaan yang sedang diambil dan XP Pertukangan. [Aturan pembangunan](docs/p2-14.md).
