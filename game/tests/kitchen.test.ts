@@ -109,3 +109,13 @@ test('automatic posting estimate rounds market fees per pack and rejects invalid
   assert.deepEqual(listingEstimate(8000), { gross: 16000, fee: 800, net: 15200 })
   for (const unit of [0, -1, 1.5, NaN, Infinity, maxUnit + 1]) assert.equal(listingEstimate(unit), undefined)
 })
+
+test('agenda values homegrown cassava at the current replacement price', () => {
+  assert.deepEqual(listingEstimate(7510, 4000), {
+    gross: 15020, fee: 752, net: 14268, cassava: 4400, cost: 10800, profit: 3468,
+  })
+  assert.equal(listingEstimate(7510, 4400)?.profit, 2588)
+  assert.equal(listingEstimate(5684, 4000)?.profit, 0)
+  assert.equal(listingEstimate(4000, 4000)?.profit, -3200)
+  assert.equal(listingEstimate(1.5, 4000), undefined)
+})

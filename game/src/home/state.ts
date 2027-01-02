@@ -118,7 +118,7 @@ export type State = {
 export type Quote = { token: string; expires: number; reference: number; current: number; previous: number; closes: number; spent: number; backup: number }
 export type Listing = { unit: number; quantity: number; ticket: number }
 export type Offer = Listing & { plot: number; homeStall?: boolean }
-export type Shop = { kitchenSlots?: number; tables?: Offer[]; stock: number; at: number; reserved: number; quote?: Quote }
+export type Shop = { marketReference?: number; kitchenSlots?: number; tables?: Offer[]; stock: number; at: number; reserved: number; quote?: Quote }
 export function start(): State {
   return {
     avatar: 'female',

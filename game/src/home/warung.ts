@@ -26,6 +26,7 @@ export function stall(time: number) {
     stock,
     reserved,
     quota,
+    marketReference: shop.marketReference,
     quote: shop.quote,
     tables: shop.tables,
     kitchenSlots: shop.kitchenSlots,

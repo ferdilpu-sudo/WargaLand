@@ -94,7 +94,7 @@ function listingForm(s: State, online: boolean, timing: string, reason: boolean)
       <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah ${seconds / 60} + titip ${listingSeconds / 60} menit. <b data-duration></b></p>
       <p>Dua bungkus dikunci untuk penjualan. Jika meja penuh, hasil masuk ${fallback(s)}.</p>
       ${priceField('auto-unit')}
-      <p>Biaya 5% dibulatkan per bungkus terjual. Uang masuk hanya setelah dibeli.</p>` +
+      <p>Biaya 5% dibulatkan per bungkus terjual. Uang masuk hanya setelah dibeli. Nilai singkong mengikuti harga beli di Warung saat jadwal dikonfirmasi.</p>` +
         button('makeAndList', 'Konfirmasi olah dan titip', '', !!reason) +
         '</fieldset>'
     : ''

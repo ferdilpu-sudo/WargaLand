@@ -15,7 +15,7 @@ export const stall = (db: D1Database, account = '') =>
 
 export function shopFrom(rows: unknown[]): Shop {
   const { stock, at, reserved, kitchenSlots, ...quote } = rows[0] as Shop & NonNullable<Shop['quote']>
-  return { stock, at, reserved, kitchenSlots, quote: quote.token ? quote : undefined }
+  return { stock, at, reserved, kitchenSlots, marketReference: quote.current, quote: quote.token ? quote : undefined }
 }
 
 // Triggers name what they refuse. Any other database error stays an error.

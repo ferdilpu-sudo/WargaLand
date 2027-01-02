@@ -353,3 +353,7 @@ Buka **Agenda → Hasil terakhir per kegiatan** untuk memeriksa penyiraman, hasi
 ## P2 · Update 46 · Pratinjau titip jual
 
 Di **Agenda → Dapur**, periksa waktu total, biaya pasar maksimal dan penerimaan jika kedua bungkus terjual. [Panduan pratinjau](docs/p2-46.md).
+
+## P2 · Update 47 · Estimasi laba titipan
+
+Di **Agenda → Dapur**, ubah harga per bungkus untuk membandingkan penerimaan dengan nilai bahan sebelum menjadwalkan produksi. [Panduan estimasi laba](docs/p2-47.md).

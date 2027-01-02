@@ -37,9 +37,16 @@ export function rates(reference: number) {
   }
 }
 
+type Batch = ReturnType<typeof chips>
+type Estimate = (Batch & { cassava: number }) | (Pick<Batch, 'gross' | 'fee' | 'net'> & { cassava?: never; profit?: never })
+
 // Two individual purchases must cost the same as selling the whole batch.
-export function listingEstimate(unit: number) {
+export function listingEstimate(unit: number, reference?: number): Estimate | undefined {
   if (!Number.isSafeInteger(unit) || unit < 1 || unit > maxUnit) return
+  if (reference) {
+    const cassava = rates(reference).buy
+    return { ...chips(unit, cassava), cassava }
+  }
   const { gross, fee, net } = chips(unit)
   return { gross, fee, net }
 }
