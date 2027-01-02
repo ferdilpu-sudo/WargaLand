@@ -2,8 +2,13 @@ import { check, integer, validate } from './plan.ts'
 import { price, type State, type Command } from './state.ts'
 function harvest(s: State, action: string, value: unknown) {
   const qty = integer(value, s.bag, 1)
-  if (action === 'sell') s.balance += qty * price
-  else if (action === 'store') s.chest += qty
+  if (action === 'sell') {
+    const revenue = qty * price
+    const sales = (s.harvestSales ??= { units: 0, revenue: 0 })
+    sales.units += qty
+    sales.revenue += revenue
+    s.balance += revenue
+  } else if (action === 'store') s.chest += qty
   else {
     check(action === 'feast' && qty === 2)
     s.feast += qty
@@ -81,6 +86,7 @@ export function apply(prev: State, { action, value }: Command): State {
       case 'basket':
         check(action === 'take')
         s.bag = 6
+        s.harvestSales = { units: 0, revenue: 0 }
         s.stage = 'choice'
         break
       case 'choice':

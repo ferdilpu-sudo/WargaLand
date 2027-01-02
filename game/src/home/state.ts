@@ -26,6 +26,7 @@ export type State = {
   bag: number
   chest: number
   feast: number
+  harvestSales?: { units: number; revenue: number }
   balance: number
   goal: 'teras' | 'kebun' | null
 }

@@ -44,6 +44,8 @@ test('lost sale acknowledgement under 150 ms delay replays one receipt', async (
   await expect(page.locator('#cash')).toHaveText('Rp16.000')
   await page.reload()
   await expect(page.locator('main h1')).toHaveText('2 singkong di tas')
+  await click('agenda')
+  await expect(page.locator('.business > strong')).toHaveText('4 singkong · Rp16.000')
   await expect(page.locator('#cash')).toHaveText('Rp16.000')
 })
 
@@ -88,5 +90,7 @@ test('15 seconds offline clears movement and rejoins exactly once', async ({ pag
   await expect(page.locator('canvas')).not.toHaveAttribute('data-online', '1')
   await page.reload()
   await expect(page.locator('main h1')).toHaveText('2 singkong di tas')
+  await click('agenda')
+  await expect(page.locator('.business > strong')).toHaveText('4 singkong · Rp16.000')
   await expect(page.locator('#cash')).toHaveText('Rp16.000')
 })

@@ -97,3 +97,7 @@ Di **Tas → Gerakan**, pilih **Ikuti perangkat**, **Kurangi gerakan**, atau **P
 ## Keterbacaan · Update 14
 
 Buka **Tas → Ukuran teks** untuk memilih 100%, 125%, atau 150%. Pada layar kecil, gulir panel untuk melihat tindakan berikutnya. Pilihan tersimpan di browser dan berlaku juga di edisi offline. [Pengujian tata letak](docs/p0-14.md).
+
+## P2 · Mencari nafkah · Laporan pertama
+
+Sesudah menetapkan titik pulang, buka **Agenda** untuk memeriksa penjualan panen pertama dan sisa singkong. Buka **Simulasi laba keripik**, pilih keadaan pasar dan ubah harga per bungkus. Harga contoh dan perkiraan laba tidak memengaruhi saldo atau barang. [Catatan P2](docs/p2-01.md).

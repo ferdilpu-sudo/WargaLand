@@ -1,0 +1,42 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chips, referencePrice } from '../src/home/market.ts'
+import { start } from '../src/home/state.ts'
+import { apply } from '../src/home/transition.ts'
+
+test('cassava follows GDD supply, demand, period limits and empty periods', () => {
+  const next = (previous: number, demand: number, supply: number) =>
+    referencePrice(4000, previous, demand, supply)
+  assert.equal(next(4000, 90, 30), 4400)
+  assert.equal(next(4400, 90, 30), 4800)
+  assert.equal(next(4000, 30, 90), 3600)
+  assert.equal(next(3600, 0, 0), 3600)
+  assert.equal(next(2900, 0, 90), 2800)
+  assert.equal(next(5500, 90, 0), 5600)
+  assert.equal(next(4000, 4, 3), 4229)
+  assert.throws(() => next(4000, -1, 3))
+  assert.throws(() => next(4000, 1, 0.5))
+})
+test('profit uses replacement value and deducts market fees once', () => {
+  assert.deepEqual(chips(7500), { cost: 10000, gross: 15000, fee: 750, net: 14250, profit: 4250 })
+  assert.equal(chips(7500, 4400).profit, 3450)
+  assert.equal(chips(4000).profit, -2400)
+  assert.equal(chips(5000, 3750).profit, 0)
+  assert.equal(chips(7505).fee, 751)
+  for (const n of [0, -1, NaN, 1.5, Infinity, Number.MAX_SAFE_INTEGER]) assert.throws(() => chips(n))
+})
+test('partial sales and inventory transfers keep distinct private totals', () => {
+  const basket = { ...start(), stage: 'basket' as const, spawn: true, balance: 175 }
+  const taken = apply(basket, { action: 'take' })
+  const first = apply(taken, { action: 'sell', value: 2 })
+  const next = apply(JSON.parse(JSON.stringify(first)), { action: 'sell', value: 1 })
+  const stored = apply(next, { action: 'store', value: 3 })
+  assert.deepEqual(taken.harvestSales, { units: 0, revenue: 0 })
+  assert.deepEqual(first.harvestSales, { units: 2, revenue: 8000 })
+  assert.deepEqual(stored.harvestSales, { units: 3, revenue: 12000 })
+  assert.equal(stored.balance, 12175)
+  assert.equal(stored.chest, 3)
+  assert.throws(() => apply(first, { action: 'sell', value: { quantity: 1, price: 999999 } }))
+  delete first.harvestSales
+  assert.deepEqual(apply(first, { action: 'sell', value: 1 }).harvestSales, { units: 1, revenue: 4000 })
+})

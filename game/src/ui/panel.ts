@@ -1,3 +1,4 @@
+import { mountBusiness } from './business.ts'
 import { preferences } from './preferences.ts'
 import {
   createIcons,
@@ -255,6 +256,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
     `<div class="tag">${icon('map-pin')}${label}<span>${issue(p) ? 'Belum disimpan' : icon('cloud-check') + ' Tersimpan'}</span></div>` +
     contents(screen, s, p, id, occupied, online)
   if (screen === 'bag') preferences(root)
+  if (screen === 'agenda' && s.spawn) mountBusiness(root, s, rupiah)
   for (const el of document.querySelectorAll('nav button'))
     el.classList.toggle('active', el.getAttribute('data-key') === screen)
   createIcons({

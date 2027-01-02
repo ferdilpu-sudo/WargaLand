@@ -35,7 +35,12 @@ export function controls(
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.target instanceof HTMLSelectElement || document.querySelector('dialog[open]')) return
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement ||
+        document.querySelector('dialog[open]')
+      )
+        return
       const k = e.key.toLowerCase()
       if (['a', 'w', 's', 'd'].includes(k)) view.keys.add(k)
       if (e.repeat) return

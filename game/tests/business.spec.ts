@@ -1,0 +1,37 @@
+import { test, expect } from '@playwright/test'
+test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+test('offline earnings survive reload and simulations never spend stock or cash', async ({ page }, info) => {
+  const url = 'http://127.0.0.1:8794/report-test'
+  await page.route(url, (r) => r.fulfill({ path: 'offline/WargaLand-Pulang.html', contentType: 'text/html' }))
+  await page.goto(url)
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  for (const key of ['claim', 'skip', 'spawn', 'take', 'four', 'store', 'kebun']) {
+    await page
+      .locator('[data-key=' + key + ']')
+      .last()
+      .tap()
+    await expect(page.locator('body')).not.toHaveClass(/busy/)
+  }
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.locator('nav [data-key=agenda]').tap()
+  const report = page.locator('.business')
+  await expect(report).toContainText('4 singkong · Rp16.000')
+  await expect(report).toContainText('Tas 0 · Peti 2')
+  const save = () => page.evaluate(() => localStorage.getItem('WargaLand.Pulang.offline.1'))
+  const before = await save()
+  expect(before).toBeTruthy()
+  await report.locator('summary').tap()
+  const result = report.locator('[role=status]')
+  await expect(result).toContainText('Laba sebelum tenaga · Rp4.250')
+  await result.locator('strong').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: info.outputPath('profit.png') })
+  await report.locator('select').selectOption({ label: 'Permintaan tinggi' })
+  await expect(result).toContainText('Rp3.450')
+  await report.locator('input').fill('4000')
+  await expect(result).toContainText('Rugi sebelum tenaga · Rp3.200')
+  await report.locator('input').fill('-1')
+  await expect(result).toContainText('minimal Rp1')
+  await expect(page.locator('#cash')).toHaveText('Rp16.000')
+  expect(await save()).toBe(before)
+})

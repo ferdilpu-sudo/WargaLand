@@ -1,0 +1,27 @@
+import { integer } from './plan.ts'
+import { price } from './state.ts'
+
+// One 30-minute period. Demand and available supply must already exclude reservations.
+export function referencePrice(base: number, previous: number, demand: number, supply: number) {
+  integer(base, Number.MAX_SAFE_INTEGER / 4, 1)
+  integer(previous, Number.MAX_SAFE_INTEGER / 4, 1)
+  integer(demand, Number.MAX_SAFE_INTEGER / 2)
+  integer(supply, Number.MAX_SAFE_INTEGER / 2)
+  if (!demand && !supply) return previous
+  const target = base * (1 + (0.4 * (demand - supply)) / (demand + supply))
+  const bounded = Math.max(0.7 * base, Math.min(1.4 * base, target))
+  return Math.round(Math.max(previous * 0.9, Math.min(previous * 1.1, bounded)))
+}
+
+export const oilPrice = 2000
+export const examplePrice = 7500
+export const maxUnit = Math.floor(Number.MAX_SAFE_INTEGER / 100)
+export function chips(unit: number, cassava = price) {
+  integer(unit, maxUnit, 1)
+  integer(cassava, maxUnit, 1)
+  const cost = 2 * cassava + oilPrice
+  const gross = 2 * unit
+  const fee = Math.round((gross * 5) / 100)
+  const net = gross - fee
+  return { cost, gross, fee, net, profit: net - cost }
+}
