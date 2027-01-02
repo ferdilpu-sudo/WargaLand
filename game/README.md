@@ -309,3 +309,7 @@ Di **Agenda → Buku Warga → Papan kenangan kampung**, pilih apakah warga berk
 ## P2 · Update 35 · Kenangan lomba halaman
 
 Bagikan keikutsertaan lomba halaman melalui **Papan kenangan kampung**. Nilai dan rekor tetap pribadi. [Panduan izin lomba](docs/p2-35.md).
+
+## P2 · Update 36 · Kenangan kerja bakti
+
+Setelah membantu di balai, kamu bisa berbagi kenangan lewat **Papan kenangan kampung**. Tugas dan poin kerukunan tetap pribadi. [Panduan izin kerja bakti](docs/p2-36.md).

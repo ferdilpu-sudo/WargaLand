@@ -24,7 +24,8 @@ const plots = (db: D1Database, viewer: string) => db.prepare(`SELECT plot,
   ) THEN 1 END AS canRead,
   CASE WHEN json_extract(state,'$.fair.shared')=1 THEN json_extract(state,'$.fair.start') END AS sharedStart,
   CASE WHEN json_extract(state,'$.festival.shared')=1 THEN json_extract(state,'$.festival.start') END AS festivalStart,
-  CASE WHEN json_extract(state,'$.contest.shared')=1 THEN json_extract(state,'$.contest.start') END AS contestStart
+  CASE WHEN json_extract(state,'$.contest.shared')=1 THEN json_extract(state,'$.contest.start') END AS contestStart,
+  CASE WHEN json_extract(state,'$.community.shared')=1 THEN json_extract(state,'$.community.start') END AS communityStart
   FROM residents WHERE plot IS NOT NULL`).bind(viewer)
 
 // Only the aggregate leaves the server. The client adds its own latest receipt.

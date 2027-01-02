@@ -13,6 +13,7 @@ export function published(s: State, at: number) {
     sharedStart: s.fair?.shared ? s.fair.start : null,
     festivalStart: s.festival?.shared ? s.festival.start : null,
     contestStart: s.contest?.shared ? s.contest.start : null,
+    communityStart: s.community?.shared ? s.community.start : null,
   }, at))
   return entries.sort((a, b) => b.start - a.start || a.plot - b.plot)
 }

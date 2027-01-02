@@ -58,7 +58,8 @@ test('D1 keeps a simultaneous market memory when contest consent is withdrawn', 
     const { account } = await enter(db, 'yard' + plot, writer, 'open')
     const fair = { start: week, shared: plot === 1, count: 1, lantern: 'sea' }
     const contest = { start: week, shared: plot === 1, score: 3, best: 6, visible: false }
-    const state = { ...start(), plot, version: 1, stage: 'home', fair, contest }
+    const community = { start: week, shared: plot === 1, task: 'sweep', count: 3, points: 10 }
+    const state = { ...start(), plot, version: 1, stage: 'home', fair, contest, community }
     sqlite.prepare("UPDATE residents SET plot=?,version=1,request_id='seed',command='{}',state=? WHERE account=?")
       .run(plot, JSON.stringify(state), account)
   }
@@ -66,10 +67,35 @@ test('D1 keeps a simultaneous market memory when contest consent is withdrawn', 
   assert.deepEqual(await read(), [])
   t.mock.timers.setTime(end * 1000)
   const market = { plot: 1, start: week }
-  assert.deepEqual(await read(), [market, { ...market, event: 'contest' }])
+  const hall = { ...market, event: 'community' }
+  assert.deepEqual(await read(), [market, { ...market, event: 'contest' }, hall])
   assert.deepEqual((await enter(db, 'guest', randomUUID(), 'open')).memories, [])
   await execute(db, { account: 'yard1', writer }, {
     action: 'contest', value: { start: week, share: false }, version: 1, id: randomUUID(),
   }, 'open')
+  assert.deepEqual(await read(), [market, hall])
+  await execute(db, { account: 'yard1', writer }, {
+    action: 'community', value: { start: week, share: false }, version: 2, id: randomUUID(),
+  }, 'open')
   assert.deepEqual(await read(), [market])
+  assert.equal((await village(db, 'yard2', 'open')).tally.others, 1)
+})
+
+test('volunteer consent never repeats a donation and expires at the next contribution', () => {
+  const { start: week, end, next } = fairWindow(season.start + 2 * 86400)
+  const home = { ...start(), stage: 'home' as const, plot: 2, chipBag: 2 }
+  const help = (start: number) => ({ action: 'volunteer', value: { start, task: 'food' } })
+  const consent = { action: 'community', value: { start: week, share: true } }
+  assert.throws(() => apply(home, consent, week))
+  const helped = apply(home, help(week), week)
+  assert.deepEqual(published(helped, end), [])
+  assert.throws(() => apply(helped, { action: 'community', value: null }, end))
+  const shared = apply(helped, consent, end)
+  assert.equal(shared.chipBag, 1)
+  assert.equal(shared.harmony, helped.harmony)
+  assert.deepEqual(shared.community, { ...helped.community, shared: true })
+  assert.deepEqual(published(shared, end), [{ plot: 2, start: week, event: 'community' }])
+  const again = apply(shared, help(next), next)
+  assert.ok(!again.community?.shared)
+  assert.throws(() => apply(again, consent, next))
 })

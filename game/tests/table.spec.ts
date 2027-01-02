@@ -235,6 +235,7 @@ test('event board publishes only on consent and allows withdrawal', async ({ pag
   await expect(board.locator('li')).toHaveCount(0)
   const season = Date.parse('2024-01-01T00:00:00+08:00') / 1000
   seed(`UPDATE residents SET state=json_set(state,'$.festival',json('{"start":${season},"count":1,"visible":false}'),
+    '$.community',json('{"start":${start},"task":"food","count":1,"points":10}'),
     '$.contest',json('{"start":${start},"score":3,"best":6,"visible":false}'),
     '$.fair',json('{"start":${start},"count":1,"lantern":"sea","shared":true}')) WHERE plot=12`)
   await reload(page)
@@ -261,5 +262,13 @@ test('event board publishes only on consent and allows withdrawal', async ({ pag
   await expect(board).not.toContainText('Emas')
   await expect(page.locator('#contest')).toContainText('Pasang pita di pintu')
   await click(page, 'memory-contest-hide-' + start)
+  await expect(board.locator('li')).toHaveCount(0)
+  await expect(board).toContainText('Kerja bakti balai · Pribadi')
+  await click(page, 'memory-community-share-' + start)
+  await reload(page)
+  await agenda.click()
+  await expect(board.locator('li')).toHaveText('Kerja bakti balai · Kenanga 02 · 6 Januari 2024')
+  await expect(page.locator('#community')).toContainText('Total ikut 1 kali')
+  await click(page, 'memory-community-hide-' + start)
   await expect(board.locator('li')).toHaveCount(0)
 })

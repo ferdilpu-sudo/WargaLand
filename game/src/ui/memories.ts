@@ -7,7 +7,7 @@ const day = (at: number) => new Date(at * 1000).toLocaleDateString('id-ID', {
   dateStyle: 'long', timeZone: 'Asia/Makassar',
 })
 
-const names = { fair: 'Pasar malam', festival: 'Festival panen', contest: 'Lomba halaman' }
+const names = { fair: 'Pasar malam', festival: 'Festival panen', contest: 'Lomba halaman', community: 'Kerja bakti balai' }
 
 function consent(s: State, event: keyof typeof names) {
   const receipt = s[event]
@@ -22,7 +22,7 @@ function consent(s: State, event: keyof typeof names) {
 export function memoryBoard(s: State) {
   const rows = published(s, now()).map(({ plot, start, event }) =>
     `<li>${names[event ?? 'fair']} · ${address(plot)} · ${day(start)}</li>`)
-  const controls = consent(s, 'fair') + consent(s, 'festival') + consent(s, 'contest')
+  const controls = consent(s, 'fair') + consent(s, 'festival') + consent(s, 'contest') + consent(s, 'community')
   return `<section id="memories"><h3>Papan kenangan kampung</h3>
     ${controls ? '<p>Setelah acara selesai, warga berkavling dapat melihat nama acara, alamat kavling dan tanggal mulai (WITA) jika kamu mengizinkan. Izin berakhir saat ditarik atau saat kamu ikut acara sejenis lagi.</p>' + controls : ''}
     ${rows.length ? `<ul>${rows.join('')}</ul>` : '<p>Belum ada kenangan yang dibagikan.</p>'}
