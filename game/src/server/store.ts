@@ -2,6 +2,7 @@ import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
 import { start, type State, type Command } from '../home/state.ts'
+import { refuseFull, shopFrom, stall } from './shop.ts'
 import { apply } from '../home/transition.ts'
 import { admission, claimable, reservations, type Registration, type Reservation } from './invites.ts'
 type RequestAction = Command & { id: string; version: number }
@@ -17,16 +18,18 @@ export async function enter(db: D1Database, device: string, writer: string, mode
     )
     .bind(device, writer, JSON.stringify(start()))
   // Issue the session and read the address list in one D1 transaction.
-  const [owner, addresses, reserved] = await db.batch<{ account: string; state: string; plot: number }>([
+  const [owner, addresses, reserved, shop] = await db.batch<{ account: string; state: string; plot: number }>([
     session,
     db.prepare(plots),
     reservations(db),
+    stall(db),
   ])
   const { account } = owner.results[0]
   const taken = addresses.results.map((row) => row.plot)
   return {
     account,
     now: now(),
+    shop: shopFrom(shop.results),
     state: JSON.parse(owner.results[0].state) as State,
     ...admission(mode, account, taken, reserved.results as Reservation[]),
   }
@@ -40,9 +43,13 @@ export async function current(db: D1Database, { account, writer }: Credentials):
   return JSON.parse(record)
 }
 export async function village(db: D1Database, account: string, mode: Registration) {
-  const [addresses, reserved] = await db.batch<Reservation>([db.prepare(plots), reservations(db)])
+  const [addresses, reserved, shop] = await db.batch<Reservation>([
+    db.prepare(plots),
+    reservations(db),
+    stall(db),
+  ])
   const taken = addresses.results.map((r) => r.plot)
-  return { now: now(), ...admission(mode, account, taken, reserved.results) }
+  return { now: now(), shop: shopFrom(shop.results), ...admission(mode, account, taken, reserved.results) }
 }
 async function receipt(db: D1Database, owner: string, id: string, command: string): Promise<State | null> {
   const old = await db
@@ -72,6 +79,7 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
     )
     .bind(next.plot, account, mode, JSON.stringify(next), id, command, writer, version, action === 'claim' ? 0 : 1)
     .run()
+    .catch(refuseFull)
   if (updated.meta.changes) return next
   const retry = await receipt(db, account, id, command)
   if (retry) return retry

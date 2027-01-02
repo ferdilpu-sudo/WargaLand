@@ -1,6 +1,7 @@
 import { check, integer, validate } from './plan.ts'
 import { harvest } from './harvest.ts'
 import { isGarden, tend } from './garden.ts'
+import { isTrade, trade } from './warung.ts'
 import { now } from './clock.ts'
 import type { State, Command } from './state.ts'
 function inventory(s: State, action: string, value: unknown) {
@@ -55,6 +56,11 @@ function build(s: State, action: string, value: unknown) {
       break
   }
 }
+function live(s: State, action: string, value: unknown, at: number) {
+  if (isGarden(action)) tend(s, action, value, at)
+  else if (isTrade(action)) trade(s, action, value, at)
+  else inventory(s, action, value)
+}
 export function apply(prev: State, { action, value }: Command, at = now()): State {
   const s = structuredClone(prev)
   if (action === 'avatar') {
@@ -93,8 +99,7 @@ export function apply(prev: State, { action, value }: Command, at = now()): Stat
         inventory(s, action, value)
         break
       case 'home':
-        if (isGarden(action)) tend(s, action, value, at)
-        else inventory(s, action, value)
+        live(s, action, value, at)
         break
       default:
         build(s, action, value)

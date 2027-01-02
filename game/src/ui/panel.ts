@@ -4,6 +4,7 @@ import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
 import { button, icon } from './button.ts'
 import { gardenEntry, gardenPanel } from './garden.ts'
+import { warungEntry, warungPanel } from './warung.ts'
 import { objectPanel, storage } from './objects.ts'
 import { devicesPanel, linkForm } from './devices.ts'
 import { invitedOnly, invitedPlot, inviteForm } from './invite.ts'
@@ -37,12 +38,13 @@ import {
   ArrowLeft,
   Hammer,
   CloudCheck,
+  Store,
 } from 'lucide'
 import { address, price, type Entry, type State } from '../home/state.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'tour' | 'live'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -148,6 +150,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
         ' Ketuk untuk berjalan.</p>' +
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
         gardenEntry(s) +
+        warungEntry(s) +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')
       )
@@ -163,6 +166,8 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return storage(s)
     case 'garden':
       return gardenPanel(s)
+    case 'warung':
+      return warungPanel(s)
     case 'review':
       return review
     case 'agenda':
@@ -247,6 +252,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
       ArrowLeft,
       Hammer,
       CloudCheck,
+      Store,
     },
   })
   finish()

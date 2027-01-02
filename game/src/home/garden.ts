@@ -40,16 +40,17 @@ export function tend(s: State, action: string, value: unknown, at: number) {
   }
 }
 
-// Report what a page must refresh. Undefined means the garden looks the same as last time.
+// Report what a page must refresh. Undefined means the garden and the order look the same as last time.
 export function gardenWatch() {
   let shown = '',
     minutes = '',
     ripe = 0
   return (s: State, at: number) => {
-    if (!s.garden) return
+    if (!s.garden && !s.order) return
     const list = statuses(s, at)
     const look = list.join()
-    const left = s.garden.map((bed) => bed && minutesLeft(bed, at)).join()
+    const waits = (s.garden ?? []).map((bed) => bed && minutesLeft(bed, at))
+    const left = [...waits, s.order && Math.ceil((s.order.due - at) / 60)].join()
     if (look === shown && left === minutes) return
     const count = list.filter((status) => status === 'ripe').length
     const news = { grown: look !== shown, ripened: !!shown && count > ripe }

@@ -33,7 +33,13 @@ export type State = {
   balance: number
   goal: 'teras' | 'kebun' | null
   garden?: Bed[]
+  // Cassava sold to the stall, the reserved order and the number of orders delivered.
+  supplied?: number
+  order?: { quantity: number; due: number }
+  orders?: number
 }
+// Shared stock at a server time, plus what every open order has reserved.
+export type Shop = { stock: number; at: number; reserved: number }
 export function start(): State {
   return {
     avatar: 'female',
@@ -59,4 +65,4 @@ export const price = 4000
 export type Command = { action: string; value?: unknown }
 // How a resident without a home can get a plot.
 export type Entry = 'open' | 'invite' | 'invited'
-export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number }
+export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop }

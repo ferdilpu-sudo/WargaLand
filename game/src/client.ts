@@ -1,4 +1,5 @@
 import { setClock } from './home/clock.ts'
+import { isTrade, setShop } from './home/warung.ts'
 import type { Command, Snapshot, State } from './home/state.ts'
 export class Refused extends Error {
   name = 'Refused'
@@ -22,11 +23,13 @@ function connection() {
     const session = await post<Snapshot & { writer: string }>('start')
     writer = session.writer
     setClock(session.now)
+    setShop(session.shop)
     return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
   async function read() {
     const snapshot = await post<Snapshot>('state')
     setClock(snapshot.now)
+    setShop(snapshot.shop)
     return snapshot
   }
   return {
@@ -46,12 +49,13 @@ function connection() {
     redeem: (code: string) => post('invite', { code }),
     async act(command: Command, version: number) {
       const body = { ...command, id: crypto.randomUUID(), version }
-      try {
-        return await post<State>('action', body)
-      } catch (e) {
+      const next = await post<State>('action', body).catch((e) => {
         if (e instanceof Refused) throw e
         return post<State>('action', body)
-      }
+      })
+      // The trade is already saved. A failed refresh only leaves older stock numbers on screen.
+      if (isTrade(command.action)) await read().catch(() => undefined)
+      return next
     },
   }
 }

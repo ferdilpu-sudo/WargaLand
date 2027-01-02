@@ -5,20 +5,31 @@ const files = ['warga.glb', 'male.glb', 'kids.glb', 'site.json', 'bali.jpg', 're
 const offline = `
 import {apply} from './home/transition.ts'
 import {start} from './home/state.ts'
+import {now} from './home/clock.ts'
+import {setShop,supply} from './home/warung.ts'
 export class Refused extends Error {}
 export function connection(){
- const key='WargaLand.Pulang.offline.1'
+ const key='WargaLand.Pulang.offline.1',stall='WargaLand.Pulang.offline.warung'
+ function shop(){
+   try {return JSON.parse(localStorage.getItem(stall))??{stock:12,at:now(),reserved:0}}
+   catch {return {stock:12,at:now(),reserved:0}}
+ }
  function current(){
     try {return JSON.parse(localStorage.getItem(key))??start()}
     catch {throw new Refused('Izinkan penyimpanan lokal di browser untuk bermain.')}
  }
- const read=async()=>{const state=current();return {state,occupied:state.plot?[state.plot]:[]}}
+ const read=async()=>{const state=current();setShop(shop());return {state,occupied:state.plot?[state.plot]:[]}}
  return {start:read,read,async act(command,version){
    const state=current()
    if(state.version!==version)throw new Refused('Progres berubah di tab lain.')
    const next=apply(state,command)
-   try {localStorage.setItem(key,JSON.stringify(next))}
+   const changed=supply(shop(),state,next,now())
+   try {
+     localStorage.setItem(key,JSON.stringify(next))
+     localStorage.setItem(stall,JSON.stringify(changed))
+   }
    catch{throw new Refused('Gagal menyimpan. Periksa izin penyimpanan browser.')}
+   setShop(changed)
    return next
  }}
 }

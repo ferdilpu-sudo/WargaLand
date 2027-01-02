@@ -1,6 +1,6 @@
 import { notify, savedMessage, stopped } from './ui/notice.ts'
 import { bindPanel } from './ui/bindings.ts'
-import { actionFor } from './ui/actions.ts'
+import { actionFor, screenAfter } from './ui/actions.ts'
 import { nextFixture, targets, type Fixture } from './home/objects.ts'
 import { walkButtons } from './ui/walk.ts'
 import { presence } from './presence.ts'
@@ -11,7 +11,7 @@ import { world } from './view/world.ts'
 import { moveCamera } from './view/keys.ts'
 import { startClock } from './ui/clock.ts'
 import { now } from './home/clock.ts'
-import { gardenWatch, isGarden } from './home/garden.ts'
+import { gardenWatch } from './home/garden.ts'
 import { controls } from './view/input.ts'
 import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
@@ -73,7 +73,7 @@ async function send(command: Command) {
     state = next
     draft = next.plan
     if (command.action !== 'avatar') {
-      screen = isGarden(command.action) ? 'garden' : 'house'
+      screen = screenAfter(command.action, screen)
       if (view.cam.isPortrait()) view.cam.focus(0.55)
       if (state.stage === 'bed' || command.action === 'spawn') {
         inside = true
@@ -245,7 +245,7 @@ const stopClock = startClock((period) => {
   if (!news) return
   if (news.grown) view.draw((state = { ...state }), inside, plot)
   if (news.ripened) notify('Ada singkong yang siap dipanen')
-  if (screen === 'garden' || (news.grown && screen === 'house')) draw()
+  if (screen === 'garden' || screen === 'warung' || (news.grown && screen === 'house')) draw()
 })
 void load(true)
 
@@ -266,8 +266,10 @@ function navigate(key: string) {
     passDoor()
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
+    // Neighbours share the stock.
+    if (key === 'warung') void load()
     return true
   }
   if (key === 'interior' || key === 'return') {

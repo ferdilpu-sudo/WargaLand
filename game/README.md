@@ -145,3 +145,7 @@ Jalankan migrasi setelah memperbarui. `npm run invite -- 7` membuat undangan unt
 ## Jam dan kebun · Update 26
 
 P1 dimulai. Semua pemain berbagi jam kampung, satu hari 30 menit nyata. Setelah memilih rencana kebun, buka kebun percobaan lalu tanam, siram dan panen enam petak. [Catatan](docs/p1-26.md).
+
+## Warung Bu Sari · Update 27
+
+Jalankan migrasi setelah memperbarui. Jual hasil kebun atau antar pesanan lima singkong lewat **Warung Bu Sari** di layar Rumah. Stok warung dipakai bersama satu kampung. [Catatan](docs/p1-27.md).
