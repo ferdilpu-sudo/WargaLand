@@ -35,12 +35,12 @@ es.build({
     {
       name: 'offline',
       setup(b) {
-        b.onLoad({ filter: /src\/client\.ts$/ }, () => ({
+        b.onLoad({ filter: /src[\\/]client\.ts$/ }, () => ({
           contents: offline,
           loader: 'ts',
           resolveDir: process.cwd() + '/src',
         }))
-        b.onLoad({ filter: /view\/(models|atlas)\.ts$/ }, ({ path }) => {
+        b.onLoad({ filter: /view[\\/](models|atlas)\.ts$/ }, ({ path }) => {
           let contents = fs.readFileSync(path, 'utf8')
           for (const name of files)
             contents = contents.replaceAll("'/" + name + "'", 'assets["' + name + '"]')
@@ -55,6 +55,9 @@ es.build({
     z.gzipSync(fs.readFileSync('public/' + name), { level: 9 }).toString('base64'),
   ])
   const get = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text
+  // A missed replacement would ship a page that calls the server.
+  if (!get('.js').includes('WargaLand.Pulang.offline.1') || get('.js').includes('/api/'))
+    throw Error('Offline client was not embedded')
   const js = `(async()=>{
  const assets={}
  for(const [name,data] of ${JSON.stringify(assetData)}){
