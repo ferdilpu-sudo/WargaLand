@@ -20,6 +20,7 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  focus: 'Buku Warga diperbarui',
   acceptKitchen: 'Pembayaran pesanan dapur dicadangkan',
   releaseKitchen: 'Pesanan dapur dibatalkan tanpa denda',
   deliverKitchen: 'Keripik diterima Bu Sari · +Rp15.000',

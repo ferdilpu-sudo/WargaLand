@@ -1,20 +1,20 @@
-.business {
+:is(.business, #book) {
   margin-top: 16px;
   padding-top: 12px;
   border-top: 2px solid #d8dfce;
   overflow-wrap: anywhere;
 }
-.business h2 {
+:is(.business, #book) h2 {
   font-size: 1.25rem;
   margin: 0 0 8px;
 }
-.business strong {
+:is(.business, #book) strong {
   display: block;
   background: #ffebaf;
   border-radius: 12px;
   padding: 10px;
 }
-.business summary {
+:is(.business, #book) summary {
   min-height: 46px;
   padding: 12px;
   background: #086557;
@@ -22,11 +22,11 @@
   border-radius: 14px;
   cursor: pointer;
 }
-.business label {
+:is(.business, #book) label {
   display: block;
   margin-block: 12px;
 }
-.business :is(input, select) {
+:is(.business, #book) :is(input, select) {
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -38,7 +38,7 @@
   font: inherit;
   background: #fff;
 }
-.business dl div {
+:is(.business, #book) dl div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -46,11 +46,11 @@
   padding: 6px 0;
   border-bottom: 1px solid #d8dfce;
 }
-.business dd {
+:is(.business, #book) dd {
   margin: 0;
   font-weight: 900;
 }
-.business :focus-visible {
+:is(.business, #book) :focus-visible {
   outline: 3px solid #164f9f;
   outline-offset: 2px;
 }

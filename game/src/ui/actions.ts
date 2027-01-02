@@ -14,6 +14,7 @@ import { marketCommand } from './market.ts'
 import type { State, Command } from '../home/state.ts'
 // Keys that carry a bed, a task or an amount.
 function numbered(key: string, state: State): Command | undefined {
+  if (key.startsWith('focus-')) return { action: 'focus', value: key === 'focus-clear' ? null : key.slice(6) }
   if (key === 'makeAndList') return { action: key, value: document.querySelector<HTMLInputElement>('#auto-unit')!.valueAsNumber }
   if (isKitchen(key)) return { action: key }
   const bed = /^(plant|water|harvest)(\d|All)$/.exec(key)
@@ -75,7 +76,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: Screen) {
   if (isTable(action)) return screen === 'stalls' ? 'stalls' : 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
-  if (['scheduleWater', 'stopWater'].includes(action)) return 'agenda'
+  if (['scheduleWater', 'stopWater', 'focus'].includes(action)) return 'agenda'
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'

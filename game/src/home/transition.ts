@@ -1,3 +1,4 @@
+import { chooseInterest } from './book.ts'
 import { isTable, tradeChips } from './table.ts'
 import { busy, isKitchen, kitchen, settleAgenda } from './kitchen.ts'
 import { scheduleWater, stopWater } from './schedule.ts'
@@ -63,6 +64,7 @@ function build(s: State, action: string, value: unknown) {
   }
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
+  if (action === 'focus') return chooseInterest(s, value)
   if (isTable(action)) return tradeChips(s, action, value, at)
   if (isKitchen(action)) return kitchen(s, action, at, value, reference)
   if (action === 'scheduleWater') check(!busy(s), 'Tunggu produksi selesai.')

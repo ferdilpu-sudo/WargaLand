@@ -1,0 +1,51 @@
+import { customers, packs, progress } from './catering.ts'
+import { stallOrders } from './table.ts'
+import { check } from './plan.ts'
+import type { State } from './state.ts'
+
+export const interests = ['stall', 'kitchen', 'customers'] as const
+
+export function chooseInterest(s: State, value: unknown) {
+  if (value === null) {
+    delete s.interest
+    return
+  }
+  const choice = interests.find((key) => key === value)
+  check(choice, 'Tujuan usaha tidak tersedia.')
+  s.interest = choice
+}
+
+// Read existing records, so changing goals never resets or awards progress.
+export function milestones(s: State) {
+  return {
+    stall: { label: 'Buka lapak rumah', count: progress(s), target: stallOrders, done: !!s.homeStall },
+    kitchen: {
+      label: 'Kirim pesanan dapur pertama',
+      count: s.kitchenOrders ?? 0,
+      target: 1,
+      done: !!s.kitchenOrders,
+    },
+    customers: {
+      label: 'Layani tiga pembeli berbeda',
+      count: customers(s),
+      target: 3,
+      done: customers(s) >= 3,
+    },
+  }
+}
+
+export function advice(s: State, at: number) {
+  if (s.interest === 'stall' && progress(s) >= stallOrders) return 'Pasang lapak permanen di Warung.'
+  if (s.kitchenOrder && s.kitchenOrder.due > at) {
+    const missing = packs - (s.chipBag ?? 0)
+    return missing <= 0 ? 'Antar dua bungkus ke Bu Sari.' : `Lengkapi tas dengan ${missing} bungkus lagi.`
+  }
+  if (s.interest === 'customers' && s.orders) {
+    if (s.listing) return 'Stok sudah dititipkan. Periksa penjualan di Warung.'
+    if (s.chipBag) return 'Titipkan keripik dari tas di Warung.'
+    if (s.chips || s.parcel) return 'Ambil keripik ke tas dari persediaan dapur.'
+    return 'Siapkan keripik di dapur untuk dititipkan.'
+  }
+  if (s.interest === 'kitchen') return 'Terima pesanan dapur Bu Sari di Warung.'
+  return 'Penuhi pesanan kebun atau dapur di Warung. Pembeli keripik baru juga menambah progres lapak.'
+}

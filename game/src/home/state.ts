@@ -54,6 +54,7 @@ export type State = {
   bag: number
   chest: number
   lastConsignment?: { ticket: number; unit: number; cassava: number; returned?: number }
+  interest?: 'stall' | 'kitchen' | 'customers'
   homeStall?: boolean
   listing?: Listing
   purchase?: { plot: number; unit: number; ticket: number; fee: number; at: number }

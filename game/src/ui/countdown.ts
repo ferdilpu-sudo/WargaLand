@@ -5,7 +5,28 @@ import { now } from '../home/clock.ts'
 export function waiting(key: string, label: string, done: string, until: number) {
   return `<button class="primary" data-key="${key}" data-until="${until}" data-label="${label}" data-done="${done}" disabled>${label}</button>`
 }
+export function kitchenTimer(due: number) {
+  return `<p data-kitchen-due="${due}"></p>`
+}
+
+function tickKitchen() {
+  const el = document.querySelector<HTMLElement>('[data-kitchen-due]')
+  if (!el) return
+  const left = Math.ceil((Number(el.dataset.kitchenDue) - now()) / 60)
+  const text =
+    left > 0 ? `Pesanan dapur · sisa ${left} menit nyata` : 'Pesanan dapur berakhir. Perbarui stok di Warung.'
+  if (el.textContent === text) return
+  el.textContent = text
+  if (left <= 0) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      '[data-key=deliverKitchen], [data-key=releaseKitchen]',
+    ))
+      button.disabled = true
+  }
+}
+
 function tick() {
+  tickKitchen()
   tickOffer()
   for (const el of document.querySelectorAll<HTMLElement>('[data-water-due]')) {
     const left = Math.ceil((Number(el.dataset.waterDue) - now()) / 60)
@@ -24,6 +45,6 @@ let timer = 0
 export function startCountdown() {
   tick()
   clearInterval(timer)
-  if (document.querySelector('button[data-until], #offer-time, [data-water-due]'))
+  if (document.querySelector('button[data-until], #offer-time, [data-water-due], [data-kitchen-due]'))
     timer = window.setInterval(tick, 500)
 }

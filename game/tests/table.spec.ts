@@ -160,3 +160,28 @@ test('fifth order delivered from the kitchen unlocks the home stall', async ({ p
   await reload(page)
   await expect(page.locator('[data-key=stalls]')).toContainText('Tutup')
 })
+
+test('Buku Warga remembers a private focus and credits an order completed while focused elsewhere', async ({ page }) => {
+  await settle(page, 15)
+  seed("UPDATE residents SET state=json_set(state,'$.chipBag',2) WHERE plot=16")
+  await reload(page)
+  const agenda = () => page.locator('nav [data-key=agenda]').click()
+  const choose = async (goal: string) => {
+    await page.locator('#book summary').click()
+    await click(page, 'focus-' + goal)
+  }
+  await agenda()
+  await choose('stall')
+  await reload(page)
+  await agenda()
+  await expect(page.locator('#book strong')).toContainText('0/5')
+  await page.locator('#book [data-key=warung]').click()
+  await click(page, 'acceptKitchen')
+  await click(page, 'deliverKitchen')
+  await agenda()
+  await expect(page.locator('#book strong')).toContainText('1/5')
+  await choose('kitchen')
+  await expect(page.locator('#book strong')).toContainText('Tercapai')
+  await click(page, 'focus-clear')
+  await expect(page.locator('#book strong')).toHaveCount(0)
+})

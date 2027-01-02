@@ -1,3 +1,4 @@
+import { book } from './book.ts'
 import { bindBoard, homeStalls } from './board.ts'
 import { kitchenPanel, batchSummary } from './kitchen.ts'
 import { bindWater, schedulePanel, waterSummary } from './schedule.ts'
@@ -196,7 +197,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
     case 'agenda':
       return (
         (s.stage === 'home' ? goalControls(s) : '<h1>Pulang</h1>') +
-        kitchenPanel(s, online) + schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
+        (online ? book(s) : '') + kitchenPanel(s, online) + schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
     case 'stalls': return homeStalls(s)

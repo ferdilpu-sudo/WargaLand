@@ -1,3 +1,4 @@
+import { kitchenTimer } from './countdown.ts'
 import { deadline, packs, payout } from '../home/catering.ts'
 import { board } from './board.ts'
 import { oilOffer } from './kitchen.ts'
@@ -100,7 +101,8 @@ function kitchenOrder(s: State, slots: number) {
   if (due && due > now())
     return (
       title +
-      `<p>Antar ${packs} bungkus ke Warung · sisa ${minutes(due)} menit nyata. Dicadangkan ${rupiah(payout)}. ${short > 0 ? 'Kurang ' + short + ' di tas.' : ''}</p>` +
+      kitchenTimer(due) +
+      `<p>Antar ${packs} bungkus ke Warung. Dicadangkan ${rupiah(payout)}. ${short > 0 ? 'Kurang ' + short + ' di tas.' : ''}</p>` +
       button('deliverKitchen', 'Antar keripik · +' + rupiah(payout), 'primary', short > 0 || !!s.job) +
       button('releaseKitchen', 'Batalkan pesanan dapur tanpa denda', 'link')
     )

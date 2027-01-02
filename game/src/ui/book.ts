@@ -1,0 +1,26 @@
+import { kitchenTimer } from './countdown.ts'
+import { advice, interests, milestones } from '../home/book.ts'
+import { now } from '../home/clock.ts'
+import type { State } from '../home/state.ts'
+import { button } from './button.ts'
+
+export function book(s: State) {
+  if (s.stage !== 'home') return ''
+  const goals = milestones(s)
+  const active = s.interest && goals[s.interest]
+  const choices = interests
+    .filter((key) => key !== s.interest)
+    .map((key) => {
+      const { label, done } = goals[key]
+      return button('focus-' + key, label + (done ? ' · Tercapai' : ''))
+    })
+  const due = s.kitchenOrder?.due
+  const timer = due && due > now() ? kitchenTimer(due) : ''
+  const summary = active
+    ? `<strong>${active.label} · ${active.done ? 'Tercapai' : Math.min(active.count, active.target) + '/' + active.target}</strong>` +
+      (active.done ? '' : '<p>' + advice(s, now()) + '</p>' + button('warung', 'Ke Warung Bu Sari')) +
+      button('focus-clear', 'Lepas fokus', 'link')
+    : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
+  return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}
+    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details></section>`
+}

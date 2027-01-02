@@ -209,3 +209,7 @@ Buka **Peta → Jalan bersama → Lihat lapak** untuk melihat lapak keripik teta
 ## P2 · Update 10 · Pesanan dapur dan progres rumah
 
 Terapkan migrasi 0009 lewat `npm run migrate` untuk D1 lokal. Buka **Warung → Pesanan dapur Bu Sari**, terima pesanan, lalu antar dua bungkus dari tas. Pesanan kebun, pesanan dapur dan pembeli keripik berbeda dihitung bersama untuk lapak level 4. [Aturan dan pengujian](docs/p2-10.md).
+
+## P2 · Update 11 · Buku Warga
+
+Di **Agenda → Buku Warga**, pilih satu tujuan usaha. Ganti atau lepas fokus kapan saja. Progres tetap mengikuti kiriman, pelanggan dan lapak yang sebenarnya. [Panduan tujuan](docs/p2-11.md).
