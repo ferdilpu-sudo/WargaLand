@@ -228,3 +228,17 @@ test('story calendar skips collected quarters and rolls over at the exact WITA c
   assert.equal(storyWindows(jan - 1, [3])[0].start, jan)
   assert.deepEqual(storyWindows(jan, [0, 1, 2, 3]), [])
 })
+
+test('festival sharing requires a matching season and expires on the next participation', () => {
+  const { start, next } = harvestWindow(saturday)
+  const act = (s: State, value: unknown, at = saturday) => apply(s, { action: 'festival', value }, at)
+  const first = act({ ...home, bag: 2 }, start)
+  assert.throws(() => act(first, { start: next, share: true }))
+  assert.throws(() => act(first, { start, share: 'yes' }))
+  const shared = act(first, { start, share: true })
+  assert.deepEqual(shared.festival, { ...first.festival, shared: true })
+  assert.equal(shared.bag, 1)
+  const second = act(shared, next, next)
+  assert.ok(!second.festival?.shared)
+  assert.throws(() => act(second, { start, share: true }, next))
+})

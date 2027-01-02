@@ -32,8 +32,8 @@ function numbered(key: string, state: State): Command | undefined {
 function variantCommand(key: string): Command | undefined {
   const task = /^volunteer-(sweep|food)-(\d+)$/.exec(key)
   if (task) return { action: 'volunteer', value: { task: task[1], start: Number(task[2]) } }
-  const consent = /^memory-(share|hide)-(\d+)$/.exec(key)
-  if (consent) return { action: 'fair', value: { start: Number(consent[2]), share: consent[1] === 'share' } }
+  const consent = /^memory-(?:(festival)-)?(share|hide)-(\d+)$/.exec(key)
+  if (consent) return { action: consent[1] ?? 'fair', value: { start: Number(consent[3]), share: consent[2] === 'share' } }
   const event = /^(fair|contest|festival)-([a-z]+|\d+)$/.exec(key)
   if (event) return { action: event[1], value: Number(event[2]) || event[2] }
   const party = /^celebrate-(harjo|sari)-(cassava|chips)$/.exec(key)

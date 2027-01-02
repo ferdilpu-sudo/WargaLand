@@ -1,3 +1,4 @@
+import { setSharing } from './consent.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
 
@@ -19,6 +20,7 @@ export function collected(last: State['festival']): number[] {
 
 export function festival(s: State, value: unknown, at: number) {
   const last = s.festival
+  if (value && typeof value === 'object') return setSharing(last, value)
   if (value === 'show' || value === 'hide') {
     check(last && last.visible !== (value === 'show'), 'Periksa ornamen panen.')
     last.visible = value === 'show'

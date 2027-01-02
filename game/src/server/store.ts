@@ -1,3 +1,4 @@
+import { harvestWindow } from '../home/festival.ts'
 import { fairWindow } from '../home/fair.ts'
 import { isCatering } from '../home/catering.ts'
 import { settleAgenda } from '../home/kitchen.ts'
@@ -5,7 +6,7 @@ import { refreshMarket, offer, terms } from './market.ts'
 import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
-import { start, type State, type Command, type Offer } from '../home/state.ts'
+import { start, type State, type Memory, type Command, type Offer } from '../home/state.ts'
 import { visibleWorks, projectsFrom, readProject } from './works.ts'
 import { projectPlot } from '../home/terrace.ts'
 import { refuse, shopFrom, stall } from './shop.ts'
@@ -17,10 +18,12 @@ type Receipt = { command: string; result: string }
 const plots = (db: D1Database, viewer: string) => db.prepare(`SELECT plot,
   CASE WHEN account<>COALESCE((SELECT account FROM devices WHERE device=?1),?1)
     THEN json_extract(state,'$.community.start') END AS helpedAt,
-  CASE WHEN json_extract(state,'$.fair.shared')=1 AND EXISTS (
+  CASE WHEN EXISTS (
     SELECT 1 FROM residents AS reader WHERE reader.plot IS NOT NULL
     AND reader.account=COALESCE((SELECT account FROM devices WHERE device=?1),?1)
-  ) THEN json_extract(state,'$.fair.start') END AS sharedStart
+  ) THEN 1 END AS canRead,
+  CASE WHEN json_extract(state,'$.fair.shared')=1 THEN json_extract(state,'$.fair.start') END AS sharedStart,
+  CASE WHEN json_extract(state,'$.festival.shared')=1 THEN json_extract(state,'$.festival.start') END AS festivalStart
   FROM residents WHERE plot IS NOT NULL`).bind(viewer)
 
 // Only the aggregate leaves the server. The client adds its own latest receipt.
@@ -29,9 +32,17 @@ function tally(rows: { plot: number; helpedAt?: number | null }[]) {
   return { start, others: rows.filter(row => row.helpedAt === start).length }
 }
 
-function memories(rows: { plot: number; sharedStart?: number | null }[], at: number) {
-  return rows.flatMap(({ plot, sharedStart }) =>
-    sharedStart && fairWindow(sharedStart).end <= at ? [{ plot, start: sharedStart }] : [])
+type BoardRow = { plot: number; canRead?: number; sharedStart?: number | null; festivalStart?: number | null }
+
+function memories(rows: BoardRow[], at: number) {
+  const result: Memory[] = []
+  for (const { plot, canRead, sharedStart, festivalStart } of rows) {
+    if (!canRead) continue
+    if (sharedStart && fairWindow(sharedStart).end <= at) result.push({ plot, start: sharedStart })
+    if (festivalStart && harvestWindow(festivalStart).end <= at)
+      result.push({ plot, start: festivalStart, event: 'festival' })
+  }
+  return result
 }
 
 // Resolve a linked device inside the insert, so a revoked device cannot slip into the old account.

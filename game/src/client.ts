@@ -1,5 +1,5 @@
 import { setTally } from './home/community.ts'
-import { setMemories } from './home/fair.ts'
+import { setMemories } from './home/memories.ts'
 import { isTable } from './home/table.ts'
 import { now, setClock } from './home/clock.ts'
 import { allProjects, complete, isBuild, setProjects } from './home/terrace.ts'

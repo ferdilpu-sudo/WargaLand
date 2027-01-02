@@ -214,7 +214,7 @@ test('farming level two saves a planting pattern across reload', async ({ page }
   await expect(skill).toContainText('70 XP')
 })
 
-test('night market board publishes only on consent and allows withdrawal', async ({ page }) => {
+test('event board publishes only on consent and allows withdrawal', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await settle(page, 11)
   const start = Date.parse('2024-01-06T18:00:00+08:00') / 1000
@@ -233,4 +233,21 @@ test('night market board publishes only on consent and allows withdrawal', async
   await click(page, 'memory-hide-' + start)
   await expect(board).toContainText('Pribadi')
   await expect(board.locator('li')).toHaveCount(0)
+  const season = Date.parse('2024-01-01T00:00:00+08:00') / 1000
+  seed(`UPDATE residents SET state=json_set(state,'$.festival',json('{"start":${season},"count":1,"visible":false}'),
+    '$.fair',json('{"start":${start},"count":1,"lantern":"sea","shared":true}')) WHERE plot=12`)
+  await reload(page)
+  await agenda.click()
+  await expect(board).toContainText('Festival panen · Pribadi')
+  await expect(board.locator('li')).toHaveCount(1)
+  await click(page, 'memory-festival-share-' + season)
+  await expect(board.locator('li')).toHaveCount(2)
+  await reload(page)
+  await agenda.click()
+  await expect(board.locator('li').last()).toContainText('Festival panen')
+  await expect(page.locator('#festival')).toContainText('Pasang daun emas')
+  await click(page, 'memory-festival-hide-' + season)
+  await expect(board.locator('li')).toHaveCount(1)
+  await expect(board.locator('li')).toContainText('Pasar malam')
+  await click(page, 'memory-hide-' + start)
 })

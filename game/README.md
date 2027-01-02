@@ -301,3 +301,7 @@ Di **Agenda → Buku Warga → Festival panen Tejakula → Cerita Tejakula**, li
 ## P2 · Update 33 · Hari ini di Tejakula
 
 Setelah menetap, buka **Agenda → Buku Warga** untuk melihat hasil siap ambil, acara yang berlangsung, dan undangan makan. Satu tombol mengantar ke kegiatan yang tersedia. [Panduan ringkasan](docs/p2-33.md).
+
+## P2 · Update 34 · Kenangan festival panen
+
+Di **Agenda → Buku Warga → Papan kenangan kampung**, pilih apakah warga berkavling boleh melihat keikutsertaanmu setelah festival selesai. [Panduan izin festival](docs/p2-34.md).
