@@ -10,6 +10,12 @@ export const furniture = {
   basket: { x: 1.23, z: -0.49 },
 }
 
+export function nextFixture(s: State) {
+  if (s.stage === 'bed') return 'bed'
+  if (s.stage === 'basket') return 'basket'
+  if (s.stage === 'choice') return 'chest'
+}
+
 export function targets(s: State, inside: boolean): Target[] {
   if (!s.spawn && s.stage !== 'bed') return []
   const p = s.plan

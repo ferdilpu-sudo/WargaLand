@@ -59,7 +59,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     cam.focus(far ? 0 : 0.55, far)
   }
   const preview = (q: Point) => path.show(people.player(), state.plan, q, inside)
-  const click = (ready: (id: Fixture) => void, q?: Point) =>
+  const click = (ready: (id: Fixture) => void, q?: Point | Fixture) =>
     interact(people.player(), state, inside, cam.camera, ready, notify, q)
   const loop = animate(people, region, keys, { renderer, scene, cam, localWorld })
   function disposeWorld() {

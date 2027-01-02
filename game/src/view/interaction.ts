@@ -34,14 +34,14 @@ export function interact(
   camera: T.Camera,
   ready: (id: Fixture) => void,
   notify: (message: string) => void,
-  q?: Point,
+  q?: Point | Fixture,
 ) {
   if (!player) return notify('Tunggu sampai karakter siap.')
   const items = targets(s, inside)
   const pos = player.model.position
-  const item = q ? pick(items, q, camera) : nearest(items, pos)
+  const item = typeof q === 'string' ? items.find((t) => t.id === q) : q ? pick(items, q, camera) : nearest(items, pos)
   if (!item) {
-    if (!q) return notify('Belum ada objek yang dapat digunakan.')
+    if (!q || typeof q === 'string') return notify('Belum ada objek yang dapat digunakan.')
     if (!player.move(s.plan, q, inside)) notify('Pilih jalan kosong di dalam pagar.')
     return
   }

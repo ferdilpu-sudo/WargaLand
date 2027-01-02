@@ -121,3 +121,7 @@ Pilih **Memanjang** atau **Melintang** untuk membandingkan arah bubungan pada ru
 ## Sentuhan akhir · Update 20
 
 Pilih **Krem**, **Mint** atau **Persik** untuk melihat dinding, kusen dan papan alamat di rumah. Tekan **Terapkan cat** untuk mengecat seluruh rumah dan masuk ke tahap kasur. [Panduan finishing](docs/p0-20.md).
+
+## Panduan perabot · Update 21
+
+Tanda kuning di lantai menunjukkan perabot untuk langkah berikutnya. Di panel **Rumah**, pilih **Dekati kasur**, **Dekati keranjang** atau **Dekati peti**. Setelah karakter tiba, pilih tindakan yang diinginkan. [Panduan perabot](docs/p0-21.md).

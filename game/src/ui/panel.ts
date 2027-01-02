@@ -34,7 +34,7 @@ import {
 import { address, price, type State } from '../home/state.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
-import type { Fixture } from '../home/objects.ts'
+import { nextFixture, type Fixture } from '../home/objects.ts'
 export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'tour' | 'live'
 export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
 export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
@@ -240,7 +240,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return objectPanel(screen, s)
   }
 }
-export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false) {
+export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false, inside = false) {
   document.body.classList.toggle('live', screen === 'live')
   document.body.classList.toggle('tour', screen === 'tour' || screen === 'live')
   const pin = document.querySelector<HTMLElement>('#pin')!
@@ -256,6 +256,11 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
   root.innerHTML =
     `<div class="tag">${icon('map-pin')}${label}<span>${issue(p) ? 'Belum disimpan' : icon('cloud-check') + ' Tersimpan'}</span></div>` +
     contents(screen, s, p, id, occupied, online)
+  const goal = nextFixture(s)
+  if (screen === 'house' && goal) {
+    const name = inside ? { bed: 'kasur', basket: 'keranjang', chest: 'peti' }[goal] : 'pintu masuk'
+    root.querySelector('button')?.insertAdjacentHTML('beforebegin', button('approach', 'Dekati ' + name))
+  }
   if (screen === 'bag') preferences(root)
   for (const el of document.querySelectorAll('nav button'))
     el.classList.toggle('active', el.getAttribute('data-key') === screen)

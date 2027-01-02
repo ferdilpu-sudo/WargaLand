@@ -1,5 +1,5 @@
 import { corners, sides } from '../home/placement.ts'
-import { furniture } from '../home/objects.ts'
+import { furniture, nextFixture } from '../home/objects.ts'
 import { kit, type Kit } from './kit.ts'
 import { bounds, frames, paints, issue, type Plan } from '../home/plan.ts'
 import { stages, type State } from '../home/state.ts'
@@ -81,6 +81,19 @@ function roof({ box }: Kit, ridge: number) {
   }
   box(0xa64325, 0, 4.24, 0, 0.24, 0.22, length + 0.24, 0, (ridge * Math.PI) / 2)
 }
+function markFixture({ box }: Kit, state: State) {
+  const goal = nextFixture(state)
+  if (!goal) return
+  const center = furniture[goal]
+  const w = goal === 'bed' ? 0.7 : goal === 'basket' ? 0.49 : 0.66
+  const d = goal === 'bed' ? 1.12 : 0.49
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const x = center.x + a * w, z = center.z + b * d
+    box(0xffcc28, x - a * 0.12, 0.24, z, 0.34, 0.07, 0.1)
+    box(0xffcc28, x, 0.24, z - b * 0.12, 0.1, 0.07, 0.34)
+  }
+}
+
 function furnish({ box, part }: Kit, basket: boolean) {
   const { bed, chest } = furniture
   if (basket) {
@@ -117,7 +130,10 @@ export function house(state: State, plan: Plan, inside: boolean, previewBuild = 
   if (!invalid && (preview || step >= 4))
     walls(k, plan, wallColor(step, state.paint, previewBuild), open)
   if (!invalid && !open && hasRoof(step, previewBuild)) roof(k, state.ridge)
-  if (open) furnish(k, state.stage === 'basket')
+  if (open) {
+    furnish(k, state.stage === 'basket')
+    markFixture(k, state)
+  }
   const g = k.finish()
   g.position.set(cx, 0, cz)
   g.rotation.y = (plan.turn * Math.PI) / 2

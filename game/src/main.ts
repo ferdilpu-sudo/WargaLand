@@ -1,6 +1,7 @@
+import { notify } from './ui/notice.ts'
 import { bindBuild } from './ui/finish.ts'
 import { actionFor } from './ui/actions.ts'
-import { targets, type Fixture } from './home/objects.ts'
+import { nextFixture, targets, type Fixture } from './home/objects.ts'
 import { walkButtons } from './ui/walk.ts'
 import { presence } from './presence.ts'
 import { placement } from './home/placement.ts'
@@ -15,14 +16,6 @@ import { start, type Command } from './home/state.ts'
 import { bounds, fit, issue, type Plan } from './home/plan.ts'
 import type { Point } from './home/walk.ts'
 const canvas = document.querySelector('canvas')!
-let timer = 0
-function notify(text: string) {
-  const el = document.querySelector<HTMLElement>('#notice')!
-  el.hidden = false
-  el.textContent = text
-  clearTimeout(timer)
-  timer = window.setTimeout(() => (el.hidden = true), 3600)
-}
 const view = world(canvas, notify)
 const room = presence(canvas, view.tour, view.keys, api.connect)
 let state = start(),
@@ -37,7 +30,7 @@ const history: Plan[] = []
 function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
   view.draw(state, inside, plot)
-  panel(screen, state, draft, plot, occupied, api.online)
+  panel(screen, state, draft, plot, occupied, api.online, inside)
   bindBuild(view.previewBuild)
 }
 function select(id: number) {
@@ -122,10 +115,9 @@ function target(q: Point) {
   if (match) return void send({ action: match, value: state.placed ?? 0 })
   useObject(q)
 }
-function useObject(q?: Point) {
+function useObject(q?: Point | Fixture) {
   if (screen !== 'house' && !targets(state, inside).some((o) => o.id === screen)) return
-  const version = state.version
-  const previous = screen
+  const { version } = state, previous = screen
   view.click((id: Fixture) => {
     if (!ready || busy || state.version !== version || screen !== previous) return
     screen = id
@@ -260,6 +252,14 @@ window.addEventListener('pagehide', (e) => {
 void load(true)
 
 function navigate(key: string) {
+  if (key === 'approach') {
+    const goal = nextFixture(state)
+    if (goal && screen === 'house') {
+      focusHouse()
+      useObject(inside ? goal : 'enter')
+    }
+    return true
+  }
   if (key === 'nearest') {
     if (!view.cam.isPortrait()) useObject()
     return true
