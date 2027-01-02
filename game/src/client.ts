@@ -1,3 +1,4 @@
+import { setMemories } from './home/fair.ts'
 import { isTable } from './home/table.ts'
 import { now, setClock } from './home/clock.ts'
 import { allProjects, complete, isBuild, setProjects } from './home/terrace.ts'
@@ -36,6 +37,7 @@ function connection() {
     writer = session.writer
     setClock(session.now)
     setShop(session.shop)
+    setMemories(session.memories)
     setProjects(session.projects)
     return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
@@ -43,6 +45,7 @@ function connection() {
     const snapshot = await post<Snapshot>(renew ? 'state?offer=new' : 'state')
     setClock(snapshot.now)
     setShop(snapshot.shop)
+    setMemories(snapshot.memories)
     setProjects(snapshot.projects)
     return snapshot
   }

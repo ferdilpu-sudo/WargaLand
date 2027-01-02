@@ -17,6 +17,7 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
   await page.waitForSelector('canvas[data-avatar=ready]')
   const agenda = page.locator('nav [data-key=agenda]')
   await agenda.click()
+  await expect(page.locator('#memories')).toHaveCount(0)
   const join = page.locator('#fair .primary')
   await expect(join).toBeHidden()
   await page.evaluate(() => localStorage.setItem('shift', '60000'))

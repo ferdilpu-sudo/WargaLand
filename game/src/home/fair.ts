@@ -11,6 +11,7 @@ export function fairWindow(at: number) {
 }
 
 export function nightMarket(s: State, value: unknown, at: number) {
+  if (value && typeof value === 'object') return setSharing(s, value)
   if (value === 'off' || value === 'sea' || value === 'sunset') {
     check(s.fair && value !== s.fair.lantern, 'Pilih lampion lain setelah ikut pasar malam.')
     s.fair.lantern = value
@@ -23,4 +24,25 @@ export function nightMarket(s: State, value: unknown, at: number) {
   check(s.chipBag, 'Perlu satu bungkus keripik di tas.')
   s.chipBag--
   s.fair = { start, count: (s.fair?.count ?? 0) + 1, lantern: s.fair?.lantern ?? 'sunset' }
+}
+
+// Consent belongs to this fair only. Never carry it over to a new sample.
+function setSharing(s: State, value: object) {
+  const { start, share } = value as { start?: unknown; share?: unknown }
+  check(s.fair && s.fair.start === start && typeof share === 'boolean', 'Periksa kenangan pasar malam.')
+  check(!!s.fair.shared !== share, 'Pilihan sudah tersimpan.')
+  s.fair.shared = share
+}
+
+export type Memory = { plot: number; start: number }
+let board: Memory[] = []
+export function setMemories(latest: Memory[] = []) {
+  board = latest
+}
+
+export function published(s: State, at: number) {
+  const entries = board.filter(row => row.plot !== s.plot)
+  if (s.plot && s.fair?.shared && fairWindow(s.fair.start).end <= at)
+    entries.push({ plot: s.plot, start: s.fair.start })
+  return entries.sort((a, b) => b.start - a.start || a.plot - b.plot)
 }

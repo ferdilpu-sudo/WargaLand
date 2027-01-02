@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import { d1 } from './d1.ts'
+import { enter, execute, village } from '../src/server/store.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fairWindow } from '../src/home/fair.ts'
@@ -37,4 +40,46 @@ test('samples cannot spend shelf stock and lanterns are cosmetic', () => {
   assert.deepEqual(changed, { ...s, version: s.version + 1, fair: { ...s.fair, lantern: 'sea' } })
   assert.equal(changed.fair?.lantern, 'sea')
   assert.ok(lanterns('sea').children.length > 0)
+})
+
+test('only a matching consent can share a particular weekend', () => {
+  const choice = { start: saturday, share: true }
+  assert.throws(() => act(home, choice))
+  const joined = act(home, saturday)
+  for (const bad of [{ ...choice, share: 'yes' }, { ...choice, start: 0 }, {}])
+    assert.throws(() => act(joined, bad))
+  const shared = act(joined, choice)
+  const next = fairWindow(monday).next
+  const again = act(shared, next, next)
+  assert.equal(again.fair?.shared, undefined)
+  assert.throws(() => act(again, choice, next))
+})
+
+test('D1 board filters by permission, closure and residency and honors withdrawal', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: saturday * 1000 })
+  const { db, sqlite } = d1()
+  async function resident(plot: number) {
+    const writer = randomUUID()
+    const { account } = await enter(db, 'fair' + plot, writer, 'open')
+    sqlite.prepare("UPDATE residents SET plot=?,version=1,request_id='seed',command='{}',state=? WHERE account=?")
+      .run(plot, JSON.stringify({ ...home, plot, version: 1 }), account)
+    return { account, writer }
+  }
+  const owner = await resident(1)
+  const reader = await resident(2)
+  const read = async () => (await village(db, reader.account, 'open')).memories
+  const join = { action: 'fair', version: 1, id: randomUUID(), value: saturday }
+  const saved = await execute(db, owner, join, 'open')
+  assert.deepEqual(await execute(db, owner, join, 'open'), saved)
+  assert.equal(saved.chipBag, 1)
+  await execute(db, reader, { ...join, id: randomUUID() }, 'open')
+  const share = { action: 'fair', version: 2, id: randomUUID(), value: { start: saturday, share: true } }
+  await execute(db, owner, share, 'open')
+  assert.deepEqual(await read(), [])
+  t.mock.timers.setTime(monday * 1000)
+  assert.deepEqual(await read(), [{ plot: 1, start: saturday }])
+  assert.deepEqual((await enter(db, 'newcomer', randomUUID(), 'open')).memories, [])
+  assert.deepEqual((await enter(db, 'fair2', randomUUID(), 'open')).memories, [{ plot: 1, start: saturday }])
+  await execute(db, owner, { ...share, version: 3, id: randomUUID(), value: { start: saturday, share: false } }, 'open')
+  assert.deepEqual(await read(), [])
 })

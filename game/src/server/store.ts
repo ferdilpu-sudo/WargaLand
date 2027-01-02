@@ -1,3 +1,4 @@
+import { fairWindow } from '../home/fair.ts'
 import { isCatering } from '../home/catering.ts'
 import { settleAgenda } from '../home/kitchen.ts'
 import { refreshMarket, offer, terms } from './market.ts'
@@ -13,7 +14,18 @@ import { admission, claimable, reservations, type Registration, type Reservation
 type RequestAction = Command & { id: string; version: number }
 type Receipt = { command: string; result: string }
 
-const plots = 'SELECT plot FROM residents WHERE plot IS NOT NULL'
+const plots = (db: D1Database, viewer: string) => db.prepare(`SELECT plot,
+  CASE WHEN json_extract(state,'$.fair.shared')=1 AND EXISTS (
+    SELECT 1 FROM residents AS reader WHERE reader.plot IS NOT NULL
+    AND reader.account=COALESCE((SELECT account FROM devices WHERE device=?1),?1)
+  ) THEN json_extract(state,'$.fair.start') END AS sharedStart
+  FROM residents WHERE plot IS NOT NULL`).bind(viewer)
+
+function memories(rows: { plot: number; sharedStart?: number | null }[], at: number) {
+  return rows.flatMap(({ plot, sharedStart }) =>
+    sharedStart && fairWindow(sharedStart).end <= at ? [{ plot, start: sharedStart }] : [])
+}
+
 // Resolve a linked device inside the insert, so a revoked device cannot slip into the old account.
 export async function enter(db: D1Database, device: string, writer: string, mode: Registration) {
   const session = db
@@ -24,7 +36,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
     .bind(device, writer, JSON.stringify(start()))
   // Issue the session and read the address list in one D1 transaction.
   const [owner, addresses, reserved, shop] = await db.batch<{ account: string; state: string; plot: number }>(
-    [session, db.prepare(plots), reservations(db), stall(db)],
+    [session, plots(db, device), reservations(db), stall(db)],
   )
   const { account } = owner.results[0]
   const taken = addresses.results.map((row) => row.plot)
@@ -32,6 +44,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
   return {
     account,
     now: now(),
+    memories: memories(addresses.results, now()),
     shop: shopFrom(shop.results),
     projects: projectsFrom(works.results),
     state: settleAgenda(JSON.parse(owner.results[0].state), now()),
@@ -69,7 +82,7 @@ export async function village(db: D1Database, account: string, mode: Registratio
       ),
     )
   const [addresses, reserved, , shop, works, tables] = await db.batch<Reservation>([
-    db.prepare(plots),
+    plots(db, account),
     reservations(db),
     offer(db, account, renew),
     stall(db, account),
@@ -80,6 +93,7 @@ export async function village(db: D1Database, account: string, mode: Registratio
   const taken = addresses.results.map((r) => r.plot)
   return {
     now: now(),
+    memories: memories(addresses.results, now()),
     shop: {
       ...shopFrom(shop.results),
       tables: (tables.results as unknown as Offer[]).map<Offer>(({ homeStall, ...offer }) =>

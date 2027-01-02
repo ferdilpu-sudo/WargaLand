@@ -273,3 +273,7 @@ Setelah teras diresmikan, buka **Teras → Syukuran teras**. Pilih satu tamu dan
 ## P2 · Update 26 · Pasar malam Tejakula
 
 Buka **Agenda → Buku Warga → Pasar malam**. Bagikan satu bungkus keripik dari tas saat pasar buka untuk memperoleh lampion rumah. [Jadwal dan aturan](docs/p2-26.md).
+
+## P2 · Update 27 · Papan kenangan kampung
+
+Di **Agenda → Buku Warga → Papan kenangan kampung** online, pilih apakah alamat kavling dan tanggal pasar terakhirmu boleh dilihat warga setelah acara. [Panduan izin dan penarikan](docs/p2-27.md).

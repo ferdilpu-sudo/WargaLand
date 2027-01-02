@@ -102,7 +102,7 @@ export type State = {
   // Building materials left, the terrace contract, the task in hand and the number completed.
   materials?: { ubin: number; tiang: number; panel: number }
   savedTerrace?: TerraceStyle
-  fair?: { start: number; count: number; lantern: 'sunset' | 'sea' | 'off' }
+  fair?: { shared?: boolean; start: number; count: number; lantern: 'sunset' | 'sea' | 'off' }
   celebration?: { guest: 'harjo' | 'sari'; dish: 'cassava' | 'chips'; at: number; avatar: Adult; style: TerraceStyle }
   terrace?: { style?: TerraceStyle; started: number; done: boolean; npc: boolean[]; help?: boolean }
   job?: { plot: number; task: number; ready: number; hungry: boolean }
@@ -141,4 +141,4 @@ export const price = 4000
 export type Command = { action: string; value?: unknown }
 // How a resident without a home can get a plot.
 export type Entry = 'open' | 'invite' | 'invited'
-export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }
+export type Snapshot = { memories?: { plot: number; start: number }[]; state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }

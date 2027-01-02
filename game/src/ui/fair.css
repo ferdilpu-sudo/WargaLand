@@ -9,3 +9,12 @@
 #fair .row { flex-wrap: wrap; }
 #fair button:disabled { opacity: 0.78; }
 #fair button[hidden] { display: none; }
+#memories {
+  background: #fff1ca;
+  padding: 12px;
+  margin-block: 12px;
+  border-radius: 12px;
+}
+#memories h3 { margin: 0; }
+#memories ul { max-height: 12rem; overflow: auto; padding-left: 1.25rem; }
+#memories li { padding: 5px 0; }
