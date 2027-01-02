@@ -1,4 +1,4 @@
-import { bindRoof } from './ui/roof.ts'
+import { bindBuild } from './ui/finish.ts'
 import { actionFor } from './ui/actions.ts'
 import { targets, type Fixture } from './home/objects.ts'
 import { walkButtons } from './ui/walk.ts'
@@ -38,7 +38,7 @@ function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
   view.draw(state, inside, plot)
   panel(screen, state, draft, plot, occupied, api.online)
-  bindRoof((ridge) => view.draw({ ...state, ridge }, inside, plot, true))
+  bindBuild(view.previewBuild)
 }
 function select(id: number) {
   const available = Array.from({ length: 30 }, (_, i) => 1 + ((id + 29 + i) % 30)).find(

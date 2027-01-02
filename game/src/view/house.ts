@@ -100,10 +100,13 @@ function furnish({ box, part }: Kit, basket: boolean) {
   box(0xdf9335, chest.x, 0.92, chest.z, 1.22, 0.15, 0.82)
   box(0xffd453, chest.x, 0.72, -1.29, 0.19, 0.24, 0.04)
 }
-function hasRoof(step: number, previewRoof: boolean) {
-  return step <= 1 || step >= 5 || (step === 4 && previewRoof)
+function hasRoof(step: number, previewBuild: boolean) {
+  return step <= 1 || step >= 5 || (step === 4 && previewBuild)
 }
-export function house(state: State, plan: Plan, inside: boolean, previewRoof = false) {
+function wallColor(step: number, paint: number, preview: boolean) {
+  return step === 4 || (step === 5 && !preview) ? 0xd8cdb9 : paints[paint]
+}
+export function house(state: State, plan: Plan, inside: boolean, previewBuild = false) {
   const k = kit(),
     { cx, cz } = bounds(plan)
   const step = stages.indexOf(state.stage),
@@ -112,8 +115,8 @@ export function house(state: State, plan: Plan, inside: boolean, previewRoof = f
   base(k, plan, step, preview, state.placed ?? 0)
   const invalid = preview && !!issue(plan)
   if (!invalid && (preview || step >= 4))
-    walls(k, plan, step === 4 || step === 5 ? 0xd8cdb9 : paints[state.paint], open)
-  if (!invalid && !open && hasRoof(step, previewRoof)) roof(k, state.ridge)
+    walls(k, plan, wallColor(step, state.paint, previewBuild), open)
+  if (!invalid && !open && hasRoof(step, previewBuild)) roof(k, state.ridge)
   if (open) furnish(k, state.stage === 'basket')
   const g = k.finish()
   g.position.set(cx, 0, cz)

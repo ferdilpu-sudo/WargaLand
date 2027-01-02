@@ -1,3 +1,4 @@
+import { finishControls } from './finish.ts'
 import { roofControls } from './roof.ts'
 import { corners, sides } from '../home/placement.ts'
 import { agenda } from './agenda.ts'
@@ -88,6 +89,7 @@ const review = `<h1>Periksa biaya</h1><p>Rumah 20 m², satu pintu, dua jendela, 
 function project(s: State) {
   const assist = button('assist', 'Selesaikan dengan bantuan gratis', 'link')
   if (s.stage === 'roof') return roofControls() + assist
+  if (s.stage === 'finish') return finishControls(s.plot!) + assist
   const n = s.placed ?? 0
   const actions = {
     foundation: [
@@ -99,11 +101,6 @@ function project(s: State) {
       'Pasang struktur',
       `Panel ${n}/4 · Ketuk garis kuning di sisi ${sides[n].name}.`,
       button('placeOne', 'Pasang satu panel', 'primary') + button('panel', 'Lengkapi panel'),
-    ],
-    finish: [
-      'Sentuhan akhir',
-      'Pilih cat untuk seluruh dinding.',
-      button('paint0', 'Krem') + button('paint1', 'Mint') + button('paint2', 'Persik'),
     ],
   }
   const [title, desc, controls] = actions[s.stage as keyof typeof actions]

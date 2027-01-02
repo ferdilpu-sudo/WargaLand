@@ -117,3 +117,7 @@ Ketuk penanda kuning satu per satu untuk memasang empat patok dan empat panel. G
 ## Pratinjau atap · Update 19
 
 Pilih **Memanjang** atau **Melintang** untuk membandingkan arah bubungan pada rumah 3D. Tekan **Pasang genteng** untuk menyimpan pilihan dan lanjut ke pengecatan. [Panduan atap](docs/p0-19.md).
+
+## Sentuhan akhir · Update 20
+
+Pilih **Krem**, **Mint** atau **Persik** untuk melihat dinding, kusen dan papan alamat di rumah. Tekan **Terapkan cat** untuk mengecat seluruh rumah dan masuk ke tahap kasur. [Panduan finishing](docs/p0-20.md).

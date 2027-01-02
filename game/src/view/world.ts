@@ -1,3 +1,5 @@
+import { addNameplate } from './nameplate.ts'
+import { bounds } from '../home/plan.ts'
 import { trail } from './trail.ts'
 import { villageTour } from './tour.ts'
 import * as T from 'three'
@@ -14,11 +16,19 @@ import { light } from './light.ts'
 import { type Point } from '../home/walk.ts'
 import { type State, start } from '../home/state.ts'
 
+function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
+  const building = house(s, s.plan, inside, preview)
+  addNameplate(building, s, inside, preview)
+  const lot = new T.Group()
+  lot.add(building, yard(s.plan, s.stage === 'draft'))
+  world.add(lot)
+  return lot
+}
+
 export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) {
   const { scene, cam, renderer, fog, release, localWorld } = setup(canvas)
   let state = start(),
     inside = false,
-    far = false,
     ended = false
   const people = residents(canvas, notify)
   scene.add(people.group)
@@ -27,7 +37,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
   let lot = new T.Group(),
     selected = 1
   const keys = new Set<string>()
-  function draw(s: State, interior: boolean, plot: number, previewRoof = false) {
+  function draw(s: State, interior: boolean, plot: number, previewBuild = false) {
     if (s === state && interior === inside && selected === plot) return
     path.clear()
     selected = plot
@@ -36,16 +46,13 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     inside = interior
     localWorld.surrounding.visible = !inside
     dispose(lot)
-    lot = new T.Group()
-    lot.add(house(s, s.plan, inside, previewRoof), yard(s.plan, s.stage === 'draft'))
-    localWorld.add(lot)
+    lot = buildLot(s, inside, previewBuild, localWorld)
     region.select(plot)
     renderer.shadowMap.needsUpdate = true
     void people.sync(s, inside, reset)
   }
-  function map(enabled: boolean) {
+  function map(far: boolean) {
     path.clear()
-    far = enabled
     region.show(far)
     people.group.visible = !far
     scene.fog = far ? null : fog
@@ -62,6 +69,10 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
   }
   return {
     preview,
+    previewBuild(field: 'ridge' | 'paint', value: number) {
+      draw({ ...state, [field]: value }, inside, selected, true)
+      if (field === 'paint') cam.focus((state.plan.turn * Math.PI) / 2 + 0.18, false, true, bounds(state.plan))
+    },
     path,
     tour: loop.tour,
     draw,

@@ -38,6 +38,26 @@ async function installRoof(page: Page) {
   await page.reload()
   expect((await (await saved).json()).state).toMatchObject({ stage: 'finish', ridge: 1 })
 }
+async function choosePaint(page: Page) {
+  const apply = page.locator('#apply-paint')
+  await expect(apply).toBeDisabled()
+  const address = await page.locator('main .plate').innerText()
+  for (const color of ['Krem', 'Mint', 'Persik']) {
+    const choice = page.getByRole('button', { name: color, exact: true })
+    await choice.click()
+    await expect(choice).toHaveAttribute('aria-pressed', 'true')
+    await expect(apply).toHaveText('Terapkan cat ' + color)
+    await expect(page.locator('main .tag')).toContainText(address)
+  }
+  await page.reload()
+  await expect(apply).toBeDisabled()
+  await page.getByRole('button', { name: 'Mint' }).click()
+  await apply.click()
+  await expect(page.locator('[data-key=spawn]')).toBeVisible()
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/start'))
+  await page.reload()
+  expect((await (await saved).json()).state).toMatchObject({ stage: 'bed', paint: 1 })
+}
 test('Pulang • edit, reload, construct, sell, save and return', async ({ page }, info) => {
   const errors = await enter(page)
   const click = controls(page)
@@ -72,7 +92,8 @@ test('Pulang • edit, reload, construct, sell, save and return', async ({ page 
   await expect(page.locator('main h1')).toHaveText('Pasang struktur')
   await click('panel')
   await installRoof(page)
-  for (const k of ['paint1', 'spawn', 'take', 'four', 'store', 'kebun', 'chest'])
+  await choosePaint(page)
+  for (const k of ['spawn', 'take', 'four', 'store', 'kebun', 'chest'])
     await click(k)
   await expect(page.locator('#cash')).toContainText('16.000')
   await expect(page.locator('main')).toContainText('Peti 2')
