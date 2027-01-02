@@ -1,3 +1,4 @@
+import { beforePanelUpdate } from './focus.ts'
 import { preferences } from './preferences.ts'
 import {
   createIcons,
@@ -35,9 +36,9 @@ export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
 export function button(key: string, label: string, style = '', disabled = false) {
   return `<button class="${style}" data-key="${key}" ${disabled ? 'disabled' : ''}>${label}</button>`
 }
-function options(list: string[], selected: number, action: string) {
+function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
-    `<select aria-label="${action === 'plot' ? 'Alamat' : 'Pilihan ' + action}" data-select="${action}">` +
+    `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
     list
       .map(
         (s, i) =>
@@ -249,6 +250,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
   const label = s.plot ? address(s.plot) : 'Pulang · 01'
   const root = document.querySelector('main')!
   const section = screen + '-' + s.stage
+  const finish = beforePanelUpdate(root, root.dataset.section !== section)
   if (root.dataset.section !== section) root.scrollTop = 0
   root.dataset.section = section
   root.innerHTML =
@@ -284,7 +286,5 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
       CloudCheck,
     },
   })
-  root.querySelectorAll('button').forEach((el) => {
-    if (!el.textContent?.trim()) el.setAttribute('aria-label', el.dataset.key!)
-  })
+  finish()
 }

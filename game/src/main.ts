@@ -100,7 +100,6 @@ function edit(candidate: Plan) {
   draft = p
   if (issue(p)) {
     panel(screen, state, p, plot, occupied)
-    document.querySelector('[data-key="showConflict"]')?.scrollIntoView({ block: 'nearest' })
     view.draw({ ...state, plan: p }, false, plot)
     return
   }

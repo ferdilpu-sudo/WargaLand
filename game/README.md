@@ -97,3 +97,7 @@ Di **Tas → Gerakan**, pilih **Ikuti perangkat**, **Kurangi gerakan**, atau **P
 ## Keterbacaan · Update 14
 
 Buka **Tas → Ukuran teks** untuk memilih 100%, 125%, atau 150%. Pada layar kecil, gulir panel untuk melihat tindakan berikutnya. Pilihan tersimpan di browser dan berlaku juga di edisi offline. [Pengujian tata letak](docs/p0-14.md).
+
+## Keyboard · Update 15
+
+Pakai **Tab** dan **Shift+Tab** untuk berpindah kontrol, lalu **Enter** untuk memilih. Fokus tetap pada tombol setelah menggeser rumah. [Panduan editor](docs/p0-15.md).

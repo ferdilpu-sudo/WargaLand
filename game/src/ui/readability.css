@@ -61,7 +61,7 @@ main .row:has([data-select='plot']) button {
     flex-basis: 100%;
   }
 }
-:is(button, select, a):focus-visible {
+:is(button, select, a, main h1):focus-visible {
   outline: 3px solid #164f9f;
   outline-offset: 2px;
 }
