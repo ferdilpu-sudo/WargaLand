@@ -102,6 +102,7 @@ export type State = {
   // Building materials left, the terrace contract, the task in hand and the number completed.
   materials?: { ubin: number; tiang: number; panel: number }
   savedTerrace?: TerraceStyle
+  fair?: { start: number; count: number; lantern: 'sunset' | 'sea' | 'off' }
   celebration?: { guest: 'harjo' | 'sari'; dish: 'cassava' | 'chips'; at: number; avatar: Adult; style: TerraceStyle }
   terrace?: { style?: TerraceStyle; started: number; done: boolean; npc: boolean[]; help?: boolean }
   job?: { plot: number; task: number; ready: number; hungry: boolean }

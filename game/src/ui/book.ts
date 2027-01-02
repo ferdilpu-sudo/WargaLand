@@ -1,3 +1,4 @@
+import { fairCard } from './fair.ts'
 import { friendCard } from './calendar.ts'
 import { album } from './album.ts'
 import { construction } from './construction.ts'
@@ -10,7 +11,7 @@ import { button } from './button.ts'
 
 export function book(s: State, online = true) {
   if (!online) {
-    const card = s.stage === 'home' && friendCard(s)
+    const card = fairCard(s) + (s.stage === 'home' ? friendCard(s) : '')
     return card ? `<section id="book"><h2>Buku Warga</h2>${card}</section>` : ''
   }
   const site = construction(s)
@@ -30,6 +31,6 @@ export function book(s: State, online = true) {
       (active.done ? '' : '<p>' + advice(s, now()) + '</p>' + button('warung', 'Ke Warung Bu Sari')) +
       button('focus-clear', 'Lepas fokus', 'link')
     : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
-  return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}
+  return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}${fairCard(s)}
     <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${friendCard(s)}${site}${skills(s)}${album(s)}</section>`
 }

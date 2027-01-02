@@ -1,3 +1,4 @@
+import { nightMarket } from './fair.ts'
 import { recordVisit } from './explore.ts'
 import { practice } from './skills.ts'
 import { chooseInterest } from './book.ts'
@@ -68,6 +69,7 @@ function build(s: State, action: string, value: unknown) {
   practice(s, 'carpentry', 'active')
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
+  if (action === 'fair') return nightMarket(s, value, at)
   if (action === 'focus') return chooseInterest(s, value)
   if (isTable(action)) return tradeChips(s, action, value, at)
   if (isKitchen(action)) return kitchen(s, action, at, value, reference)
@@ -85,6 +87,10 @@ function live(s: State, action: string, value: unknown, at: number, project?: Pr
   }
   check(!s.job, 'Selesaikan tugas bangunanmu dulu.')
   if (action !== 'wake') delete s.resting
+  dailyAction(s, action, value, at, reference)
+}
+
+function dailyAction(s: State, action: string, value: unknown, at: number, reference?: number) {
   if (isGarden(action)) {
     const beds = tend(s, action, value, at)
     // A full garden is one muddy job. One bed is a sixth of it.

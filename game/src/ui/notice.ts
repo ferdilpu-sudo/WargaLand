@@ -20,6 +20,7 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  fair: 'Pasar malam · Buku Warga diperbarui',
   celebrate: 'Syukuran selesai · Kenangan tersimpan di Teras',
   carve: 'Papan alamat terpasang di atas pintu rumah',
   acceptSnack: 'Pak Harjo menunggu kabar dari balai',

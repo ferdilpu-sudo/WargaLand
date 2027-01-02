@@ -1,0 +1,11 @@
+#fair {
+  margin-block: 14px;
+  padding: 14px;
+  background: #183f49;
+  color: #fff9df;
+  border-radius: 14px;
+}
+#fair h3 { margin: 0; color: #ffd38a; }
+#fair .row { flex-wrap: wrap; }
+#fair button:disabled { opacity: 0.78; }
+#fair button[hidden] { display: none; }

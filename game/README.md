@@ -269,3 +269,7 @@ Di **Agenda → Buku Warga → Pak Harjo**, pilih **Undang Pak Harjo ke rumah**.
 ## P2 · Update 25 · Syukuran teras
 
 Setelah teras diresmikan, buka **Teras → Syukuran teras**. Pilih satu tamu dan satu hidangan dari tas. Foto kenangan dapat diunduh kapan saja. [Panduan syukuran](docs/p2-25.md).
+
+## P2 · Update 26 · Pasar malam Tejakula
+
+Buka **Agenda → Buku Warga → Pasar malam**. Bagikan satu bungkus keripik dari tas saat pasar buka untuk memperoleh lampion rumah. [Jadwal dan aturan](docs/p2-26.md).

@@ -30,6 +30,7 @@ function numbered(key: string, state: State): Command | undefined {
   return variantCommand(key)
 }
 function variantCommand(key: string): Command | undefined {
+  if (key.startsWith('fair-')) return { action: 'fair', value: Number(key.slice(5)) || key.slice(5) }
   const party = /^celebrate-(harjo|sari)-(cassava|chips)$/.exec(key)
   if (party) return { action: 'celebrate', value: { guest: party[1], dish: party[2] } }
   const meal = /^(cook|host|carve)-([a-z]+)$/.exec(key)
@@ -90,7 +91,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: Screen) {
   if (isTable(action)) return screen === 'stalls' ? 'stalls' : 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
-  if (['scheduleWater', 'stopWater', 'focus'].includes(action)) return 'agenda'
+  if (['scheduleWater', 'stopWater', 'focus', 'fair'].includes(action)) return 'agenda'
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'
