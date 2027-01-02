@@ -221,3 +221,11 @@ body:has(#route:not([hidden])) :is(#notice, main) {
     transform: none;
   }
 }
+.live #street-stalls {
+  max-height: 4.5em;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.live #street-stalls:empty {
+  display: none;
+}

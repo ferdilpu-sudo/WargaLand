@@ -201,3 +201,7 @@ Di **Agenda**, lihat jumlah terjual, sisa di meja, barang yang ditarik, penerima
 ## P2 · Update 08 · Lapak permanen rumah level 4
 
 Selesaikan lima pesanan Bu Sari. Di **Warung → Meja pasar umum**, pilih **Pasang lapak permanen**. Kelola titipan dari Rumah. Lihat kios dan statusnya di **Peta → Jalan bersama**. [Panduan lapak](docs/p2-08.md).
+
+## P2 · Update 09 · Belanja dari jalan
+
+Buka **Peta → Jalan bersama → Lihat lapak** untuk melihat lapak keripik tetangga yang buka dan membeli langsung. Pemilik bisa mengelola stok melalui **Rumah → Kelola lapak keripik**. [Panduan belanja](docs/p2-09.md).

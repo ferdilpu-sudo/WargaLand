@@ -265,7 +265,7 @@ function navigate(key: string) {
     visit(place as Fixture)
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'needs', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'needs', 'tour', 'live', 'stalls'].includes(key)) {
     openScreen(key as Screen)
     return true
   }
@@ -288,7 +288,7 @@ function openScreen(key: Screen) {
   if (screen === 'map' && key !== 'map' && inside) focusHouse()
   screen = key
   // Neighbours share the stock and the building sites.
-  if (key === 'warung' || key === 'help') void load()
+  if (['warung', 'help', 'stalls'].includes(key)) void load()
   if (issue(draft)) draft = state.plan
   draw()
 }

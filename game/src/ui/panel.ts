@@ -1,4 +1,4 @@
-import { bindBoard } from './board.ts'
+import { bindBoard, homeStalls } from './board.ts'
 import { kitchenPanel, batchSummary } from './kitchen.ts'
 import { bindWater, schedulePanel, waterSummary } from './schedule.ts'
 import { mountBusiness } from './business.ts'
@@ -60,7 +60,7 @@ import './places.css'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'needs' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'needs' | 'tour' | 'live' | 'stalls'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -143,7 +143,7 @@ let listed = false
 function homePanel(s: State, online: boolean) {
   const next = hint(s, now())
   return `<h1>Rumahmu siap</h1><p>${next.text}</p>${button('go-' + next.place, next.label, 'primary')}${needsEntry(s)}${batchSummary(s)}${waterSummary(s)}
-    ${online && s.homeStall ? button('warung', 'Kelola lapak keripik · ' + (s.listing ? 'Buka' : 'Tutup')) : ''}
+    ${online && s.homeStall ? button('stalls', 'Kelola lapak keripik · ' + (s.listing ? 'Buka' : 'Tutup')) : ''}
     <details class="places" ${listed ? 'open' : ''}><summary>Semua tempat</summary><p>Rencana berikutnya, ${s.goal}.</p>
     ${button('chest', icon('package') + 'Buka peti · ' + s.chest)}${terraceEntry(s)}${gardenEntry(s)}${warungEntry(s)}${harjoEntry()}
     ${online ? helpEntry(s) : ''}${button('interior', 'Lihat dalam / luar')}${button('return', 'Pulang ke kasur')}</details>`
@@ -199,6 +199,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
         kitchenPanel(s, online) + schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
+    case 'stalls': return homeStalls(s)
     case 'live':
       return (
         '<p id="population">Menghubungkan…</p><small id="street-stalls"></small><small>Pak Harjo, baju jingga, di ' + whereabouts().place + '</small><div class="row">' +
@@ -206,7 +207,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
         button('halt', 'Diam') +
         button('east', '→') +
         '</div>' +
-        button('house', 'Keluar', 'primary')
+        button('stalls', 'Lihat lapak') + button('house', 'Keluar', 'primary')
       )
     case 'tour':
       return (

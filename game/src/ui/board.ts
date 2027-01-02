@@ -1,3 +1,5 @@
+import { now } from '../home/clock.ts'
+import { stall } from '../home/warung.ts'
 import { stallOrders, stallUnlocked } from '../home/table.ts'
 import { marketFee as fee, maxUnit, examplePrice } from '../home/market.ts'
 import type { Command, Offer, State } from '../home/state.ts'
@@ -43,6 +45,22 @@ function row(s: State, o: Offer) {
     button(key, 'Beli 1 ke tas · −' + rupiah(o.unit), '', s.balance < o.unit)
   )
 }
+export function homeStalls(s: State) {
+  const offers = stall(now()).tables ?? []
+  const others = offers.filter((o) => o.homeStall && o.plot !== s.plot)
+  const last = s.purchase
+  return (
+    '<section id="home-stalls"><h1>Lapak keripik warga</h1>' +
+    button('refresh', 'Perbarui stok lapak') +
+    (last ? `<p>Pembelian keripik terakhir · Kavling ${last.plot} · ${rupiah(last.unit)}</p>` : '') +
+    (others.map((o) => row(s, o)).join('') || '<p>Belum ada lapak tetangga yang buka.</p>') +
+    (s.homeStall ? stallEntry(s) + seller(s) : '') +
+    button('live', 'Kembali ke jalan') +
+    button('house', 'Pulang') +
+    '</section>'
+  )
+}
+
 export function board(s: State, offers: Offer[] = []) {
   const others = offers.filter((o) => o.plot !== s.plot)
   return (

@@ -70,9 +70,9 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 
 // Gardening and trading continue on the same screen.
 export function screenAfter(action: string, screen: Screen) {
-  if (isTable(action)) return 'warung'
+  if (isTable(action)) return screen === 'stalls' ? 'stalls' : 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
-  if (action === 'scheduleWater' || action === 'stopWater') return 'agenda'
+  if (['scheduleWater', 'stopWater'].includes(action)) return 'agenda'
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'
