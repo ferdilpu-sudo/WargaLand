@@ -173,3 +173,7 @@ Ketuk tanah untuk berjalan, juga ke luar pagar. Ketuk tanaman, warga atau bangun
 ## P2 · Mencari nafkah · Laporan pertama
 
 Sesudah menetapkan titik pulang, buka **Agenda** untuk memeriksa penjualan panen pertama dan sisa singkong. Buka **Simulasi laba keripik**, pilih keadaan pasar dan ubah harga per bungkus. Harga contoh dan perkiraan laba tidak memengaruhi saldo atau barang. [Catatan P2](docs/p2-01.md).
+
+## P2 · 02 · Pasar singkong bersama
+
+Dalam permainan online, buka **Warung Bu Sari**. Periksa stok dan harga, jual singkong dari tas atau beli satu dari koperasi. Gunakan **Perbarui harga dan stok** saat penawaran berakhir. Pesanan lima singkong yang sudah diterima tetap dibayar sesuai kesepakatan selama satu jam nyata. [Aturan, migrasi dan pengujian](docs/p2-02.md).

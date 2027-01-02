@@ -57,7 +57,7 @@ async function load(first = false) {
   if (busy) return
   busy = true
   try {
-    const data = await (first ? api.start() : api.read())
+    const data = await (first ? api.start() : api.read(screen === 'warung'))
     ;({ state, occupied, entry = 'open' } = data)
     draft = state.plan
     select(plot)

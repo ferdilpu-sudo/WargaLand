@@ -4,8 +4,8 @@ import { buildValue } from './terrace.ts'
 import { isBuild } from '../home/terrace.ts'
 import { isVisit } from '../home/harjo.ts'
 import { isCare } from '../home/needs.ts'
-import { isTrade, stall } from '../home/warung.ts'
-import { now } from '../home/clock.ts'
+import { isTrade } from '../home/warung.ts'
+import { marketCommand } from './market.ts'
 import type { State, Command } from '../home/state.ts'
 // Keys that carry a bed, a task or an amount.
 function numbered(key: string, state: State): Command | undefined {
@@ -17,7 +17,6 @@ function numbered(key: string, state: State): Command | undefined {
   if (part?.[2]) return { action: 'work', value: { plot: Number(part[2]), task: Number(part[3]) } }
   if (part) return { action: 'assign', value: { task: Number(part[3]), npc: part[1] === 'hire' } }
   if (key.startsWith('aid-')) return { action: 'aid', value: key.slice(4) }
-  if (key === 'supplyOne') return { action: 'supply', value: 1 }
   if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
 }
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
@@ -49,13 +48,11 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     rest: null,
     wake: null,
     wash: null,
-    accept: null,
     deliver: null,
     release: null,
-    supply: Math.min(state.bag, stall(now()).room),
   }
   if (Object.hasOwn(actions, key)) return { action: key, value: actions[key] }
-  const counted = numbered(key, state)
+  const counted = marketCommand(key) ?? numbered(key, state)
   if (counted) return counted
   if (key === 'four') return { action: 'sell', value: 4 }
   if (key === 'teras' || key === 'kebun') return { action: 'goal', value: key }

@@ -38,8 +38,8 @@ function connection() {
     setProjects(session.projects)
     return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
-  async function read() {
-    const snapshot = await post<Snapshot>('state')
+  async function read(renew = false) {
+    const snapshot = await post<Snapshot>(renew ? 'state?offer=new' : 'state')
     setClock(snapshot.now)
     setShop(snapshot.shop)
     setProjects(snapshot.projects)

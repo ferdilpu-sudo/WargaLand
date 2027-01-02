@@ -256,3 +256,17 @@ aside {
     visibility: hidden;
   }
 }
+[data-quoted] button {
+ width:100%;
+ margin-block:5px;
+}
+[data-quoted] h2 {
+ font-size:1.125rem;
+ margin:14px 0 2px;
+}
+#offer-time, #trade-receipt {
+ background:#f4edd4;
+ border-radius:12px;
+ padding:8px 10px;
+ color:#214a3d;
+}

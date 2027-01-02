@@ -3,7 +3,10 @@ import { click } from './click.ts'
 
 const ready = (page: Page) => page.waitForSelector('canvas[data-avatar=ready]')
 
-test('sell at the shared stall, take an order, see it from another account', async ({ page, browser }, info) => {
+test('sell at the shared stall, take an order, see it from another account', async ({
+  page,
+  browser,
+}, info) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/')
   await ready(page)
@@ -20,9 +23,9 @@ test('sell at the shared stall, take an order, see it from another account', asy
   await click(page, 'withdrawAll')
   await expect(page.locator('main')).toContainText('Buka peti · 0')
   await click(page, 'warung')
-  await expect(page.locator('main [data-key=supply]')).toHaveText('Jual 6 · +Rp24.000')
+  await expect(page.locator('main [data-key=supply]')).toHaveText('Jual 6 · +Rp21.600')
   await click(page, 'supplyOne')
-  await expect(page.locator('#cash')).toHaveText('Rp4.000')
+  await expect(page.locator('#cash')).toHaveText('Rp3.600')
   await click(page, 'accept')
   await expect(page.locator('#order')).toContainText('Pesananmu 5 singkong · sisa 60 menit')
   await expect(page.locator('#stall')).toContainText('dipesan 5')
@@ -45,10 +48,15 @@ test('sell at the shared stall, take an order, see it from another account', asy
   await ready(page)
   await click(page, 'warung')
   await click(page, 'deliver')
-  await expect(page.locator('#cash')).toHaveText('Rp24.000')
+  await expect(page.locator('#cash')).toHaveText('Rp21.600')
   await expect(page.locator('main')).toContainText('Sudah 1 pesanan beres')
   await expect(page.locator('#stall')).not.toContainText('dipesan')
   await expect(page.locator('main [data-key=supply]')).toHaveText('Tas kosong')
+  await click(page, 'refresh')
+  await click(page, 'buy')
+  await expect(page.locator('#cash')).toHaveText('Rp17.200')
+  await expect(page.locator('#trade-receipt')).toContainText('Pembelian terakhir · 1 × Rp4.400')
+  await page.screenshot({ path: info.outputPath('cooperative.png') })
 })
 
 for (const size of ['normal', 'largest'])
@@ -61,7 +69,8 @@ for (const size of ['normal', 'largest'])
       const plan = { x: 4, z: 5, turn: 0, door: 2, frame: 0 }
       const items = { bag: 25, chest: 6, feast: 0, balance: 0, goal: 'teras', supplied: 1 }
       localStorage.setItem(key, JSON.stringify({ ...save, ...items, plan }))
-      if (size === 'largest') document.addEventListener('DOMContentLoaded', () => (document.documentElement.dataset.text = size))
+      if (size === 'largest')
+        document.addEventListener('DOMContentLoaded', () => (document.documentElement.dataset.text = size))
     }, size)
     await page.route('**/stall', (r) =>
       r.fulfill({ path: 'offline/WargaLand-Pulang.html', contentType: 'text/html' }),
