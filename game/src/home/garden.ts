@@ -2,6 +2,7 @@ import { practice, rank } from './skills.ts'
 import { check, integer } from './plan.ts'
 import type { Bed, State } from './state.ts'
 
+export const gardenSize = 6
 // Real seconds from planting to harvest. One watering at any time is enough.
 export const growth = 1200
 export type Status = 'empty' | 'dry' | 'growing' | 'ripe'
@@ -40,8 +41,8 @@ function selection(s: State, action: string, value: unknown) {
 export function tend(s: State, action: string, value: unknown, at: number) {
   if (action === 'till') {
     check(s.goal === 'kebun' && !s.garden, 'Pilih rencana kebun dulu di Agenda.')
-    s.garden = Array.from({ length: 6 }, () => null)
-    return 6
+    s.garden = Array.from({ length: gardenSize }, () => null)
+    return gardenSize
   }
   check(s.garden, 'Buka kebunmu dulu.')
   const beds = s.garden

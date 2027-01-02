@@ -373,3 +373,7 @@ Di **Warung → Meja pasar umum** atau lapak rumah, ubah jumlah bungkus dan harg
 ## P2 · Update 51 · Ringkasan margin penjualan
 
 Mulai Berdagang tingkat 2, buka **Riwayat margin** di Warung atau lapak rumah sendiri untuk melihat total lima penjualan keripik terbaru. [Panduan laporan](docs/p2-51.md).
+
+## P2 · Update 52 · Perkiraan panen untuk teras
+
+Pilih **Agenda → Buku Warga → Tabungan bahan teras** untuk melihat berapa singkong yang perlu dijual dan berapa putaran panen tambahan yang dibutuhkan. [Panduan panen](docs/p2-52.md).

@@ -1,3 +1,6 @@
+import { now } from '../home/clock.ts'
+import { harvestPlan } from '../home/savings.ts'
+import { stall } from '../home/warung.ts'
 import { wage } from '../home/terrace.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
@@ -17,7 +20,18 @@ function ready(s: State) {
   return button('go-terrace', 'Tinjau biaya teras')
 }
 
-export function savingsAdvice(s: State, target: number) {
+function harvestAdvice(s: State, target: number, online: boolean) {
+  const plan = harvestPlan(s, target, online, stall(now()).marketReference)
+  if (!plan) return '<p>Periksa harga di Warung untuk memperkirakan kebutuhan panen.</p>'
+  const { sell, unit, stock, grow, rounds, beds } = plan
+  const harvest = grow
+    ? `Perlu panen ${grow} lagi · ${rounds} putaran jika semua ${beds} petak ditanami.`
+    : 'Stok cukup tanpa panen tambahan.'
+  return `<p id="harvest-plan">Perkiraan jual ${sell} singkong × ${rupiah(unit)}. Dari tas dan peti · ${stock}. ${harvest}
+    Penjualan mengikuti harga dan kuota Warung saat transaksi.</p>`
+}
+
+export function savingsAdvice(s: State, target: number, online: boolean) {
   if (s.terrace) return '<p>Bahan teras sudah dibayar.</p>'
   const left = s.balance - target
   const status = left < 0 ? 'Masih kurang ' + rupiah(-left) : 'Sisa setelah membeli bahan ' + rupiah(left)
@@ -25,5 +39,6 @@ export function savingsAdvice(s: State, target: number) {
     <p>Saldo ${rupiah(s.balance)} · Bahan ${rupiah(target)}</p>
     <p>${status}. Tukang opsional menambah ${rupiah(wage)} per tugas.</p>
     <p>Saldo tetap bisa dipakai sampai kamu menyetujui pembangunan.</p>
+    ${left < 0 ? harvestAdvice(s, target, online) : ''}
     ${left < 0 ? earn(s) : ready(s)}</section>`
 }

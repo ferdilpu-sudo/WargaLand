@@ -47,17 +47,17 @@ function personalGoals(s: State, online: boolean) {
       const { label, done } = goals[key]
       return button('focus-' + key, label + (done ? ' · Tercapai' : ''))
     })
-  const summary = active ? goalSummary(s, active) :
+  const summary = active ? goalSummary(s, active, online) :
     '<p>Pilih satu tujuan pribadi. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
   if (!choices.length) return summary
   return summary + `<details id="personal-goals"><summary>${active ? 'Ganti' : 'Pilih'} tujuan pribadi</summary>${choices.join('')}</details>`
 }
 
-function goalSummary(s: State, goal: ReturnType<typeof milestones>[NonNullable<State['interest']>]) {
+function goalSummary(s: State, goal: ReturnType<typeof milestones>[NonNullable<State['interest']>], online: boolean) {
   const { label, count, target, done } = goal
   const savings = s.interest === 'savings'
   const progress = savings ? 'Menabung' : `${Math.min(count, target)}/${target}${isSkill(s.interest) ? ' XP' : ''}`
-  const guide = savings ? savingsAdvice(s, target) : done ? '' : suggestion(s)
+  const guide = savings ? savingsAdvice(s, target, online) : done ? '' : suggestion(s)
   return `<strong id="active-goal">${label} · ${done ? 'Tercapai' : progress}</strong>` +
     guide + button('focus-clear', 'Lepas fokus', 'link')
 }
