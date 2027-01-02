@@ -219,7 +219,7 @@ const unbindWalk = walkButtons({
   commit: () => view.path.commit(canPreview() ? view.player() : undefined),
 })
 const stop = controls(canvas, view, dispatch, canPreview)
-listen(dispatch)
+listen(dispatch, view.portrait)
 window.addEventListener('online', () => {
   if (screen !== 'live') void load()
 })

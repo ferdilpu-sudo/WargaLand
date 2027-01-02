@@ -257,3 +257,7 @@ Sebagai Teman Pak Harjo, terima permintaan sukarela, bagikan satu bungkus keripi
 ## P2 · Update 22 · Ukir papan bersama
 
 Sebagai Sahabat, temui Pak Harjo untuk mengukir papan alamat rumah. Pilih **Kembang melati**, **Ombak Tejakula** atau **Polos**. [Panduan papan](docs/p2-22.md).
+
+## P2 · Update 23 · Foto bersama
+
+Buka **Pak Harjo → Foto bersama** setelah menjadi Sahabat. Periksa kartu dan pilih **Unduh PNG** untuk menyimpannya di perangkat. [Panduan foto](docs/p2-23.md).

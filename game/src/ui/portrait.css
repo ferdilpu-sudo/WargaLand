@@ -1,0 +1,13 @@
+#portrait {
+  width: min(94vw, 480px);
+  padding: 16px;
+  border: none;
+  border-radius: 18px;
+  color: #19473c;
+  background: var(--cream);
+}
+#portrait::backdrop { background: #142d2cba; }
+#portrait h2 { font-size: 1.12rem; margin: 0 0 12px; }
+#portrait img { display: block; width: 100%; max-height: 56dvh; object-fit: contain; }
+#portrait form { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#portrait a { background: var(--green); color: white; padding: 12px 16px; border-radius: 12px; }

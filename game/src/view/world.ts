@@ -1,3 +1,4 @@
+import { portrait } from './portrait.ts'
 import { kiosk } from './kiosk.ts'
 import { signposts } from './signposts.ts'
 import { addNameplate } from './nameplate.ts'
@@ -75,6 +76,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void, 
   const loop = animate(people, region, keys, { renderer, scene, cam, localWorld }, signs.update)
   return {
     preview,
+    portrait: () => portrait(renderer, state),
     previewBuild(field: 'ridge' | 'paint' | 'goal', value: number | Goal) {
       draw({ ...state, [field]: value }, inside, selected, true)
       if (field === 'goal') faceSite(cam, state.plan, value as Goal)
@@ -82,8 +84,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void, 
     },
     // The cached backdrop redraws together with the shadows.
     daylight: (period: Period) => sunlight.mood(period, renderer.shadowMap),
-    signs,
-    path,
+    signs, path,
     tour: loop.tour,
     draw,
     map,
