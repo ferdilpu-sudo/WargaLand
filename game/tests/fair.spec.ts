@@ -10,7 +10,7 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
       avatar: 'female', version: 9, plot: 3, stage: 'home', ridge: 0, paint: 0, spawn: true,
       plan: { x: 4, z: 5, turn: 0, door: 2, frame: 0 }, goal: 'kebun',
       garden: Array.from({ length: 6 }, (_, i) => i < 3 ? { planted: 1, watered: true } : null),
-      bag: 0, chest: 0, feast: 0, balance: 0, chipBag: 2,
+      bag: 1, chest: 0, feast: 0, balance: 0, chipBag: 2,
     }))
   })
   await page.route('**/fair-test', r => r.fulfill({ path: 'offline/WargaLand-Pulang.html', contentType: 'text/html' }))
@@ -19,6 +19,9 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
   const agenda = page.locator('nav [data-key=agenda]')
   await agenda.click()
   await expect(page.locator('#memories')).toHaveCount(0)
+  await click(page, 'festival-' + Date.parse('2027-01-01T00:00:00+08:00') / 1000)
+  await expect(page.locator('#festival')).toContainText('Tas · 0 singkong')
+  await click(page, 'festival-hide')
   const join = page.locator('#fair .primary')
   await expect(join).toBeHidden()
   const contest = page.locator('#contest')
@@ -36,6 +39,7 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
   await expect(page.locator('#fair')).toContainText('Ikut 1 kali · Lampion Laut')
   await expect(page.locator('#fair')).toContainText('Tas · 1 bungkus')
   await expect(join).toBeHidden()
+  await expect(page.locator('#festival')).toContainText('Pasang daun emas')
   await expect(contest).toContainText('Rekor 3/6')
   await click(page, 'contest-hide')
   await expect(contest).toContainText('Pasang pita di pintu')

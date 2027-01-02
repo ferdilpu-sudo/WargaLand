@@ -1,3 +1,4 @@
+import { tickFestival } from './festival.ts'
 import { tickCommunity } from './community.ts'
 import { tickFair } from './fair.ts'
 import { tickInvitation } from './calendar.ts'
@@ -30,6 +31,7 @@ function tickKitchen() {
 
 function tick() {
   tickFair()
+  tickFestival()
   tickCommunity()
   tickInvitation()
   tickKitchen()

@@ -285,3 +285,7 @@ Buka **Agenda → Buku Warga → Pasar malam → Lomba halaman** untuk melihat p
 ## P2 · Update 29 · Kerja bakti balai
 
 Buka **Agenda → Buku Warga → Kerja bakti balai** atau datangi balai saat pasar malam. Pilih menyapu atau menyumbang keripik sekali tiap pekan. [Panduan kerja bakti](docs/p2-29.md).
+
+## P2 · Update 30 · Festival panen Tejakula
+
+Buka **Agenda → Buku Warga → Festival panen Tejakula**. Bagikan satu singkong dari tas untuk membuka hiasan daun emas di papan rumah. [Jadwal dan aturan](docs/p2-30.md).

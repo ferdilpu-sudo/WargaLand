@@ -1,3 +1,4 @@
+import { festival } from './festival.ts'
 import { volunteer } from './community.ts'
 import { contest } from './contest.ts'
 import { nightMarket } from './fair.ts'
@@ -71,6 +72,7 @@ function build(s: State, action: string, value: unknown) {
   practice(s, 'carpentry', 'active')
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
+  if (action === 'festival') return festival(s, value, at)
   if (action === 'contest') return contest(s, value, at)
   if (action === 'fair') return nightMarket(s, value, at)
   if (action === 'focus') return chooseInterest(s, value)

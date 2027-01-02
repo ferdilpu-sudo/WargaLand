@@ -1,3 +1,4 @@
+import { harvestWindow } from '../src/home/festival.ts'
 import { realDay } from '../src/home/clock.ts'
 import { yardScore, medal } from '../src/home/contest.ts'
 import { ribbon } from '../src/view/ribbon.ts'
@@ -165,4 +166,34 @@ test('D1 counts each helper once across retries and returns only the other parti
   const next = fairWindow(monday).next
   t.mock.timers.setTime(next * 1000)
   assert.deepEqual(await tally(), { start: next, others: 0 })
+})
+
+test('festival rolls over at midnight WITA across years and leap days', () => {
+  const jan = Date.parse('2028-01-01T00:00:00+08:00') / 1000
+  assert.equal(harvestWindow(jan - 1).next, jan)
+  const { start, end, open, next } = harvestWindow(jan)
+  assert.equal(start, jan)
+  assert.equal(open, true)
+  assert.equal(harvestWindow(end - 1).open, true)
+  assert.equal(harvestWindow(jan + 7 * 86400).open, false)
+  assert.equal(next, Date.parse('2028-04-01T00:00:00+08:00') / 1000)
+})
+
+test('festival spends one cassava per season and keeps the ornament setting', () => {
+  const { start, end, next } = harvestWindow(saturday)
+  const join = (s: State, value: unknown, at = saturday) => apply(s, { action: 'festival', value }, at)
+  const ready = { ...home, bag: 2 }
+  assert.throws(() => join({ ...home, bag: 0 }, start))
+  assert.throws(() => join(ready, 'show'))
+  assert.throws(() => join(ready, start, end))
+  const first = join(ready, start)
+  assert.equal(first.bag, 1)
+  assert.equal(first.festival?.visible, true)
+  assert.throws(() => join(first, start))
+  assert.throws(() => join(first, start, next))
+  const second = join(join(first, 'hide', end), next, next)
+  assert.equal(second.bag, 0)
+  assert.equal(second.festival?.count, 2)
+  assert.equal(second.festival?.visible, false)
+  assert.equal(join(second, 'show', next).festival?.visible, true)
 })

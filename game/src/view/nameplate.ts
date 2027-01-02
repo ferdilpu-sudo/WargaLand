@@ -31,6 +31,7 @@ export function addNameplate(building: T.Group, s: State, inside: boolean, previ
     ctx.fill(shape)
     ctx.restore()
   }
+  leaves(ctx, s)
   ctx.font = 'bold 74px Nunito, sans-serif'
   ctx.textAlign = 'center'
   ctx.fillStyle = '#fff8dc'
@@ -40,4 +41,21 @@ export function addNameplate(building: T.Group, s: State, inside: boolean, previ
   const plate = new T.Mesh(new T.PlaneGeometry(1.68, 0.42), new T.MeshBasicMaterial({ map }))
   plate.position.set(s.plan.door - 1.5, 2.46, 2.57)
   building.add(plate)
+}
+
+// A pair of cassava leaves on the upper rim, clear of the address and carved motifs.
+function leaves(ctx: CanvasRenderingContext2D, s: State) {
+  if (!s.festival?.visible) return
+  ctx.fillStyle = '#ffd65c'
+  for (const x of [160, 352]) {
+    ctx.save()
+    ctx.translate(x, 30)
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath()
+      const angle = i * 0.65
+      ctx.ellipse(12 * Math.sin(angle), -12 * Math.cos(angle), 3.5, 12, angle, 0, 2 * Math.PI)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
 }

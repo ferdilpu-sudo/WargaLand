@@ -21,6 +21,7 @@ export function notify(text: string) {
 
 const notices: Record<string, string> = {
   volunteer: 'Terima kasih sudah membantu di balai',
+  festival: 'Festival panen · Buku Warga diperbarui',
   contest: 'Lomba halaman · Buku Warga diperbarui',
   fair: 'Pasar malam · Buku Warga diperbarui',
   celebrate: 'Syukuran selesai · Kenangan tersimpan di Teras',

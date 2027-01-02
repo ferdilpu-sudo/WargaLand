@@ -1,3 +1,4 @@
+import { festivalCard } from './festival.ts'
 import { communityCard } from './community.ts'
 import { contestCard } from './contest.ts'
 import { now } from '../home/clock.ts'
@@ -21,7 +22,7 @@ export function fairCard(s: State, online = false) {
     ${last ? `<p>Ikut ${last.count} kali · Lampion ${last.lantern === 'off' ? 'dilepas' : styles[last.lantern]}</p>
       <div class="row">${controls}</div>` : ''}
     ${contestCard(s)}${communityCard(s, online)}
-  </section>`
+  </section>${festivalCard(s)}`
 }
 
 const date = (at: number) => new Date(at * 1000).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
