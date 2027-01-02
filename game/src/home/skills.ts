@@ -15,3 +15,20 @@ export function rank(xp = 0) {
   const next = thresholds[level]
   return { xp, level, floor, next }
 }
+
+export type Skill = keyof NonNullable<State['xp']>
+export const skillNames = {
+  farming: 'Bertani', cooking: 'Memasak', trading: 'Berdagang',
+  carpentry: 'Pertukangan', exploration: 'Menjelajah',
+} satisfies Record<Skill, string>
+export const skillKeys = Object.keys(skillNames) as Skill[]
+
+export function isSkill(key: State['interest']): key is Skill {
+  return !!key && Object.hasOwn(skillNames, key)
+}
+
+export function skillGoal(s: State, key: Skill) {
+  const count = s.xp?.[key] ?? 0
+  const target = thresholds[1]
+  return { label: skillNames[key] + ' tingkat 2', count, target, done: count >= target }
+}

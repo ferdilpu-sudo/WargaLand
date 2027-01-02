@@ -333,3 +333,7 @@ Buka **Agenda → Buku Warga → Pilih tujuan pribadi** untuk mengikuti perkemba
 ## P2 · Update 41 · Menjadi Sahabat Pak Harjo
 
 Setelah berteman, pilih **Menjadi Sahabat Pak Harjo** di Buku Warga. Ikuti petunjuk untuk menyiapkan keripik dan menuntaskan cerita di balai. [Panduan Sahabat](docs/p2-41.md).
+
+## P2 · Update 42 · Tujuan keahlian
+
+Pilih keahlian di **Agenda → Buku Warga** untuk melihat sisa XP menuju tingkat 2 dan saran latihan. [Panduan tujuan keahlian](docs/p2-42.md).

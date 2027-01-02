@@ -1,3 +1,4 @@
+import { skillKeys, thresholds } from '../src/home/skills.ts'
 import { bond } from '../src/home/harjo.ts'
 import { friendStep, snackStep } from '../src/home/friendGoal.ts'
 import test from 'node:test'
@@ -90,4 +91,24 @@ test('snack guidance follows actual supplies and changing focus preserves the st
   const done = apply(shared, { action: 'finishSnack' }, jan)
   assert.equal(milestones(done).bestFriend.count, 1)
   assert.equal(snackStep(done).tip, undefined)
+})
+
+test('each skill goal uses the second rank and credits earlier XP without changing other skills', () => {
+  for (const key of skillKeys) {
+    const s = focus({ ...home, xp: { [key]: 49 } }, key)
+    assert.equal(milestones(s)[key].target, thresholds[1])
+    assert.equal(milestones(s)[key].count, 49)
+    assert.ok(!milestones(s)[key].done)
+    assert.deepEqual(focus(s, null).xp, s.xp)
+    assert.ok(milestones({ ...s, xp: { [key]: 50 } })[key].done)
+    assert.ok(milestones({ ...s, xp: { [key]: 700 } })[key].done)
+  }
+  assert.throws(() => focus(home, 'unknownSkill'))
+})
+
+test('earning cooking XP while focused on farming still completes the cooking goal', () => {
+  const s = focus({ ...home, xp: { cooking: 40 } }, 'farming')
+  const cooked = apply(s, { action: 'cook' }, jan)
+  assert.equal(milestones(cooked).farming.count, 0)
+  assert.equal(milestones(focus(cooked, 'cooking')).cooking.done, true)
 })

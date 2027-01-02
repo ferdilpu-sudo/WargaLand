@@ -1,3 +1,5 @@
+import { isSkill } from '../home/skills.ts'
+import { skillAdvice } from './skillGoal.ts'
 import { friendGoal } from './friendGoal.ts'
 import { volunteerGoal } from './community.ts'
 import { resumeCard } from './resume.ts'
@@ -24,6 +26,7 @@ export function book(s: State, online = true) {
 }
 
 function suggestion(s: State) {
+  if (isSkill(s.interest)) return skillAdvice(s, s.interest)
   if (s.interest === 'friend' || s.interest === 'bestFriend') return friendGoal(s)
   if (s.interest === 'volunteering') return volunteerGoal(s)
   if (s.interest === 'stories') {
@@ -38,13 +41,13 @@ function personalGoals(s: State, online: boolean) {
   const goals = milestones(s)
   const active = s.interest && goals[s.interest]
   const choices = availableInterests(s)
-    .filter((key) => key !== s.interest && (online || !['stall', 'kitchen', 'customers'].includes(key)))
+    .filter((key) => key !== s.interest && (online || !['stall', 'kitchen', 'customers', 'carpentry', 'exploration'].includes(key)))
     .map((key) => {
       const { label, done } = goals[key]
       return button('focus-' + key, label + (done ? ' · Tercapai' : ''))
     })
   const summary = active
-    ? `<strong id="active-goal">${active.label} · ${active.done ? 'Tercapai' : Math.min(active.count, active.target) + '/' + active.target}</strong>` +
+    ? `<strong id="active-goal">${active.label} · ${active.done ? 'Tercapai' : Math.min(active.count, active.target) + '/' + active.target + (isSkill(s.interest) ? ' XP' : '')}</strong>` +
       (active.done ? '' : suggestion(s)) + button('focus-clear', 'Lepas fokus', 'link')
     : '<p>Pilih satu tujuan pribadi. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
   if (!choices.length) return summary
