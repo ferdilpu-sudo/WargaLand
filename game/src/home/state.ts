@@ -79,6 +79,10 @@ export type State = {
   order?: { quantity: number; due: number; unit?: number }
   lastTrade?: { action: string; quantity: number; unit: number; at: number }
   orders?: number
+  kitchenOrder?: { due: number }
+  kitchenOrders?: number
+  lastKitchen?: { at: number; packs: number; payout: number }
+  chipCustomers?: Record<string, number>
   needs?: Needs
   // Server time when the current rest is complete.
   resting?: number
@@ -96,7 +100,7 @@ export type State = {
 export type Quote = { token: string; expires: number; reference: number; current: number; previous: number; closes: number; spent: number; backup: number }
 export type Listing = { unit: number; quantity: number; ticket: number }
 export type Offer = Listing & { plot: number; homeStall?: boolean }
-export type Shop = { tables?: Offer[]; stock: number; at: number; reserved: number; quote?: Quote }
+export type Shop = { kitchenSlots?: number; tables?: Offer[]; stock: number; at: number; reserved: number; quote?: Quote }
 export function start(): State {
   return {
     avatar: 'female',

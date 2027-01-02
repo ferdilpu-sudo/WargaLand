@@ -1,3 +1,4 @@
+import { isCatering } from '../home/catering.ts'
 import { settleAgenda } from '../home/kitchen.ts'
 import { refreshMarket, offer, terms } from './market.ts'
 import { check, Conflict } from '../home/plan.ts'
@@ -111,8 +112,9 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
   const deal = await terms(db, account, req)
   const next = apply(state, { action, value: deal.value }, now(), project, deal.reference)
   // Fail closed on a database that has not installed the seller settlement trigger.
-  const settlement =
-    action === 'buyChips'
+  const settlement = isCatering(action)
+    ? "AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='settle_kitchen')"
+    : action === 'buyChips'
       ? "AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='pay_chip_seller')"
       : ''
   const updated = await db

@@ -1,3 +1,4 @@
+import { customers, progress } from '../home/catering.ts'
 import { now } from '../home/clock.ts'
 import { stall } from '../home/warung.ts'
 import { stallOrders, stallUnlocked } from '../home/table.ts'
@@ -14,7 +15,7 @@ export function stallEntry(s: State) {
       (s.listing ? 'Buka' : 'Tutup · Titipkan stok untuk membuka kembali') +
       '</p>'
     )
-  if (!stallUnlocked(s)) return `<p>Lapak rumah level 4 · ${s.orders ?? 0}/${stallOrders} pesanan selesai</p>`
+  if (!stallUnlocked(s)) return `<p>Lapak rumah level 4 · ${progress(s)}/${stallOrders} pesanan selesai</p>`
   return (
     '<h2>Rumah level 4</h2><p>Lapak permanen di depan rumah memakai stok titipan yang sama, termasuk dari Agenda. Buka selama ada stok, juga saat kamu keluar.</p>' +
     button('installStall', 'Pasang lapak permanen · Rp0')
@@ -65,6 +66,7 @@ export function board(s: State, offers: Offer[] = []) {
   const others = offers.filter((o) => o.plot !== s.plot)
   return (
     '<section id="board"><h2>Meja pasar umum</h2>' +
+    `<p>Kebun ${(s.orders ?? 0) - (s.kitchenOrders ?? 0)} · Dapur ${s.kitchenOrders ?? 0} · Pembeli keripik berbeda ${customers(s)}. Setiap pembeli dihitung sekali.</p>` +
     stallEntry(s) +
     seller(s) +
     (s.sale

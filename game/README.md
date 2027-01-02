@@ -205,3 +205,7 @@ Selesaikan lima pesanan Bu Sari. Di **Warung → Meja pasar umum**, pilih **Pasa
 ## P2 · Update 09 · Belanja dari jalan
 
 Buka **Peta → Jalan bersama → Lihat lapak** untuk melihat lapak keripik tetangga yang buka dan membeli langsung. Pemilik bisa mengelola stok melalui **Rumah → Kelola lapak keripik**. [Panduan belanja](docs/p2-09.md).
+
+## P2 · Update 10 · Pesanan dapur dan progres rumah
+
+Terapkan migrasi 0009 lewat `npm run migrate` untuk D1 lokal. Buka **Warung → Pesanan dapur Bu Sari**, terima pesanan, lalu antar dua bungkus dari tas. Pesanan kebun, pesanan dapur dan pembeli keripik berbeda dihitung bersama untuk lapak level 4. [Aturan dan pengujian](docs/p2-10.md).

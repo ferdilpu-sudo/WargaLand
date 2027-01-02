@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { progress } from '../src/home/catering.ts'
 import { exterior } from '../src/home/street.ts'
 import { consignmentReport } from '../src/home/table.ts'
 import { test } from 'node:test'
@@ -92,7 +94,9 @@ test('board publishes a due batch while seller is away and pays only on purchase
   sqlite.exec("UPDATE residents SET state=json_set(state,'$.oil',1,'$.chest',2) WHERE plot=1")
   await seller.act('makeAndList', 7500)
   assert.deepEqual(await offers(), [])
-  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1")
+  sqlite.exec(
+    "UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1",
+  )
   const [offer] = (await offers())!
   assert.equal(offer.quantity, 2)
   assert.equal((await seller.read()).balance, 0)
@@ -107,13 +111,22 @@ test('automatic sales report uses frozen replacement price and distinguishes wit
   const plan = await seller.act('makeAndList', 7499)
   const cost = plan.batch!.auto!.cassava! + 1000
   assert.equal(cost, 5400)
-  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1")
+  sqlite.exec(
+    "UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1",
+  )
   const [offer] = (await offers())!
   assert.equal(consignmentReport(await seller.read())?.sold, 0)
   await a.act('buyChips', offer)
   const sale = await seller.read()
   assert.deepEqual(consignmentReport(sale), {
-    sold: 1, remaining: 1, returned: 0, gross: 7499, fee: 375, net: 7124, cost, profit: 1724,
+    sold: 1,
+    remaining: 1,
+    returned: 0,
+    gross: 7499,
+    fee: 375,
+    net: 7124,
+    cost,
+    profit: 1724,
   })
   const withdrawn = await seller.act('returnChips', null, sale.version)
   const manual = await seller.act('listChips', item, withdrawn.version)
@@ -142,4 +155,66 @@ test('five fulfilled orders unlock one permanent stall, shared inventory and pri
   const back = await seller.act('returnChips', null, refill.version)
   assert.equal(back.chipBag, 1)
   assert.equal(exterior(back)?.chips, 'closed')
+})
+
+test('kitchen and paid sales combine with garden orders, retries and repeat customers do not double count', async () => {
+  const { seller, a, b, offers, sqlite } = await market()
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.orders',2,'$.chipBag',5) WHERE plot=1")
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.balance',15000) WHERE plot=2")
+  const accepted = await seller.act('acceptKitchen', { payout: 999999 })
+  assert.equal(progress(accepted), 2)
+  const id = randomUUID()
+  const paid = await seller.act('deliverKitchen', null, 2, id)
+  assert.deepEqual([paid.chipBag, paid.balance, paid.kitchenOrders, progress(paid)], [3, 15000, 1, 3])
+  assert.deepEqual(await seller.act('deliverKitchen', null, 2, id), paid)
+  await assert.rejects(seller.act('deliverKitchen', null, 3))
+  await seller.act('listChips', { unit: 7500, quantity: 3 }, 3)
+  const [offer] = (await offers())!
+  await a.act('buyChips', offer)
+  await a.act('buyChips', offer, 2)
+  assert.equal(progress(await seller.read()), 4)
+  await assert.rejects(seller.act('installStall', null, 6))
+  await b.act('buyChips', offer)
+  assert.equal(progress(await seller.read()), 5)
+  assert.equal((await seller.act('installStall', null, 7)).homeStall, true)
+})
+
+test('last funded kitchen slot is exclusive, released on cancellation or expiry and consumed on delivery', async () => {
+  const { seller, a, b, sqlite } = await market()
+  for (let i = 1; i <= 4; i++)
+    sqlite.prepare("INSERT INTO kitchen_deliveries VALUES ('warga3',?,unixepoch(),15000)").run(i)
+  const results = await Promise.allSettled([a.act('acceptKitchen', null), b.act('acceptKitchen', null)])
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
+  const winner = results[0].status === 'fulfilled' ? a : b
+  await assert.rejects(winner.act('deliverKitchen', null, 2))
+  await winner.act('releaseKitchen', null, 2)
+  await seller.act('acceptKitchen', null)
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.kitchenOrder.due',unixepoch()-1) WHERE plot=1")
+  await assert.rejects(seller.act('deliverKitchen', null, 2))
+  await seller.act('acceptKitchen', null, 2)
+  await seller.act('deliverKitchen', null, 3)
+  await assert.rejects(seller.act('acceptKitchen', null, 4))
+  sqlite.exec('UPDATE kitchen_deliveries SET paid_at=unixepoch()-1800')
+  await seller.act('acceptKitchen', null, 4)
+  await seller.act('releaseKitchen', null, 5)
+  sqlite.exec('DROP TRIGGER settle_kitchen')
+  await assert.rejects(seller.act('acceptKitchen', null, 6))
+})
+
+test('0009 restores historical chip buyers without issuing money or another receipt', () => {
+  const { sqlite } = d1(8)
+  const before = { ...start(), plot: 1, orders: 3, balance: 28000 }
+  sqlite
+    .prepare("INSERT INTO residents(account,writer,plot,state) VALUES ('s','w',1,?)")
+    .run(JSON.stringify(before))
+  for (const [i, plot] of [2, 2, 3].entries())
+    sqlite
+      .prepare("INSERT INTO receipts(account,request_id,command,result) VALUES ('s',?,?,?)")
+      .run('sale-' + plot + '-' + i, JSON.stringify([i, 'chipSale', plot]), JSON.stringify(before))
+  sqlite.exec(readFileSync('migrations/0009_kitchen_orders.sql', 'utf8'))
+  const row = sqlite.prepare("SELECT state FROM residents WHERE account='s'").get()!
+  const after = JSON.parse(String(row.state))
+  assert.deepEqual(after, { ...before, chipCustomers: { p2: 1, p3: 1 } })
+  assert.equal(progress(after), 5)
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM receipts').get()!.n, 3)
 })

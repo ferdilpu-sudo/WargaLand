@@ -2,9 +2,10 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import { readdirSync, readFileSync } from 'node:fs'
 
 // The part of D1 used by the store, on an in-memory database with the real migrations.
-export function d1() {
+export function d1(through = Infinity) {
   const sqlite = new DatabaseSync(':memory:')
-  for (const file of readdirSync('migrations').sort()) sqlite.exec(readFileSync('migrations/' + file, 'utf8'))
+  for (const file of readdirSync('migrations').sort().slice(0, through))
+    sqlite.exec(readFileSync('migrations/' + file, 'utf8'))
   const prepare = (sql: string, values: SQLInputValue[] = []) => {
     const execute = () => {
       const statement = sqlite.prepare(sql)

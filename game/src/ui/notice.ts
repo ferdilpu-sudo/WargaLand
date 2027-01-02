@@ -20,6 +20,9 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  acceptKitchen: 'Pembayaran pesanan dapur dicadangkan',
+  releaseKitchen: 'Pesanan dapur dibatalkan tanpa denda',
+  deliverKitchen: 'Keripik diterima Bu Sari · +Rp15.000',
   installStall: 'Lapak permanen terpasang di rumah',
   listChips: 'Keripik dititipkan',
   returnChips: 'Sisa keripik kembali ke tas',

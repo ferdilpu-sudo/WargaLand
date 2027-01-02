@@ -1,3 +1,4 @@
+import { deadline, packs, payout } from '../home/catering.ts'
 import { board } from './board.ts'
 import { oilOffer } from './kitchen.ts'
 import { cooperative, prices, tradeReceipt } from './market.ts'
@@ -51,7 +52,7 @@ function selling(s: State, most: number, unit: number) {
 }
 
 export function warungPanel(s: State, online: boolean) {
-  const { stock, reserved, room, quote, quota, tables } = stall(now())
+  const { stock, reserved, room, quote, quota, tables, kitchenSlots } = stall(now())
   const back = button('house', 'Kembali', 'link')
   const title = '<h1>Warung Bu Sari</h1>'
   if (online && !quote) return title + button('refresh', 'Lihat penawaran') + back
@@ -70,7 +71,7 @@ export function warungPanel(s: State, online: boolean) {
     ${quote ? prices(quote) + button('refresh', 'Perbarui harga dan stok') : ''}
     ${quote ? '<div data-quoted>' + sales + '</div>' : sales}
     ${s.chest ? button('withdrawAll', `Ambil ${s.chest} singkong di rumah`) : ''}
-    ${tradeReceipt(s)}${oilOffer(s)}${online ? board(s, tables) : ''}${back}`
+    ${tradeReceipt(s)}${oilOffer(s)}${online ? kitchenOrder(s, kitchenSlots ?? 0) + board(s, tables) : ''}${back}`
   )
 }
 
@@ -87,4 +88,28 @@ export function warungMessage(action: string, s: State) {
   if (action === 'accept') return 'Pesanan diterima · Tempatnya sudah dicadangkan'
   if (action === 'release') return 'Pesanan dibatalkan tanpa denda'
   return `Terjual · Saldo ${rupiah(s.balance)}`
+}
+
+function kitchenOrder(s: State, slots: number) {
+  const due = s.kitchenOrder?.due
+  const short = packs - (s.chipBag ?? 0)
+  const receipt = s.lastKitchen
+    ? `<p>Kiriman terakhir · ${s.lastKitchen.packs} bungkus · masuk ${rupiah(s.lastKitchen.payout)}</p>`
+    : ''
+  const title = '<h2>Pesanan dapur Bu Sari</h2>' + receipt
+  if (due && due > now())
+    return (
+      title +
+      `<p>Antar ${packs} bungkus ke Warung · sisa ${minutes(due)} menit nyata. Dicadangkan ${rupiah(payout)}. ${short > 0 ? 'Kurang ' + short + ' di tas.' : ''}</p>` +
+      button('deliverKitchen', 'Antar keripik · +' + rupiah(payout), 'primary', short > 0 || !!s.job) +
+      button('releaseKitchen', 'Batalkan pesanan dapur tanpa denda', 'link')
+    )
+  const expired = due ? '<p>Waktu habis. Keripik tetap milikmu.</p>' : ''
+  if (!slots) return title + expired + '<p>Kuota dapur habis. Cek pesanan singkong di atas.</p>'
+  return (
+    title +
+    expired +
+    `<p>${slots} pesanan tersedia · Antar ${packs} bungkus keripik dari tas ke Warung dalam ${deadline / 60} menit nyata. Bahan untuk mengolah sendiri · 2 singkong dan 1 minyak.</p>` +
+    button('acceptKitchen', 'Terima pesanan dapur · ' + rupiah(payout), '', !!s.job)
+  )
 }

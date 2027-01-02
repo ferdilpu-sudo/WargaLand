@@ -32,6 +32,9 @@ export function actionFor(key: string, state: State, plot: number): Command | un
   if (key === 'placeOne')
     return { action: state.stage === 'foundation' ? 'mark' : 'panel', value: state.placed ?? 0 }
   const actions: Record<string, unknown> = {
+    acceptKitchen: null,
+    releaseKitchen: null,
+    deliverKitchen: null,
     claim: plot,
     spawn: null,
     take: null,
