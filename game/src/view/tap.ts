@@ -20,5 +20,5 @@ export function tapGesture() {
     cancel()
     return tapped
   }
-  return { begin, move, finish, cancel }
+  return { begin, move, finish, cancel, active: () => !!start }
 }

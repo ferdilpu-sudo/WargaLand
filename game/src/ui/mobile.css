@@ -164,3 +164,28 @@
   content: '● ';
   color: #bb8000;
 }
+canvas {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+#route {
+  position: fixed;
+  top: max(85px, 14vh);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #113e35;
+  color: #fff6cf;
+  font-weight: 900;
+  border: 2px solid #fff6cf;
+  padding: 10px 16px;
+  border-radius: 20px;
+  box-shadow: var(--shade);
+  max-width: 86vw;
+  width: max-content;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+}
+body:has(#route:not([hidden])) :is(#notice, main) {
+  visibility: hidden;
+}

@@ -43,7 +43,8 @@ export function residents(canvas: HTMLCanvasElement, notify: (message: string) =
   function update(dt: number, keys: Set<string>, high: boolean) {
     if (!current) return
     player?.detail(high)
-    player?.update(dt, current.plan, inside, keys)
+    const motion = player?.update(dt, current.plan, inside, keys) ? 'walk' : 'idle'
+    if (canvas.dataset.motion !== motion) canvas.dataset.motion = motion
     if (player) street.update(dt, inside, high)
   }
   return {

@@ -1,3 +1,4 @@
+import { trail } from './trail.ts'
 import { villageTour } from './tour.ts'
 import * as T from 'three'
 import { residents } from './residents.ts'
@@ -20,12 +21,14 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     ended = false
   const people = residents(canvas, notify)
   scene.add(people.group)
+  const path = trail(people.group)
   const region = mapLayer(scene, canvas, notify, () => ended)
   let lot = new T.Group(),
     selected = 1
   const keys = new Set<string>()
   function draw(s: State, interior: boolean, plot: number) {
     if (s === state && interior === inside && selected === plot) return
+    path.clear()
     selected = plot
     const reset = interior !== inside || s.spawn !== state.spawn || s.stage === 'draft'
     state = s
@@ -40,12 +43,14 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     void people.sync(s, inside, reset)
   }
   function map(enabled: boolean) {
+    path.clear()
     far = enabled
     region.show(far)
     people.group.visible = !far
     scene.fog = far ? null : fog
     cam.focus(far ? 0 : 0.55, far)
   }
+  const preview = (q: Point) => path.show(people.player(), state.plan, q, inside)
   const click = (q: Point) => interact(q, state, inside, people.player(), notify)
   const loop = animate(people, region, keys, { renderer, scene, cam, localWorld })
   function disposeWorld() {
@@ -53,7 +58,18 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     people.close()
     cleanup(loop.stop, cam, release, scene, renderer)
   }
-  return { tour: loop.tour, draw, map, cam, keys, click, player: people.player, dispose: disposeWorld }
+  return {
+    preview,
+    path,
+    tour: loop.tour,
+    draw,
+    map,
+    cam,
+    keys,
+    click,
+    player: people.player,
+    dispose: disposeWorld,
+  }
 }
 function cleanup(
   stop: () => void,

@@ -1,4 +1,4 @@
-import { tapGesture } from './tap.ts'
+import { hold } from './hold.ts'
 import * as T from 'three'
 import type { world } from './world.ts'
 import type { Point } from '../home/walk.ts'
@@ -6,6 +6,7 @@ export function controls(
   canvas: HTMLCanvasElement,
   view: ReturnType<typeof world>,
   dispatch: (key: string, q?: Point) => void,
+  canPreview: () => boolean,
 ) {
   const controller = new AbortController(),
     options = { signal: controller.signal }
@@ -18,22 +19,13 @@ export function controls(
     )
     return ray.ray.intersectPlane(ground, new T.Vector3())
   }
-  const tap = tapGesture()
-  window.addEventListener('pointerdown', tap.cancel, { ...options, capture: true })
-  canvas.addEventListener('pointerdown', tap.begin, options)
-  canvas.addEventListener('pointermove', tap.move, options)
-  canvas.addEventListener('pointercancel', tap.cancel, options)
-  canvas.addEventListener('lostpointercapture', tap.cancel, options)
-  window.addEventListener('blur', tap.cancel, options)
-  canvas.addEventListener(
-    'pointerup',
-    (e) => {
-      if (!tap.finish(e)) return
-      const end = point(e)
-      if (end) dispatch('target', end)
-    },
-    options,
-  )
+  hold(canvas, controller.signal, {
+    project: point,
+    select: (q) => dispatch('target', q),
+    preview: (q) => canPreview() && !view.keys.size && !view.cam.isPortrait() && view.preview(q),
+    release: () => view.path.commit(canPreview() ? view.player() : undefined),
+    hide: view.path.clear,
+  })
   window.addEventListener(
     'keydown',
     (e) => {

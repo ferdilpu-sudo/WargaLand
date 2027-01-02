@@ -62,7 +62,7 @@ function land(s: State, id: number, occupied: number[]) {
       '<h1>Kampung penuh</h1><p>Belum ada kavling kosong di Tejakula.</p>' + button('refresh', 'Periksa lagi')
     )
   return `<h1>Pilih kavlingmu</h1>${avatarChoice(s)}
- <p>Pak Harjo menunjukkan contoh rumahmu. “Kalau agak mundur, depan sini masih muat buat jualan.”</p>
+ <p>Pak Harjo menunjukkan contoh rumahmu. “Kalau agak mundur, depan sini masih muat buat jualan.”</p><p>Ketuk untuk berjalan. Tahan untuk melihat jalur.</p>
  <div class="row">${button('prev', icon('chevron-left'))}${options(list, id - 1, 'plot')}${button('next', icon('chevron-right'))}</div>
  <div class="stats"><span>12 × 16 m</span><span>Rumah inti 4 × 5 m</span></div>${button('claim', 'Klaim kavling ' + icon('arrow-right'), 'primary')}`
 }
@@ -150,7 +150,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
       return (
         '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
         s.goal +
-        '. Ketuk halaman untuk berjalan.</p>' +
+        '. Ketuk untuk berjalan. Tahan untuk melihat jalur.</p>' +
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')

@@ -77,3 +77,7 @@ Jalankan `npm run pixel` untuk regresi profil Pixel 7 pada Chromium lokal atau `
 ## Kontrol kamera · Update 09
 
 Di kavling, geser dengan dua jari untuk menggerakkan kamera, cubit untuk zoom, atau seret tombol kanan tetikus untuk memutar. Ketuk tanah satu kali untuk memilih posisi. [Pengujian gestur dan penyimpanan](docs/p0-09.md).
+
+## Pratinjau jalur · Update 10
+
+Pada layar Rumah, ketuk tujuan atau tahan untuk melihat jalur dan jarak. Lepaskan untuk berjalan. Geser jari atau sentuhkan jari kedua untuk membatalkan. Kontrol desktop mendukung klik, tahan dan WASD. [Aturan dan pengujian](docs/p0-10.md).

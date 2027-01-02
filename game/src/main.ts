@@ -216,7 +216,10 @@ function revise(key: string, value: number) {
   const action = command(key)
   if (action) void send(action)
 }
-const stop = controls(canvas, view, dispatch)
+function canPreview() {
+  return ready && !busy && screen === 'house' && !['draft', 'foundation', 'structure'].includes(state.stage)
+}
+const stop = controls(canvas, view, dispatch, canPreview)
 document.addEventListener('click', (e) => {
   const key = (e.target as Element).closest('button')?.dataset.key
   if (key) dispatch(key)

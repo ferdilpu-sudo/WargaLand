@@ -45,9 +45,16 @@ export async function actor(kind: Adult) {
     pos.set(q.x, spawn ? 0.21 : 0.135, q.z)
     model.rotation.y = spawn ? (p.turn * Math.PI) / 2 : 0.3
   }
+  function plan(p: Plan, q: Point, inside: boolean) {
+    path = []
+    return route(p, pos, q, inside)
+  }
+  function follow(points: Point[]) {
+    path = points
+    return path.length > 0
+  }
   function move(p: Plan, q: Point, inside: boolean) {
-    path = route(p, { x: Math.round(pos.x * 2) / 2, z: Math.round(pos.z * 2) / 2 }, q, inside)
-    return !!path.length
+    return follow(plan(p, q, inside))
   }
   function update(dt: number, p: Plan, inside: boolean, keys: Set<string>) {
     const dx = Number(keys.has('d')) - Number(keys.has('a')),
@@ -56,6 +63,7 @@ export async function actor(kind: Adult) {
     const q = dx || dz ? { x: pos.x + dx, z: pos.z + dz } : path[0]
     const moving = q && advance(q, dt, p, inside)
     animate(dt, !!moving)
+    return !!moving
   }
   function advance(q: Point, dt: number, p: Plan, inside: boolean) {
     const d = distance(pos, q),
@@ -74,5 +82,5 @@ export async function actor(kind: Adult) {
     if (f === 1) path.shift()
     return true
   }
-  return { model, move, place, update, detail }
+  return { model, plan, follow, move, place, update, detail }
 }
