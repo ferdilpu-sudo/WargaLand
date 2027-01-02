@@ -21,10 +21,16 @@ export function controls(
   }
   hold(canvas, controller.signal, {
     project: point,
-    select: (q) => dispatch('target', q),
-    preview: (q) => canPreview() && !view.keys.size && !view.cam.isPortrait() && view.preview(q),
+    select: (q) => {
+      if (!view.path.choosing()) dispatch('target', q)
+      else if (canPreview()) view.preview(q)
+    },
+    preview: (q) =>
+      !view.path.choosing() && canPreview() && !view.keys.size && !view.cam.isPortrait() && view.preview(q),
     release: () => view.path.commit(canPreview() ? view.player() : undefined),
-    hide: view.path.clear,
+    hide: () => {
+      if (!view.path.choosing()) view.path.clear()
+    },
   })
   window.addEventListener(
     'keydown',

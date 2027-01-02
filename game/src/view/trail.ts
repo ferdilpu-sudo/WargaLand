@@ -36,6 +36,17 @@ export function trail(group: T.Group) {
   const dots = markers()
   group.add(dots.mesh)
   const label = document.querySelector<HTMLOutputElement>('#route')!
+  const toggle = document.querySelector<HTMLButtonElement>('#plan-walk')!
+  const actions = document.querySelector<HTMLElement>('#route-actions')!
+  const go = document.querySelector<HTMLButtonElement>('#go-walk')!
+  const choosing = () => !actions.hidden
+  function choose() {
+    clear()
+    label.value = 'Ketuk tanah untuk memilih tujuan'
+    label.hidden = false
+    actions.hidden = false
+    toggle.setAttribute('aria-pressed', 'true')
+  }
   let pending: Point[] = []
   let owner: Walker | undefined
   function show(player: Walker | undefined, p: Plan, q: Point, inside: boolean) {
@@ -47,13 +58,18 @@ export function trail(group: T.Group) {
       (sum, to, i) => sum + distance(pending[i - 1] ?? player.model.position, to),
       0,
     )
+    go.disabled = !pending.length
+    const hint = choosing() ? 'Ketuk Jalan untuk mulai' : 'Lepas untuk berjalan'
     label.value = pending.length
-      ? meters.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' m · Lepas untuk berjalan'
+      ? meters.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' m · ' + hint
       : 'Pilih tujuan lain di jalan kosong'
     label.hidden = false
     return true
   }
   function clear() {
+    go.disabled = true
+    actions.hidden = true
+    toggle.setAttribute('aria-pressed', 'false')
     label.hidden = true
     dots.mesh.visible = false
     owner = undefined
@@ -63,5 +79,5 @@ export function trail(group: T.Group) {
     if (owner === player && pending.length) player?.follow(pending)
     clear()
   }
-  return { show, clear, commit }
+  return { show, clear, commit, choose, choosing }
 }

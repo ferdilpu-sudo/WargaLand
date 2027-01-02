@@ -1,3 +1,4 @@
+import { walkButtons } from './ui/walk.ts'
 import { presence } from './presence.ts'
 import { placement } from './home/placement.ts'
 import './ui/style.css'
@@ -32,6 +33,7 @@ let busy = false,
   ready = false
 const history: Plan[] = []
 function draw() {
+  document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
   view.draw(state, inside, plot)
   panel(screen, state, draft, plot, occupied, api.online)
 }
@@ -217,8 +219,22 @@ function revise(key: string, value: number) {
   if (action) void send(action)
 }
 function canPreview() {
-  return ready && !busy && screen === 'house' && !['draft', 'foundation', 'structure'].includes(state.stage)
+  return ready && !busy && walkScreen()
 }
+function walkScreen() {
+  return screen === 'house' && !['draft', 'foundation', 'structure'].includes(state.stage)
+}
+const unbindWalk = walkButtons({
+  active: view.path.choosing,
+  cancel: view.path.clear,
+  begin() {
+    if (!canPreview() || view.keys.size) return
+    if (view.cam.isPortrait()) view.cam.focus(0.55)
+    view.player()?.follow([])
+    view.path.choose()
+  },
+  commit: () => view.path.commit(canPreview() ? view.player() : undefined),
+})
 const stop = controls(canvas, view, dispatch, canPreview)
 document.addEventListener('click', (e) => {
   const key = (e.target as Element).closest('button')?.dataset.key
@@ -234,6 +250,7 @@ window.addEventListener('online', () => {
 window.addEventListener('pagehide', (e) => {
   if (!e.persisted) {
     room.stop()
+    unbindWalk()
     stop()
     view.dispose()
   }

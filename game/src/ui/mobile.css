@@ -189,3 +189,35 @@ canvas {
 body:has(#route:not([hidden])) :is(#notice, main) {
   visibility: hidden;
 }
+#plan-walk[hidden] {
+  display: none;
+}
+#plan-walk {
+  font-size: 14px;
+}
+#plan-walk[aria-pressed='true'] {
+  background: #ffdf85;
+}
+#route-actions:not([hidden]) {
+  position: fixed;
+  display: flex;
+  background: var(--cream);
+  padding: 8px;
+  gap: 8px;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: var(--shade);
+  border-radius: 22px;
+}
+#route-actions button {
+  margin: 0;
+  min-width: 100px;
+}
+@media (max-height: 530px) {
+  #route-actions:not([hidden]) {
+    bottom: 12px;
+    left: 12px;
+    transform: none;
+  }
+}

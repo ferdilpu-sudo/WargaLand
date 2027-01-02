@@ -81,3 +81,7 @@ Di kavling, geser dengan dua jari untuk menggerakkan kamera, cubit untuk zoom, a
 ## Pratinjau jalur · Update 10
 
 Pada layar Rumah, ketuk tujuan atau tahan untuk melihat jalur dan jarak. Lepaskan untuk berjalan. Geser jari atau sentuhkan jari kedua untuk membatalkan. Kontrol desktop mendukung klik, tahan dan WASD. [Aturan dan pengujian](docs/p0-10.md).
+
+## Jalur tanpa menahan jari · Update 11
+
+Tekan **Jalur** di dekat kontrol kamera, ketuk tanah untuk melihat rute, lalu pilih **Jalan** atau **Batal**. Tujuan bisa diubah sebelum berangkat. [Panduan dan pengujian](docs/p0-11.md).

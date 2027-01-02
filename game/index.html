@@ -24,6 +24,7 @@
       ><button data-key="camera" title="Atur ulang" aria-label="Atur ulang">
         <i data-lucide="scan"></i>
       </button>
+      <button id="plan-walk" aria-pressed="false" aria-controls="route route-actions" hidden>Jalur</button>
     </aside>
     <nav>
       <button data-key="bag"><i data-lucide="backpack"></i>Tas</button
@@ -32,6 +33,10 @@
       ><button data-key="map"><i data-lucide="map"></i>Peta</button>
     </nav>
     <output id="route" hidden aria-live="polite"></output>
+    <div id="route-actions" role="group" aria-label="Pratinjau jalur" hidden>
+      <button id="cancel-walk">Batal</button>
+      <button id="go-walk" class="primary" disabled>Jalan</button>
+    </div>
     <div id="notice" role="status" hidden></div>
     <script type="module" src="/src/boot.ts"></script>
   </body>
