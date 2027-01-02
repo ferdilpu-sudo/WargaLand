@@ -1,3 +1,4 @@
+import { chestPoint } from './interior.ts'
 import { spot, type Plan } from './plan.ts'
 import { garden, terrace, type Area } from './yard.ts'
 import { whereabouts } from './harjo.ts'
@@ -82,10 +83,11 @@ export function targets(s: State, inside: boolean): Target[] {
       ...(s.terrace || s.goal === 'teras' ? [{ id: 'terrace' as const, ...beside(p, terrace(p)), height: 0.2 }] : []),
       ...(s.stage === 'home' ? streetTargets() : []),
     ]
+  const pieces = { ...furniture, chest: chestPoint(p, s.chestSlot) }
   const items: Target[] = [{ id: 'exit', center: entry, height: 0.25, stand: at(door, 2) }]
   for (const id of ['bed', 'chest', 'basket'] as const) {
     if (id === 'basket' && s.stage !== 'basket') continue
-    const { x, z } = furniture[id]
+    const { x, z } = pieces[id]
     items.push({
       id,
       center: at(x, z),

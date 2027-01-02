@@ -373,3 +373,7 @@ Lihat [audit dan cara mengulang pengujian](docs/p2-54.md). Agenda merangkum juml
 ### Audit lanjutan Update 54
 
 Terapkan migrasi D1 sampai **0012** sebelum memakai Worker baru. Untuk basis data lokal jalankan `npm run migrate`. Kelola ajakan antar akun di **Agenda → Buku Warga → Teman kampung**. Buka **Rincian hasil** di Agenda atau meja pasar untuk melihat nilai bahan dan laba sebelum tenaga dari penjualan yang sudah dibayar. [Audit dan panduan uji](docs/p2-54.md).
+
+## P3 · Update 01 · Mengembangkan kampung
+
+Buka **Tas → Atur letak peti** untuk menyimpan draf, melihat konflik di denah, dan memindahkan peti tanpa biaya. [Panduan penataan dan pemeriksaan akses](docs/p3-01.md).

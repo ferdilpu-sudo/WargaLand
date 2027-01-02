@@ -1,3 +1,4 @@
+import { chestPoint } from '../home/interior.ts'
 import { corners, sides } from '../home/placement.ts'
 import { furniture, nextFixture } from '../home/objects.ts'
 import { kit, type Kit } from './kit.ts'
@@ -94,9 +95,10 @@ function markFixture({ box }: Kit, state: State) {
   }
 }
 
-function furnish({ box, part }: Kit, basket: boolean) {
-  const { bed, chest } = furniture
-  if (basket) {
+function furnish({ box, part }: Kit, state: State) {
+  const { bed } = furniture
+  const chest = chestPoint(state.plan, state.chestSlot)
+  if (state.stage === 'basket') {
     const { x, z } = furniture.basket
     part('stem', 0x975329, x, 0.38, z, 0.82, 0.36, 0.82)
     for (const y of [0.31, 0.49, 0.56]) part('stem', 0xe09c45, x, y, z, 0.89, 0.05, 0.89)
@@ -111,7 +113,7 @@ function furnish({ box, part }: Kit, basket: boolean) {
   box(0xfffdf3, bed.x, 0.84, -1.97, 0.94, 0.19, 0.46)
   box(wood, chest.x, 0.53, chest.z, 1.16, 0.7, 0.75)
   box(0xdf9335, chest.x, 0.92, chest.z, 1.22, 0.15, 0.82)
-  box(0xffd453, chest.x, 0.72, -1.29, 0.19, 0.24, 0.04)
+  box(0xffd453, chest.x, 0.72, chest.z + 0.41, 0.19, 0.24, 0.04)
 }
 function hasRoof(step: number, previewBuild: boolean) {
   return step <= 1 || step >= 5 || (step === 4 && previewBuild)
@@ -131,7 +133,7 @@ export function house(state: State, plan: Plan, inside: boolean, previewBuild = 
     walls(k, plan, wallColor(step, state.paint, previewBuild), open)
   if (!invalid && !open && hasRoof(step, previewBuild)) roof(k, state.ridge)
   if (open) {
-    furnish(k, state.stage === 'basket')
+    furnish(k, state)
     markFixture(k, state)
   }
   const g = k.finish()

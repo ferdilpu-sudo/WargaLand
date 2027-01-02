@@ -1,3 +1,4 @@
+import { layoutCommand } from './interior.ts'
 import { peerCommand } from './friends.ts'
 import { boardCommand } from './board.ts'
 import { isTable } from '../home/table.ts'
@@ -31,7 +32,7 @@ function numbered(key: string, state: State): Command | undefined {
   return variantCommand(key)
 }
 function variantCommand(key: string): Command | undefined {
-  const peer = peerCommand(key)
+  const peer = peerCommand(key) ?? layoutCommand(key)
   if (peer) return peer
   const task = /^volunteer-(sweep|food)-(\d+)$/.exec(key)
   if (task) return { action: 'volunteer', value: { task: task[1], start: Number(task[2]) } }
@@ -51,6 +52,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
   if (key === 'placeOne')
     return { action: state.stage === 'foundation' ? 'mark' : 'panel', value: state.placed ?? 0 }
   const actions: Record<string, unknown> = {
+    discardChest: null,
     savePattern: null,
     acceptKitchen: null,
     releaseKitchen: null,
@@ -97,6 +99,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 
 // Gardening and trading continue on the same screen.
 export function screenAfter(action: string, screen: Screen) {
+  if (['draftChest', 'moveChest', 'discardChest'].includes(action)) return screen
   if (isTable(action)) return screen === 'stalls' ? 'stalls' : 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
   if (['friend', 'invites', 'scheduleWater', 'stopWater', 'focus', 'fair', 'contest', 'festival', 'community'].includes(action)) return 'agenda'

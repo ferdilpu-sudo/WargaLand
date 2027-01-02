@@ -1,3 +1,4 @@
+import { interior } from './interior.ts'
 import { pantry } from './kitchen.ts'
 import type { State } from '../home/state.ts'
 import { restButton } from './needs.ts'
@@ -13,7 +14,7 @@ export function storage(s: State) {
       : s.stage === 'choice'
         ? button('store', 'Simpan semua di peti', 'primary')
         : '<p>Selesaikan pengenalan untuk memindahkan barang.</p>') +
-    pantry(s) + button('house', 'Kembali', 'link')
+    pantry(s) + interior(s) + button('house', 'Kembali', 'link')
   )
 }
 

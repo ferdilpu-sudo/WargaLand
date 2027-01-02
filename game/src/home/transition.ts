@@ -1,3 +1,4 @@
+import { arrange } from './interior.ts'
 import { friendship } from './friends.ts'
 import { setSharing } from './consent.ts'
 import { festival } from './festival.ts'
@@ -165,6 +166,7 @@ export function apply(
 }
 
 function homeAction(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
+  if (['draftChest', 'moveChest', 'discardChest'].includes(action)) return arrange(s, action, value)
   if (['friend', 'invites'].includes(action)) return friendship(s, action, value)
   if (action !== 'discover') live(s, action, value, at, project, reference)
   recordVisit(s, action, value, at)

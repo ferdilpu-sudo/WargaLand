@@ -48,6 +48,8 @@ export type Harjo = {
 export type Task = { npc: boolean; started: number; lease: number; finished: number | null; mine: boolean }
 export type Project = { plot: number; help?: boolean; tasks: Task[] }
 export type State = {
+  chestDraft?: number
+  chestSlot?: number
   noInvites?: boolean
   avatar?: Adult
   version: number

@@ -20,6 +20,9 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  draftChest: 'Draf tersimpan · Peti belum dipindah',
+  moveChest: 'Peti dipindah · Isi tetap sama',
+  discardChest: 'Draf dibatalkan',
   friend: 'Daftar teman diperbarui',
   invites: 'Pengaturan ajakan disimpan',
   community: 'Izin kenangan kerja bakti diperbarui',

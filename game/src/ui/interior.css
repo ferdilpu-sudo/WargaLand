@@ -1,0 +1,20 @@
+#interior {
+  margin-block: 12px;
+  padding: 8px;
+  background: #f0f6ee;
+  border-radius: 14px;
+}
+#interior summary {
+  cursor: pointer;
+  padding: 12px;
+  font-weight: 800;
+}
+#interior svg {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+}
+#interior button {
+  width: 100%;
+  margin-bottom: 6px;
+}
