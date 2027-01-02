@@ -12,5 +12,6 @@ export function notify(text: string) {
 export function savedMessage(action: string, state: State) {
   if (['split', 'sell', 'store', 'feast'].includes(action) && state.firstHarvest)
     return `Total panen +${rupiah(state.firstHarvest.income)} · Sisa tas ${state.bag}`
+  if (action === 'goal') return `Tersimpan · Tempat ${state.goal} ditandai di halaman`
   return 'Tersimpan · ' + (state.stage === 'home' ? 'Rumahmu siap' : 'Progres diperbarui')
 }

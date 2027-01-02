@@ -129,3 +129,7 @@ Tanda kuning di lantai menunjukkan perabot untuk langkah berikutnya. Di panel **
 ## Pembagian panen · Update 22
 
 Sesudah mengambil singkong, buka **Bagi singkong sendiri**. Pilih jumlah yang dijual dan disisihkan untuk jamuan. Sisa masuk peti setelah konfirmasi. Periksa pendapatan serta saldo akhir sebelum menyimpan. Ringkasan panen bisa dibuka lagi di **Tas**. [Panduan transaksi](docs/p0-22.md).
+
+## Letak teras dan kebun · Update 23
+
+Di **Rencana berikutnya**, pilih **Teras** atau **Kebun** untuk melihat letaknya di halaman, lalu konfirmasi. Patok kuning menandai rencana yang tersimpan. Ganti pilihan lewat **Agenda**. [Panduan rencana](docs/p0-23.md).

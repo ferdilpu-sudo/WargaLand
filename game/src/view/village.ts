@@ -1,6 +1,7 @@
 import { kit, type Kit } from './kit.ts'
 import type { Plan } from '../home/plan.ts'
-import { bounds, conflicts, spot } from '../home/plan.ts'
+import { bounds, conflicts } from '../home/plan.ts'
+import { paving } from '../home/yard.ts'
 const greens = [0x7aaf43, 0x458746, 0xa8c74c, 0x43875a]
 function palm({ part }: Kit, x: number, z: number, h: number) {
   part('stem', 0x9e6b42, x, h / 2, z, 0.38, h, 0.4)
@@ -99,8 +100,7 @@ function plants({ part }: Kit) {
   }
 }
 export function yard(p: Plan, editing: boolean) {
-  const { box, finish } = kit(),
-    door = spot(p, p.door - 1.5, 3.1)
+  const { box, finish } = kit()
   const { cx, cz, w } = bounds(p)
   if (editing) {
     for (const { x, z } of conflicts(p)) {
@@ -110,15 +110,13 @@ export function yard(p: Plan, editing: boolean) {
     for (let i = -8; i <= 8; i++) box(0xf6f5ce, 0, 0.011, i, 12, 0.012, 0.023)
     for (let i = -6; i <= 6; i++) box(0xf6f5ce, i, 0.011, 0, 0.023, 0.012, 16)
   }
-  const side = p.turn === 2 ? cx - w / 2 - 0.5 : door.x
   function path(x: number, z: number, x2: number, z2: number) {
     const n = Math.ceil(Math.hypot(x2 - x, z2 - z) / 0.86)
     for (let i = 0; i < n; i++)
       box(0xeed2a0, x + ((x2 - x) * i) / n, 0.03, z + ((z2 - z) * i) / n, 0.73, 0.055, 0.72)
   }
-  path(door.x, door.z, side, door.z)
-  path(side, door.z, side, 7.38)
-  path(side, 7.38, 0, 7.38)
+  const points = paving(p)
+  points.slice(1).forEach((to, i) => path(points[i].x, points[i].z, to.x, to.z))
   box(0xeed2a0, 0, 0.03, 7.38, 0.8, 0.055, 0.8)
   if (editing) box(0xd5bd76, cx, 0.015, cz, w, 0.02, 9 - w)
   return finish()

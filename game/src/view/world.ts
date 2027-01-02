@@ -1,5 +1,5 @@
 import { addNameplate } from './nameplate.ts'
-import { bounds } from '../home/plan.ts'
+import { bounds, type Plan } from '../home/plan.ts'
 import { trail } from './trail.ts'
 import { villageTour } from './tour.ts'
 import * as T from 'three'
@@ -13,6 +13,8 @@ import { village, yard } from './village.ts'
 import { house } from './house.ts'
 import { dispose } from './kit.ts'
 import { light } from './light.ts'
+import { plannedSite } from './site.ts'
+import { site, type Goal } from '../home/yard.ts'
 import { type Point } from '../home/walk.ts'
 import { type State, start } from '../home/state.ts'
 
@@ -21,6 +23,7 @@ function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
   addNameplate(building, s, inside, preview)
   const lot = new T.Group()
   lot.add(building, yard(s.plan, s.stage === 'draft'))
+  if (s.goal && (preview || s.stage === 'home')) lot.add(plannedSite(s.plan, s.goal, preview))
   world.add(lot)
   return lot
 }
@@ -69,8 +72,9 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
   }
   return {
     preview,
-    previewBuild(field: 'ridge' | 'paint', value: number) {
+    previewBuild(field: 'ridge' | 'paint' | 'goal', value: number | Goal) {
       draw({ ...state, [field]: value }, inside, selected, true)
+      if (field === 'goal') faceSite(cam, state.plan, value as Goal)
       if (field === 'paint') cam.focus((state.plan.turn * Math.PI) / 2 + 0.18, false, true, bounds(state.plan))
     },
     path,
@@ -83,6 +87,15 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     player: people.player,
     dispose: disposeWorld,
   }
+}
+// Look from the yard toward the house, so the walls never hide the area.
+function faceSite(cam: ReturnType<typeof cameraFor>, plan: Plan, goal: Goal) {
+  const { x, z, w, d } = site(plan, goal)
+  const { cx, cz } = bounds(plan)
+  const center = { cx: x + w / 2 - 6, cz: z + d / 2 - 8 }
+  cam.focus(Math.atan2(center.cx - cx, center.cz - cz) + 0.35, false, false, center)
+  cam.camera.zoom = 1.5
+  cam.camera.updateProjectionMatrix()
 }
 function cleanup(
   stop: () => void,

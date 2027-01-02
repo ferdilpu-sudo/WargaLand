@@ -1,5 +1,5 @@
 import { notify, savedMessage } from './ui/notice.ts'
-import { bindBuild } from './ui/finish.ts'
+import { bindPreviews } from './ui/previews.ts'
 import { actionFor } from './ui/actions.ts'
 import { nextFixture, targets, type Fixture } from './home/objects.ts'
 import { walkButtons } from './ui/walk.ts'
@@ -31,7 +31,7 @@ function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
   view.draw(state, inside, plot)
   panel(screen, state, draft, plot, occupied, api.online, inside)
-  bindBuild(view.previewBuild)
+  bindPreviews(view.previewBuild, state.goal)
 }
 function select(id: number) {
   const available = Array.from({ length: 30 }, (_, i) => 1 + ((id + 29 + i) % 30)).find(

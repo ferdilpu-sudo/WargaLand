@@ -32,6 +32,7 @@ for (const mode of ['online', 'offline']) {
     await expect(page.locator('main h1')).toHaveText('Rencana berikutnya')
     await expect(page.locator('#cash')).toHaveText('Rp8.000')
     await expect(page.locator('.receipt')).toContainText('Disimpan 2 · Jamuan Pak Harjo 2')
+    await page.locator('[data-goal=teras]').click()
     await click('teras')
     await expect(page.locator('main h1')).toHaveText('Rumahmu siap')
     await page.reload()

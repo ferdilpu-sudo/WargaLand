@@ -25,6 +25,7 @@ test('touch furniture, transfer cassava, reload and cross the doorway', async ({
   await tap('take')
   await pick(276, 292, 'Tas & peti')
   await tap('store')
+  await page.locator('[data-goal=teras]').tap()
   await tap('teras')
   await page.reload()
   await expect(page.locator('main')).toContainText('Buka peti · 6')

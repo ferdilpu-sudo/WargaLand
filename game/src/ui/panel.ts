@@ -1,6 +1,7 @@
 import { bindSplit, receipt, rupiah, splitControls } from './harvest.ts'
 import { finishControls } from './finish.ts'
 import { roofControls } from './roof.ts'
+import { goalControls } from './goal.ts'
 import { corners, sides } from '../home/placement.ts'
 import { agenda } from './agenda.ts'
 import { compare } from './preview.ts'
@@ -117,9 +118,6 @@ function harvest(s: State) {
     button('feast', 'Sisihkan dua untuk jamuan', '', n < 2)
   )
 }
-function goals(s: State) {
-  return `<h1>Rencana berikutnya</h1><p>${s.goal ? 'Sekarang memilih ' + s.goal + '. ' : ''}Teras untuk menyambut tamu, kebun untuk menanam pangan. Keduanya perlu 6 m².</p><div class="row">${button('teras', 'Teras')}${button('kebun', icon('sprout') + 'Kebun')}</div>`
-}
 function storage(s: State) {
   const can = s.stage === 'home'
   return (
@@ -152,12 +150,12 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
     case 'choice':
       return harvest(s)
     case 'goal':
-      return goals(s) + receipt(s)
+      return goalControls(s) + receipt(s)
     case 'home':
       return (
         '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
         s.goal +
-        '. Ketuk untuk berjalan. Tahan untuk melihat jalur.</p>' +
+        '. Patok kuning menandai tempatnya di halaman. Ketuk untuk berjalan.</p>' +
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')
@@ -211,7 +209,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return review
     case 'agenda':
       return (
-        (s.stage === 'home' ? goals(s) : '<h1>Pulang</h1>') +
+        (s.stage === 'home' ? goalControls(s) : '<h1>Pulang</h1>') +
         agenda(s, occupied.length >= 30) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
