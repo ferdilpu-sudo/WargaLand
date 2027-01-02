@@ -57,7 +57,7 @@ export function homeStalls(s: State) {
     button('refresh', 'Perbarui stok lapak') +
     (last ? `<p>Pembelian keripik terakhir · Kavling ${last.plot} · ${rupiah(last.unit)}</p>` : '') +
     (others.map((o) => row(s, o)).join('') || '<p>Belum ada lapak tetangga yang buka.</p>') +
-    (s.homeStall ? stallEntry(s) + seller(s) : '') +
+    (s.homeStall ? stallEntry(s) + seller(s) + marginHistory(s) : '') +
     button('live', 'Kembali ke jalan') +
     button('house', 'Pulang') +
     '</section>'

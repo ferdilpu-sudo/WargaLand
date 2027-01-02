@@ -1,3 +1,4 @@
+import { marginReport } from '../src/home/margins.ts'
 import { readFileSync } from 'node:fs'
 import { progress } from '../src/home/catering.ts'
 import { exterior } from '../src/home/street.ts'
@@ -255,6 +256,11 @@ test('only five paid packs remain, in order, at their own replacement prices', a
   }
   const state = await seller.read()
   assert.deepEqual(state.margins?.map(m => m.cassava), [4510, 4620, 4730, 4840, 4950])
+  const report = marginReport(state.margins)
+  assert.equal(report.gross, 5000)
+  assert.equal(report.fees, 250)
+  assert.equal(report.cost, 28650)
+  assert.equal(report.profit, -23900)
   assert.equal(state.balance, 5700)
   assert.equal(state.xp?.trading, 10)
   assert.equal((await a.read()).margins, undefined)

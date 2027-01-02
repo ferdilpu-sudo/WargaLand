@@ -369,3 +369,7 @@ Di **Agenda → Dapur**, pilih **Isi harga impas** untuk mencoba harga terendah 
 ## P2 · Update 50 · Estimasi titipan dari tas
 
 Di **Warung → Meja pasar umum** atau lapak rumah, ubah jumlah bungkus dan harga untuk melihat estimasi laba sebelum konfirmasi. [Panduan titipan manual](docs/p2-50.md).
+
+## P2 · Update 51 · Ringkasan margin penjualan
+
+Mulai Berdagang tingkat 2, buka **Riwayat margin** di Warung atau lapak rumah sendiri untuk melihat total lima penjualan keripik terbaru. [Panduan laporan](docs/p2-51.md).

@@ -1,3 +1,4 @@
+import { checkMargins } from './checkMargins.ts'
 import { checkListingPreview } from './agendaPreview.ts'
 import { execFileSync } from 'node:child_process'
 import { test, expect, type Page } from '@playwright/test'
@@ -54,6 +55,7 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
   await page.locator('nav [data-key=house]').click()
   await click(page, 'warung')
   await expect(page.locator('#consign output')).toContainText('Rp14.250')
+  await expect(page.locator('#margins')).toHaveCount(0)
   const preview = page.locator('#consign output')
   await expect(preview).toContainText('Laba Rp3.450 sebelum tenaga')
   await page.locator('#packs').fill('3')
@@ -84,9 +86,7 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
   await expect(page.locator('#cash')).toHaveText('Rp29.125')
   await click(page, 'warung')
   await expect(page.locator('#board')).toContainText('masuk Rp7.125')
-  await page.locator('#margins summary').click()
-  await expect(page.locator('#margins li')).toContainText('Laba Rp1.725')
-  await expect(page.locator('#margins li')).toContainText('bahan Rp5.400')
+  await checkMargins(page)
   await page.locator('#board p').filter({ hasText: 'Terjual terakhir' }).scrollIntoViewIfNeeded()
   await page.screenshot({ path: info.outputPath('sale.png') })
   await page.locator('nav [data-key=bag]').click()
@@ -139,7 +139,7 @@ test('level four stall survives reload and shows open and closed on the street',
 
 test('street shopper buys the last pack while stall owner is away', async ({ page, browser }, info) => {
   await settle(page, 19)
-  seed("UPDATE residents SET state=json_set(state,'$.orders',5,'$.chipBag',1) WHERE plot=20")
+  seed("UPDATE residents SET state=json_set(state,'$.orders',5,'$.chipBag',1,'$.xp.trading',40) WHERE plot=20")
   await reload(page)
   await click(page, 'warung')
   await click(page, 'installStall')
@@ -155,6 +155,7 @@ test('street shopper buys the last pack while stall owner is away', async ({ pag
   await click(buyer, 'live')
   await expect(buyer.locator('#street-stalls')).toContainText('Kavling 20 · Buka')
   await click(buyer, 'stalls')
+  await expect(buyer.locator('#margins')).toHaveCount(0)
   await buyer.locator('#home-stalls [data-key^="pack-20-"]').click()
   await expect(buyer.locator('#home-stalls')).toContainText('Pembelian keripik terakhir · Kavling 20')
   await expect(buyer.locator('#home-stalls [data-key^="pack-20-"]')).toHaveCount(0)
@@ -163,6 +164,8 @@ test('street shopper buys the last pack while stall owner is away', async ({ pag
   await page.goto('/')
   await expect(page.locator('#cash')).toHaveText('Rp31.125')
   await expect(page.locator('[data-key=stalls]')).toContainText('Tutup')
+  await click(page, 'stalls')
+  await checkMargins(page)
 })
 
 test('fifth order delivered from the kitchen unlocks the home stall', async ({ page }) => {
