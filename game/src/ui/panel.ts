@@ -1,4 +1,4 @@
-import { motionControl } from './motion.ts'
+import { preferences } from './preferences.ts'
 import {
   createIcons,
   House,
@@ -248,10 +248,13 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
   document.querySelector('#cash')!.textContent = rupiah(s.balance)
   const label = s.plot ? address(s.plot) : 'Pulang · 01'
   const root = document.querySelector('main')!
+  const section = screen + '-' + s.stage
+  if (root.dataset.section !== section) root.scrollTop = 0
+  root.dataset.section = section
   root.innerHTML =
     `<div class="tag">${icon('map-pin')}${label}<span>${issue(p) ? 'Belum disimpan' : icon('cloud-check') + ' Tersimpan'}</span></div>` +
     contents(screen, s, p, id, occupied, online)
-  if (screen === 'bag') motionControl(root)
+  if (screen === 'bag') preferences(root)
   for (const el of document.querySelectorAll('nav button'))
     el.classList.toggle('active', el.getAttribute('data-key') === screen)
   createIcons({

@@ -10,7 +10,7 @@ body {
   background: #b6dcba;
   color: #193e36;
   font:
-    700 16px Nunito,
+    700 1.0rem Nunito,
     system-ui;
   --cream: #fffcf1;
   --shade: 0 5px 0 #133e3724, 0 12px 32px #12312428;
@@ -61,7 +61,7 @@ aside button,
   border-radius: 24px;
 }
 .badge {
-  font-size: 21px;
+  font-size: 1.3125rem;
   line-height: 1.05;
   font-weight: 1000;
   letter-spacing: -0.8px;
@@ -79,7 +79,7 @@ aside button,
 }
 small {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   letter-spacing: 0.1px;
   font-weight: 800;
   margin-top: 4px;
@@ -88,7 +88,7 @@ small {
 .money {
   border-radius: 28px;
   padding: 12px 18px;
-  font-size: 18px;
+  font-size: 1.125rem;
   letter-spacing: 0;
 }
 .money svg {
@@ -105,7 +105,7 @@ main {
 }
 .tag,
 .stats {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #477464;
   justify-content: space-between;
 }
@@ -115,14 +115,14 @@ main {
 }
 .tag span {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 0.75rem;
   gap: 4px;
 }
 .tag svg {
   width: 17px;
 }
 h1 {
-  font-size: clamp(25px, 2.2vw, 35px);
+  font-size: clamp(1.5625rem, 2.2vw, 2.1875rem);
   letter-spacing: -1.3px;
   margin: 13px 0 6px;
   line-height: 1.1;
@@ -130,7 +130,7 @@ h1 {
 }
 p {
   line-height: 1.45;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #4d6356;
   margin: 10px 0 14px;
 }
@@ -139,7 +139,7 @@ a {
 }
 button,
 select {
-  font: 850 15px Nunito;
+  font: 850 0.9375rem Nunito;
   color: inherit;
   background: #eef0dc;
   border: none;
@@ -179,7 +179,7 @@ main > button {
 .row > * {
   flex: 1;
   padding: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .row select {
   flex: auto;
@@ -194,7 +194,7 @@ button.primary {
   color: white;
   background: var(--green);
   box-shadow: 0 4px #06483f;
-  font-size: 16px;
+  font-size: 1.0rem;
   margin-bottom: 5px;
 }
 button.primary:hover {
@@ -202,7 +202,7 @@ button.primary:hover {
 }
 button.link {
   background: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-decoration: underline;
 }
 aside {
@@ -228,7 +228,7 @@ nav button {
   flex-direction: column;
   gap: 1px;
   background: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   width: 85px;
   border-radius: 17px;
 }
@@ -248,7 +248,7 @@ nav button {
   background: #143f37;
   color: white;
   border: none;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
   pointer-events: none;
 }
@@ -261,7 +261,7 @@ body.busy main {
   align-items: center;
   gap: 12px;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 .avatar-choice select {

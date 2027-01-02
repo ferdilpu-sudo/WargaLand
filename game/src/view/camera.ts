@@ -17,7 +17,7 @@ export function cameraFor(canvas: HTMLCanvasElement) {
   function resize() {
     const w = innerWidth,
       h = innerHeight,
-      mobile = w <= 720
+      mobile = w <= 720 && (w < 500 || h > 530)
     const view = portrait ? Math.max(3.9, (3.7 * h) / w) : far ? 1100 : Math.max(18, (23 * h) / w)
     const dw = (w / h) * view
     Object.assign(camera, { left: -dw / 2, right: dw / 2, top: view / 2, bottom: -view / 2 })

@@ -93,3 +93,7 @@ Sesudah rumah berdiri, ketuk atau klik kasur, keranjang panen, peti, ambang pint
 ## Kurangi gerakan · Update 13
 
 Di **Tas → Gerakan**, pilih **Ikuti perangkat**, **Kurangi gerakan**, atau **Penuh**. Mode terbatas menghentikan gerak kamera otomatis saat tur, jalan santai anak di jalan kampung dan animasi tombol. Pilihan disimpan di browser. [Panduan dan pengujian](docs/p0-13.md).
+
+## Keterbacaan · Update 14
+
+Buka **Tas → Ukuran teks** untuk memilih 100%, 125%, atau 150%. Pada layar kecil, gulir panel untuk melihat tindakan berikutnya. Pilihan tersimpan di browser dan berlaku juga di edisi offline. [Pengujian tata letak](docs/p0-14.md).

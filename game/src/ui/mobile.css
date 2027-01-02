@@ -16,7 +16,7 @@
     top: 10px;
   }
   .badge {
-    font-size: 17px;
+    font-size: 1.0625rem;
     gap: 7px;
     padding: 7px 12px;
   }
@@ -26,7 +26,7 @@
     border-radius: 12px;
   }
   small {
-    font-size: 11px;
+    font-size: 0.75rem;
   }
   main {
     width: auto;
@@ -45,7 +45,7 @@
   }
   nav button {
     flex: 1;
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 5px;
   }
   aside {
@@ -59,11 +59,11 @@
     padding: 5px;
   }
   h1 {
-    font-size: 23px;
+    font-size: 1.4375rem;
     margin-top: 4px;
   }
   p {
-    font-size: 14px;
+    font-size: 0.9375rem;
     margin: 4px 0 8px;
   }
   .stats {
@@ -74,7 +74,7 @@
     width: max-content;
   }
 }
-@media (max-height: 530px) {
+@media (max-height: 530px) and (min-width: 500px) {
   main {
     width: 42vw;
     left: 10px;
@@ -86,7 +86,7 @@
     top: 7px;
   }
   .badge {
-    font-size: 16px;
+    font-size: 1.0rem;
     padding: 6px 12px;
   }
   nav {
@@ -101,10 +101,10 @@
     top: 47%;
   }
   p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   h1 {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 }
 #pin:not([hidden]) {
@@ -193,7 +193,7 @@ body:has(#route:not([hidden])) :is(#notice, main) {
   display: none;
 }
 #plan-walk {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 #plan-walk[aria-pressed='true'] {
   background: #ffdf85;
@@ -214,7 +214,7 @@ body:has(#route:not([hidden])) :is(#notice, main) {
   margin: 0;
   min-width: 100px;
 }
-@media (max-height: 530px) {
+@media (max-height: 530px) and (min-width: 500px) {
   #route-actions:not([hidden]) {
     bottom: 12px;
     left: 12px;
