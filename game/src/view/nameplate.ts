@@ -1,3 +1,4 @@
+import { ribbon } from './ribbon.ts'
 import { lanterns } from './lanterns.ts'
 import { plates } from '../home/plate.ts'
 import * as T from 'three'
@@ -7,6 +8,7 @@ import { address, stages, type State } from '../home/state.ts'
 export function addNameplate(building: T.Group, s: State, inside: boolean, preview: boolean) {
   if (inside || !s.plot || (s.stage !== 'finish' && stages.indexOf(s.stage) < stages.indexOf('bed'))) return
   if (s.stage === 'finish' && !preview) return
+  if (s.contest?.visible) building.add(ribbon(s.plan.door - 1.5, s.contest.best))
   if (s.fair && s.fair.lantern !== 'off') building.add(lanterns(s.fair.lantern))
   const canvas = document.createElement('canvas')
   canvas.width = 512

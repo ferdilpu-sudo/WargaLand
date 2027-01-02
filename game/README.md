@@ -277,3 +277,7 @@ Buka **Agenda → Buku Warga → Pasar malam**. Bagikan satu bungkus keripik dar
 ## P2 · Update 27 · Papan kenangan kampung
 
 Di **Agenda → Buku Warga → Papan kenangan kampung** online, pilih apakah alamat kavling dan tanggal pasar terakhirmu boleh dilihat warga setelah acara. [Panduan izin dan penarikan](docs/p2-27.md).
+
+## P2 · Update 28 · Lomba halaman
+
+Buka **Agenda → Buku Warga → Pasar malam → Lomba halaman** untuk melihat perkiraan nilai kebun atau teras. Ikut saat pasar buka dan pasang pita rekor di pintu rumah. [Aturan lomba](docs/p2-28.md).

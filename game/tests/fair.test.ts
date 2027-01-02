@@ -1,3 +1,5 @@
+import { yardScore, medal } from '../src/home/contest.ts'
+import { ribbon } from '../src/view/ribbon.ts'
 import { randomUUID } from 'node:crypto'
 import { d1 } from './d1.ts'
 import { enter, execute, village } from '../src/server/store.ts'
@@ -82,4 +84,37 @@ test('D1 board filters by permission, closure and residency and honors withdrawa
   assert.deepEqual((await enter(db, 'fair2', randomUUID(), 'open')).memories, [{ plot: 1, start: saturday }])
   await execute(db, owner, { ...share, version: 3, id: randomUUID(), value: { start: saturday, share: false } }, 'open')
   assert.deepEqual(await read(), [])
+})
+
+const judge = (s: State, value: unknown, at = saturday) => apply(s, { action: 'contest', value }, at)
+
+test('yard contest scores actual watered beds or an inaugurated terrace, without spending stock', () => {
+  const wet = { planted: saturday - 1500, watered: true }
+  const garden = [wet, wet, wet, null, null, { planted: saturday, watered: false }]
+  const s = { ...home, garden }
+  assert.throws(() => judge(home, saturday))
+  assert.throws(() => judge(s, { start: saturday, score: 6 }))
+  assert.throws(() => judge(s, saturday, saturday - 1))
+  assert.throws(() => judge(s, saturday, monday))
+  assert.throws(() => judge(s, 'show'))
+  const entered = judge(s, saturday)
+  assert.deepEqual(entered, { ...s, version: s.version + 1, contest: { start: saturday, score: 3, best: 3, visible: true } })
+  assert.throws(() => judge(entered, saturday))
+  const terrace = { started: 1, done: false, npc: [true, true, true] }
+  assert.equal(yardScore({ ...home, terrace }), 0)
+  assert.equal(yardScore({ ...home, terrace: { ...terrace, done: true } }), 6)
+  assert.deepEqual([1, 2, 3, 5, 6].map(medal), ['Perunggu', 'Perunggu', 'Perak', 'Perak', 'Emas'])
+})
+
+test('a lower weekly score keeps the best ribbon and respects the display setting', () => {
+  const wet = { planted: saturday, watered: true }
+  const gold = judge({ ...home, garden: Array(6).fill(wet) }, saturday)
+  const hidden = judge(gold, 'hide', monday)
+  const next = fairWindow(monday).next
+  const s = { ...hidden, garden: [wet, null, null, null, null, null] }
+  assert.throws(() => judge(s, saturday, next))
+  const again = judge(s, next, next)
+  assert.deepEqual(again.contest, { start: next, score: 1, best: 6, visible: false })
+  assert.equal(judge(again, 'show', next).contest?.visible, true)
+  assert.ok(ribbon(0.5, 6).children.length > 0)
 })

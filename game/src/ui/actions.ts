@@ -32,7 +32,8 @@ function numbered(key: string, state: State): Command | undefined {
 function variantCommand(key: string): Command | undefined {
   const consent = /^memory-(share|hide)-(\d+)$/.exec(key)
   if (consent) return { action: 'fair', value: { start: Number(consent[2]), share: consent[1] === 'share' } }
-  if (key.startsWith('fair-')) return { action: 'fair', value: Number(key.slice(5)) || key.slice(5) }
+  const event = /^(fair|contest)-([a-z]+|\d+)$/.exec(key)
+  if (event) return { action: event[1], value: Number(event[2]) || event[2] }
   const party = /^celebrate-(harjo|sari)-(cassava|chips)$/.exec(key)
   if (party) return { action: 'celebrate', value: { guest: party[1], dish: party[2] } }
   const meal = /^(cook|host|carve)-([a-z]+)$/.exec(key)
@@ -93,7 +94,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: Screen) {
   if (isTable(action)) return screen === 'stalls' ? 'stalls' : 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
-  if (['scheduleWater', 'stopWater', 'focus', 'fair'].includes(action)) return 'agenda'
+  if (['scheduleWater', 'stopWater', 'focus', 'fair', 'contest'].includes(action)) return 'agenda'
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'

@@ -1,3 +1,4 @@
+import { contestCard } from './contest.ts'
 import { now } from '../home/clock.ts'
 import { fairWindow } from '../home/fair.ts'
 import type { State } from '../home/state.ts'
@@ -18,6 +19,7 @@ export function fairCard(s: State) {
     ${button('fair-join', 'Bagikan 1 bungkus dari tas', 'primary', !s.chipBag || !!s.job)}
     ${last ? `<p>Ikut ${last.count} kali · Lampion ${last.lantern === 'off' ? 'dilepas' : styles[last.lantern]}</p>
       <div class="row">${controls}</div>` : ''}
+    ${contestCard(s)}
   </section>`
 }
 
@@ -36,6 +38,12 @@ export function tickFair() {
   const join = card.querySelector<HTMLButtonElement>('.primary')!
   join.hidden = !open || joined
   join.dataset.key = 'fair-' + start
+  const contest = card.querySelector<HTMLElement>('#contest')!
+  const entered = Number(contest.dataset.last) >= start
+  const submit = contest.querySelector('button')!
+  submit.hidden = !open || entered
+  submit.dataset.key = 'contest-' + start
+  contest.querySelector('#contest-status')!.textContent = !open ? 'Ikut saat pasar buka.' : entered ? 'Sudah dinilai pekan ini.' : ''
   const time = `${Math.floor(left / 60)} jam ${left % 60} menit nyata`
   const status = open ? `${joined ? 'Sudah ikut.' : 'Buka.'} Tutup dalam ${time} (${date(end)}).` : `Buka dalam ${time}.`
   card.querySelector('#fair-clock')!.textContent = `${status} Berikutnya ${date(next)} waktu perangkat.`
