@@ -60,7 +60,7 @@ export type State = {
   chips?: number
   chipBag?: number
   parcel?: number
-  batch?: { due: number; fromChest: number; result?: "cancelled" | "parcel" | "chest" }
+  batch?: { due: number; fromChest: number; auto?: { unit: number; due: number; stopped?: boolean }; result?: "cancelled" | "parcel" | "chest" | "held" | "listed" }
   feast: number
   firstHarvest?: { sold: number; stored: number; feast: number; income: number }
   balance: number

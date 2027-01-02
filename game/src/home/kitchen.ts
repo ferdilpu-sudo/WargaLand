@@ -1,18 +1,22 @@
-import { oilPrice } from './market.ts'
-import { check } from './plan.ts'
+import { maxUnit, oilPrice } from './market.ts'
+import { check, integer } from './plan.ts'
 import type { State } from './state.ts'
 import { limit, nextWater, settleWater } from './schedule.ts'
 
 export const shelf = 6
 export const seconds = 600
 export const isKitchen = (key: string) =>
-  ['buyOil', 'makeChips', 'stopChips', 'claimChips', 'takeChips'].includes(key)
+  ['buyOil', 'makeChips', 'makeAndList', 'stopListing', 'stopChips', 'claimChips', 'takeChips'].includes(key)
 export const cooking = (s: State) => (s.batch && !s.batch.result ? s.batch : undefined)
-export const nextDue = (s: State) => nextWater(s)?.due ?? cooking(s)?.due ?? Infinity
+export const listingSeconds = 300
+export const holding = (s: State) => s.batch?.result === 'held'
+export const busy = (s: State) => cooking(s) || holding(s)
+export const nextDue = (s: State) =>
+  nextWater(s)?.due ?? cooking(s)?.due ?? (holding(s) ? s.batch!.auto!.due : Infinity)
 
 export function unavailable(s: State) {
   if (s.job) return 'Selesaikan tugas bangunanmu dulu.'
-  if (cooking(s)) return 'Dapur masih dipakai.'
+  if (busy(s)) return 'Dapur masih dipakai.'
   if (nextWater(s) && s.watering!.length >= limit) return 'Tunggu jadwal penyiraman selesai.'
   if (!s.oil) return 'Beli minyak di Warung Bu Sari.'
   if (s.chest + s.bag < 2) return 'Perlu dua singkong dari peti atau tas.'
@@ -30,7 +34,18 @@ export function storeChips(s: State, amount: number) {
 export function settleAgenda(s: State, at: number) {
   settleWater(s, at)
   const batch = cooking(s)
-  if (batch && at >= batch.due) batch.result = storeChips(s, 2)
+  if (batch && at >= batch.due) {
+    batch.result = batch.auto && !batch.auto.stopped ? 'held' : storeChips(s, 2)
+  }
+  // Only the output of this batch can be transferred. Never draw from free stock.
+  const order = s.batch?.auto
+  if (order && holding(s) && at >= order.due) {
+    if (s.listing || !s.orders) s.batch!.result = storeChips(s, 2)
+    else {
+      s.listing = { quantity: 2, unit: order.unit, ticket: s.version + 1 }
+      s.batch!.result = 'listed'
+    }
+  }
   return s
 }
 
@@ -45,13 +60,17 @@ function reserve(s: State, at: number) {
   s.batch = { fromChest, due: after + seconds }
 }
 
-export function kitchen(s: State, action: string, at: number) {
+export function kitchen(s: State, action: string, at: number, value?: unknown) {
   switch (action) {
     case 'buyOil':
       check(!s.job && s.balance >= oilPrice, 'Periksa saldo dan tugas bangunanmu.')
       s.balance -= oilPrice
       s.oil = (s.oil ?? 0) + 1
       break
+    case 'makeAndList':
+      return scheduleListing(s, at, value)
+    case 'stopListing':
+      return cancelListing(s)
     case 'makeChips':
       return reserve(s, at)
     case 'stopChips': {
@@ -76,4 +95,19 @@ export function kitchen(s: State, action: string, at: number) {
       break
     }
   }
+}
+
+function scheduleListing(s: State, at: number, value: unknown) {
+  check(s.orders && !s.listing, 'Selesaikan pesanan pertama dan kosongkan meja dulu.')
+  check(!nextWater(s) || s.watering!.length + 2 <= limit, 'Maksimal tiga tugas.')
+  const unit = integer(value, maxUnit, 1)
+  reserve(s, at)
+  s.batch!.auto = { unit, due: s.batch!.due + listingSeconds }
+}
+
+function cancelListing(s: State) {
+  const order = s.batch?.auto
+  check(order && !order.stopped && busy(s))
+  order.stopped = true
+  if (holding(s)) s.batch!.result = storeChips(s, 2)
 }

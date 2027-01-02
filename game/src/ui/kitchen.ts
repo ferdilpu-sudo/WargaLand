@@ -1,5 +1,5 @@
-import { oilPrice } from '../home/market.ts'
-import { cooking, seconds, shelf, unavailable } from '../home/kitchen.ts'
+import { examplePrice, maxUnit, oilPrice } from '../home/market.ts'
+import { holding, listingSeconds, cooking, seconds, shelf, unavailable } from '../home/kitchen.ts'
 import { nextWater } from '../home/schedule.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
@@ -27,26 +27,44 @@ export function pantry(s: State) {
   )
 }
 
-export function kitchenPanel(s: State) {
+export function kitchenPanel(s: State, online = false) {
   if (s.stage !== 'home') return ''
   const title = '<h2>Dapur keripik</h2>'
   const active = cooking(s)
+  const order = s.batch?.auto
+  const pending =
+    order && !order.stopped && (active || holding(s))
+      ? `<p>Titip 2 bungkus × ${rupiah(order.unit)} · <span data-water-due="${order.due}"></span></p>` +
+        button('stopListing', 'Batalkan titip jual saja')
+      : ''
+  if (holding(s))
+    return title + '<p>Produksi selesai · 2 bungkus dicadangkan untuk meja pasar.</p>' + pending + pantry(s)
   if (active)
     return (
       title +
       `<p>Disisihkan · 2 singkong dan 1 minyak</p><p data-water-due="${active.due}"></p>` +
+      pending +
       button('stopChips', 'Batalkan dan kembalikan bahan') +
       pantry(s)
     )
+  return options(s, online, title)
+}
+
+function options(s: State, online: boolean, title: string) {
+  const order = s.batch?.auto
   const reason = unavailable(s)
   const destination = (s.chips ?? 0) + 2 > shelf ? 'paket klaim' : 'rak peti'
   const timing = nextWater(s) ? ' setelah penyiraman' : ''
   return (
     title +
+    (order && !order.stopped && ['chest', 'parcel'].includes(s.batch!.result!)
+      ? '<p>Meja tidak tersedia. Keripik disimpan.</p>'
+      : '') +
     `<p>2 singkong + 1 minyak → 2 bungkus ke ${destination}.</p>
   <p>${seconds / 60} menit nyata${timing} · biaya tambahan Rp0. Bahan langsung disisihkan dari peti lalu tas. Tetap berjalan saat keluar.</p>
   <p>Stok bebas · ${s.chest + s.bag} singkong dan ${s.oil ?? 0} minyak</p>` +
     (reason ? '<p>' + reason + '</p>' : '') +
+    listingForm(s, online, timing, !!reason) +
     button('makeChips', 'Olah 2 bungkus', 'primary', !!reason) +
     (!s.oil ? button('warung', 'Ke Warung Bu Sari') : '') +
     button('house', 'Kembali ke rumah', 'link') +
@@ -56,9 +74,22 @@ export function kitchenPanel(s: State) {
 export function batchSummary(s: State) {
   if (!s.batch) return ''
   const report = {
+    held: '2 bungkus menunggu titip jual',
+    listed: '2 bungkus sudah dititipkan',
     cancelled: 'Bahan dikembalikan',
     chest: '2 bungkus masuk peti',
     parcel: '2 bungkus masuk paket klaim',
   }
   return button('agenda', 'Dapur · ' + (s.batch.result ? report[s.batch.result] : 'Produksi terjadwal'))
+}
+
+function listingForm(s: State, online: boolean, timing: string, reason: boolean) {
+  return online && s.orders && !s.listing && (!nextWater(s) || s.watering!.length === 1)
+    ? `<fieldset><legend>Olah lalu titip jual</legend>
+      <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah 10 + titip ${listingSeconds / 60} menit nyata. Dua bungkus dikunci untuk meja pasar. Jika penuh, hasil masuk peti atau paket klaim.</p>
+      <label>Harga per bungkus (Rp)<input type="number" id="auto-unit" min="1" max="${maxUnit}" value="${examplePrice}" required></label>
+      <p>Biaya 5% per bungkus terjual. Uang masuk hanya setelah dibeli.</p>` +
+        button('makeAndList', 'Konfirmasi olah dan titip', '', !!reason) +
+        '</fieldset>'
+    : ''
 }

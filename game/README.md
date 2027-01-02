@@ -189,3 +189,7 @@ Beli minyak di **Warung Bu Sari** seharga Rp2.000. Buka **Agenda**, cek dua sing
 ## P2 · Update 05 · Meja pasar umum
 
 Setelah migrasi lokal sampai `0008_tables.sql`, buka **Warung Bu Sari** dalam permainan online. Selesaikan satu pesanan Bu Sari, ambil keripik dari peti ke tas, lalu tentukan jumlah dan harga di **Meja pasar umum**. Pembeli bisa langsung memilih satu bungkus di meja warga lain. [Transaksi dan pengujian](docs/p2-05.md).
+
+## P2 · Update 06 · Titip jual di Agenda
+
+Simpan jadwal satu petak, lalu pilih **Olah lalu titip jual** dan konfirmasi harga per bungkus. Dua bungkus akan dititipkan setelah penyiraman dan produksi selesai. [Urutan, pembatalan dan pemulihan](docs/p2-06.md).

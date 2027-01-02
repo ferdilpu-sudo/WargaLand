@@ -84,3 +84,17 @@ test('missing settlement migration leaves buyer and seller untouched', async () 
   assert.equal((await a.read()).chipBag, 0)
   assert.equal((await seller.read()).listing?.quantity, 1)
 })
+
+test('board publishes a due batch while seller is away and pays only on purchase', async () => {
+  const { seller, a, offers, sqlite } = await market()
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.oil',1,'$.chest',2) WHERE plot=1")
+  await seller.act('makeAndList', 7500)
+  assert.deepEqual(await offers(), [])
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1")
+  const [offer] = (await offers())!
+  assert.equal(offer.quantity, 2)
+  assert.equal((await seller.read()).balance, 0)
+  await a.act('buyChips', offer)
+  assert.equal((await offers())![0].quantity, 1)
+  assert.equal((await seller.read()).balance, 7125)
+})

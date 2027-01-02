@@ -22,12 +22,9 @@ export async function enter(db: D1Database, device: string, writer: string, mode
     )
     .bind(device, writer, JSON.stringify(start()))
   // Issue the session and read the address list in one D1 transaction.
-  const [owner, addresses, reserved, shop] = await db.batch<{ account: string; state: string; plot: number }>([
-    session,
-    db.prepare(plots),
-    reservations(db),
-    stall(db),
-  ])
+  const [owner, addresses, reserved, shop] = await db.batch<{ account: string; state: string; plot: number }>(
+    [session, db.prepare(plots), reservations(db), stall(db)],
+  )
   const { account } = owner.results[0]
   const taken = addresses.results.map((row) => row.plot)
   const works = await visibleWorks(db, account).all()
@@ -50,6 +47,26 @@ export async function current(db: D1Database, { account, writer }: Credentials):
 }
 export async function village(db: D1Database, account: string, mode: Registration, renew = false) {
   await refreshMarket(db)
+  // Publish due offers even if their owners never reconnect. Persist only the
+  // deterministic time projection, without firing command/version triggers.
+  const at = now()
+  const due = await db
+    .prepare(
+      `SELECT account,state FROM residents
+    WHERE json_extract(state,'$.batch.auto.due') <= ?
+    AND json_extract(state,'$.batch.auto.stopped') IS NULL
+    AND coalesce(json_extract(state,'$.batch.result'),'held')='held'`,
+    )
+    .bind(at)
+    .all<{ account: string; state: string }>()
+  if (due.results.length)
+    await db.batch(
+      due.results.map((row) =>
+        db
+          .prepare('UPDATE residents SET state=? WHERE account=? AND state=?')
+          .bind(JSON.stringify(settleAgenda(JSON.parse(row.state), at)), row.account, row.state),
+      ),
+    )
   const [addresses, reserved, , shop, works, tables] = await db.batch<Reservation>([
     db.prepare(plots),
     reservations(db),
@@ -88,9 +105,10 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
   const deal = await terms(db, account, req)
   const next = apply(state, { action, value: deal.value }, now(), project, deal.reference)
   // Fail closed on a database that has not installed the seller settlement trigger.
-  const settlement = action === 'buyChips'
-    ? "AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='pay_chip_seller')"
-    : ''
+  const settlement =
+    action === 'buyChips'
+      ? "AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='pay_chip_seller')"
+      : ''
   const updated = await db
     .prepare(
       `UPDATE residents SET state=?4,version=version+1,plot=?1,request_id=?5,command=?6
@@ -98,13 +116,25 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
  AND NOT EXISTS (SELECT 1 FROM residents WHERE plot=?1 AND account<>?2)
  AND (?9 OR (${claimable})) ${settlement}`,
     )
-    .bind(next.plot, account, mode, JSON.stringify(next), id, command, writer, version, action === 'claim' ? 0 : 1)
+    .bind(
+      next.plot,
+      account,
+      mode,
+      JSON.stringify(next),
+      id,
+      command,
+      writer,
+      version,
+      action === 'claim' ? 0 : 1,
+    )
     .run()
     .catch(refuse)
   if (updated.meta.changes) return next
   const retry = await receipt(db, account, id, command)
   if (retry) return retry
   throw new Conflict(
-    action === 'claim' ? 'Kavling tidak tersedia untukmu. Periksa lagi pilihannya.' : 'Progres berubah. Periksa lagi.',
+    action === 'claim'
+      ? 'Kavling tidak tersedia untukmu. Periksa lagi pilihannya.'
+      : 'Progres berubah. Periksa lagi.',
   )
 }

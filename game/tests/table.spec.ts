@@ -76,3 +76,21 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
   await page.locator('#board p').filter({ hasText: 'Terjual terakhir' }).scrollIntoViewIfNeeded()
   await page.screenshot({ path: info.outputPath('sale.png') })
 })
+
+test('Agenda queues watering, cooking and automatic posting at the selected price', async ({ page }) => {
+  await settle(page, 23)
+  seed(`UPDATE residents SET state=json_set(state,'$.orders',1,'$.chest',2,'$.oil',1,
+    '$.garden',json('[{"planted":100,"watered":false}]')) WHERE plot=24`)
+  await reload(page)
+  await page.locator('nav [data-key=agenda]').click()
+  await page.locator('#watering input').check()
+  await click(page, 'scheduleWater')
+  await page.locator('#auto-unit').fill('8000')
+  await click(page, 'makeAndList')
+  await expect(page.locator('main')).toContainText('Titip 2 bungkus × Rp8.000')
+  seed(`UPDATE residents SET state=json_set(state,'$.watering[0].due',1,
+    '$.batch.due',601,'$.batch.auto.due',901) WHERE plot=24`)
+  await reload(page)
+  await click(page, 'warung')
+  await expect(page.locator('#board')).toContainText('Mejamu · 2 bungkus × Rp8.000')
+})

@@ -72,3 +72,33 @@ test('D1 retries, concurrent cooks and reconnect settle only one batch', async (
   assert.deepEqual([saved.chipBag, saved.chips, saved.balance], [2, 0, 0])
   assert.deepEqual(await current(db, next), saved)
 })
+
+test('one watering, production and locked consignment settle in order exactly once', () => {
+  const s = { ...home(), orders: 1, oil: 1, chips: 3,
+    garden: [0, 1].map(() => ({ planted: 50, watered: false })) }
+  const queue = (value: number[]) => apply(s, { action: 'scheduleWater', value }, 100)
+  const list = (state: State, value = 7500) => apply(state, { action: 'makeAndList', value }, 101)
+  assert.throws(() => list(queue([0, 1])))
+  assert.throws(() => list({ ...s, orders: 0 }))
+  assert.throws(() => list(s, -1))
+  const plan = list(queue([0]))
+  assert.equal(settleAgenda(plan, 400).garden![0]?.watered, true)
+  assert.equal(settleAgenda(plan, 999).batch?.result, undefined)
+  assert.equal(settleAgenda(plan, 1000).batch?.result, 'held')
+  const taken = act(plan, 'takeChips', 1100)
+  assert.equal(taken.chipBag, 3)
+  assert.throws(() => act(taken, 'stopChips', 1101))
+  assert.equal(act(taken, 'stopListing', 1101).chips, 2)
+  assert.equal(settleAgenda(taken, 1299).listing, undefined)
+  assert.equal(settleAgenda(taken, 1300).listing?.quantity, 2)
+  assert.equal(taken.balance, s.balance)
+  const returned = act(taken, 'returnChips', 1301)
+  assert.equal(settleAgenda(returned, 9999).listing, undefined)
+  assert.equal(returned.chipBag, 5)
+  for (const chips of [0, 6]) {
+    const full = { ...list(s), chips, listing: { unit: 1, ticket: 1, quantity: 1 } }
+    settleAgenda(full, 2000)
+    assert.equal(full.listing.unit, 1)
+    assert.equal(chips ? full.parcel : full.chips, 2)
+  }
+})

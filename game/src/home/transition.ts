@@ -1,5 +1,5 @@
 import { isTable, tradeChips } from './table.ts'
-import { cooking, isKitchen, kitchen, settleAgenda } from './kitchen.ts'
+import { busy, isKitchen, kitchen, settleAgenda } from './kitchen.ts'
 import { scheduleWater, stopWater } from './schedule.ts'
 import { check, integer, validate } from './plan.ts'
 import { harvest } from './harvest.ts'
@@ -64,8 +64,8 @@ function build(s: State, action: string, value: unknown) {
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
   if (isTable(action)) return tradeChips(s, action, value, at)
-  if (isKitchen(action)) return kitchen(s, action, at)
-  if (action === 'scheduleWater') check(!cooking(s), 'Tunggu produksi selesai.')
+  if (isKitchen(action)) return kitchen(s, action, at, value)
+  if (action === 'scheduleWater') check(!busy(s), 'Tunggu produksi selesai.')
   if (action === 'scheduleWater') return scheduleWater(s, value, at)
   if (action === 'stopWater') return stopWater(s)
   passTime(s, at)
