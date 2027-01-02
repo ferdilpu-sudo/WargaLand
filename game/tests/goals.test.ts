@@ -24,3 +24,21 @@ test('story goal counts legacy seasons and ignores duplicate years and changes o
   }
   assert.equal(milestones(focus(focus(s, null), 'stories')).stories.done, true)
 })
+
+test('three private contributions count across gaps, different tasks and changes of focus', () => {
+  const saturday = Date.parse('2027-01-02T18:00:00+08:00') / 1000
+  const help = (s: State, week: number, task: string) => {
+    const start = saturday + week * 7 * 86400
+    return apply(s, { action: 'volunteer', value: { start, task } }, start)
+  }
+  const first = help({ ...home, chipBag: 2 }, 0, 'food')
+  const selected = focus(first, 'volunteering')
+  assert.equal(milestones(selected).volunteering.count, 1)
+  assert.throws(() => help(selected, 0, 'sweep'))
+  const second = help(focus(selected, 'stories'), 2, 'sweep')
+  assert.equal(milestones(second).volunteering.done, false)
+  const final = help(focus(second, null), 6, 'food')
+  assert.equal(milestones(focus(final, 'volunteering')).volunteering.done, true)
+  assert.equal(final.chipBag, 0)
+  assert.ok(!final.community?.shared)
+})

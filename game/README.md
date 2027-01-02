@@ -321,3 +321,7 @@ Lihat jadwal pasar malam, lomba halaman dan kerja bakti di **Agenda → Buku War
 ## P2 · Update 38 · Tujuan koleksi cerita
 
 Pilih **Kumpulkan empat cerita Tejakula** di Buku Warga untuk melihat progres dan jadwal cerita yang masih kurang. [Panduan tujuan koleksi](docs/p2-38.md).
+
+## P2 · Update 39 · Tujuan kerja bakti
+
+Pilih **Ikut kerja bakti tiga kali** di Buku Warga untuk melihat progres dan kesempatan berikutnya. Pekannya boleh berjeda. [Panduan tujuan kerja bakti](docs/p2-39.md).

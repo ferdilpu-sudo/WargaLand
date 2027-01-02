@@ -80,3 +80,4 @@
 }
 .weekly-clock b { font-size: 1.05rem; }
 .weekly-clock span:empty { display: none; }
+#volunteer-goal button[hidden] { display: none; }
