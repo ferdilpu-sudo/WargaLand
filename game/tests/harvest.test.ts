@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { start } from '../src/home/state.ts'
+import { outcomes } from '../src/home/harvest.ts'
 import { apply } from '../src/home/transition.ts'
 
 const basket = { ...start(), stage: 'choice' as const, bag: 6 }
@@ -40,4 +41,11 @@ test('partial sale plus split survives subsequent withdrawals', () => {
   const moved = apply(home, { action: 'withdraw', value: 1 })
   assert.equal(moved.chest, 0)
   assert.deepEqual(moved.firstHarvest, { sold: 3, stored: 1, feast: 2, income: 12000 })
+})
+
+test('each basket choice leads to the outcome in the design table', () => {
+  assert.deepEqual(outcomes({ sold: 6, stored: 0, feast: 0 }), { order: true, feasts: 0, meals: 0 })
+  assert.deepEqual(outcomes({ sold: 4, stored: 0, feast: 2 }), { order: false, feasts: 1, meals: 0 })
+  assert.deepEqual(outcomes({ sold: 0, stored: 6, feast: 0 }), { order: false, feasts: 0, meals: 3 })
+  assert.deepEqual(outcomes({ sold: 5, stored: 1, feast: 0 }), { order: false, feasts: 0, meals: 0 })
 })

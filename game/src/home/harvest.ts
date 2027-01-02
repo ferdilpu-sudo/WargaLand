@@ -1,6 +1,16 @@
 import { check, integer } from './plan.ts'
 import { price, type State } from './state.ts'
 
+export type Split = { sold: number; stored: number; feast: number }
+// What each part of the basket leads to. The preview and the saved receipt share these rules.
+export function outcomes({ sold, stored, feast }: Split) {
+  return {
+    order: sold === 6,
+    feasts: Math.floor(feast / 2),
+    meals: Math.floor(stored / 2),
+  }
+}
+
 export function harvest(s: State, action: string, value: unknown) {
   let sell = 0,
     store = 0,

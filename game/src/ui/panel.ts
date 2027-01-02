@@ -109,7 +109,7 @@ function project(s: State) {
 function harvest(s: State) {
   const n = s.bag
   return (
-    `<h1>${n} singkong di tas</h1><p>Bu Sari membeli seharga ${rupiah(price)} per buah. Dua singkong bisa disisihkan untuk jamuan Pak Harjo.</p>` +
+    `<h1>${n} singkong di tas</h1><p>Bu Sari membeli seharga ${rupiah(price)} per buah. Dua singkong cukup untuk satu jamuan Pak Harjo atau sekali memasak.</p>` +
     receipt(s) + splitControls(s) +
     button('sell', 'Jual semua · +' + rupiah(n * price), 'primary') +
     (n === 6 ? button('four', 'Jual empat · +' + rupiah(4 * price)) : '') +
