@@ -317,3 +317,7 @@ Setelah membantu di balai, kamu bisa berbagi kenangan lewat **Papan kenangan kam
 ## P2 · Update 37 · Kalender mingguan Tejakula
 
 Lihat jadwal pasar malam, lomba halaman dan kerja bakti di **Agenda → Buku Warga**. Balai juga menampilkan hitung mundur kerja bakti. [Panduan kalender mingguan](docs/p2-37.md).
+
+## P2 · Update 38 · Tujuan koleksi cerita
+
+Pilih **Kumpulkan empat cerita Tejakula** di Buku Warga untuk melihat progres dan jadwal cerita yang masih kurang. [Panduan tujuan koleksi](docs/p2-38.md).

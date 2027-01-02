@@ -36,7 +36,21 @@ export function tickStories(at: number) {
   const list = album?.querySelector('#story-dates')
   if (!album || !list) return
   const found = album.dataset.found?.split(',').filter(Boolean).map(Number) ?? []
-  list.innerHTML = storyWindows(at, found).map(({ quarter, start, end, open }, index) => {
+  const windows = storyWindows(at, found)
+  const tip = document.getElementById('story-tip')
+  const link = document.getElementById('open-stories')
+  if (tip && link && windows.length) {
+    const { quarter, start, open } = windows[0]
+    const month = stories[quarter][0]
+    tip.textContent = open ? `Cerita ${month} tersedia. ${tip.dataset.tip}` :
+      `Cerita berikutnya · ${month}. Mulai ${deviceDate.format(start * 1000)} waktu perangkat.`
+    link.onclick = () => {
+      album.setAttribute('open', '')
+      album.querySelector('summary')?.focus({ preventScroll: true })
+      album.scrollIntoView({ block: 'start' })
+    }
+  }
+  list.innerHTML = windows.map(({ quarter, start, end, open }, index) => {
     const date = (time: number) => deviceDate.format(time * 1000)
     const countdown = index ? '' : `<span>${open ? 'Tutup' : 'Buka'} dalam ${duration((open ? end : start) - at)} nyata</span>`
     return `<li data-season="${quarter}"><strong>${stories[quarter][0]}${open ? ' · Sedang berlangsung' : ''}</strong>

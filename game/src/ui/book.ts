@@ -12,27 +12,37 @@ import type { State } from '../home/state.ts'
 import { button } from './button.ts'
 
 export function book(s: State, online = true) {
-  if (!online) {
-    const card = fairCard(s) + (s.stage === 'home' ? friendCard(s) : '')
-    return card ? `<section id="book"><h2>Buku Warga</h2>${resumeCard(s)}${card}</section>` : ''
-  }
-  const site = construction(s)
+  const site = online ? construction(s) : ''
   if (s.stage !== 'home') return site ? `<section id="book"><h2>Buku Warga</h2>${site}${skills(s)}</section>` : ''
+  const due = s.kitchenOrder?.due
+  const timer = online && due && due > now() ? kitchenTimer(due) : ''
+  const extra = online ? site + skills(s) + album(s) : ''
+  return `<section id="book"><h2>Buku Warga</h2>${resumeCard(s)}${timer}${personalGoals(s, online)}
+    ${fairCard(s, online)}${online ? memoryBoard(s) : ''}${friendCard(s)}${extra}</section>`
+}
+
+function suggestion(s: State) {
+  if (s.interest === 'stories') {
+    const tip = s.job ? 'Selesaikan tugas bangunan dahulu.' :
+      s.bag ? 'Bagikan satu singkong di festival.' : 'Siapkan satu singkong di tas untuk festival.'
+    return `<p id="story-tip" data-tip="${tip}"></p><button type="button" id="open-stories">Lihat kalender cerita</button>`
+  }
+  return '<p>' + advice(s, now()) + '</p>' + button('warung', 'Ke Warung Bu Sari')
+}
+
+function personalGoals(s: State, online: boolean) {
   const goals = milestones(s)
   const active = s.interest && goals[s.interest]
   const choices = interests
-    .filter((key) => key !== s.interest)
+    .filter((key) => key !== s.interest && (online || key === 'stories'))
     .map((key) => {
       const { label, done } = goals[key]
       return button('focus-' + key, label + (done ? ' · Tercapai' : ''))
     })
-  const due = s.kitchenOrder?.due
-  const timer = due && due > now() ? kitchenTimer(due) : ''
   const summary = active
-    ? `<strong>${active.label} · ${active.done ? 'Tercapai' : Math.min(active.count, active.target) + '/' + active.target}</strong>` +
-      (active.done ? '' : '<p>' + advice(s, now()) + '</p>' + button('warung', 'Ke Warung Bu Sari')) +
-      button('focus-clear', 'Lepas fokus', 'link')
-    : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
-  return `<section id="book"><h2>Buku Warga</h2>${resumeCard(s)}${timer}${summary}${fairCard(s, true)}${memoryBoard(s)}
-    <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${friendCard(s)}${site}${skills(s)}${album(s)}</section>`
+    ? `<strong id="active-goal">${active.label} · ${active.done ? 'Tercapai' : Math.min(active.count, active.target) + '/' + active.target}</strong>` +
+      (active.done ? '' : suggestion(s)) + button('focus-clear', 'Lepas fokus', 'link')
+    : '<p>Pilih satu tujuan pribadi. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
+  if (!choices.length) return summary
+  return summary + `<details id="personal-goals"><summary>${active ? 'Ganti' : 'Pilih'} tujuan pribadi</summary>${choices.join('')}</details>`
 }

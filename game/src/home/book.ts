@@ -1,9 +1,10 @@
+import { collected } from './festival.ts'
 import { customers, packs, progress } from './catering.ts'
 import { stallOrders } from './table.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
 
-export const interests = ['stall', 'kitchen', 'customers'] as const
+export const interests = ['stall', 'kitchen', 'customers', 'stories'] as const
 
 export function chooseInterest(s: State, value: unknown) {
   if (value === null) {
@@ -11,13 +12,15 @@ export function chooseInterest(s: State, value: unknown) {
     return
   }
   const choice = interests.find((key) => key === value)
-  check(choice, 'Tujuan usaha tidak tersedia.')
+  check(choice, 'Tujuan tidak tersedia.')
   s.interest = choice
 }
 
 // Read existing records, so changing goals never resets or awards progress.
 export function milestones(s: State) {
+  const stories = collected(s.festival).length
   return {
+    stories: { label: 'Kumpulkan empat cerita Tejakula', count: stories, target: 4, done: stories === 4 },
     stall: { label: 'Buka lapak rumah', count: progress(s), target: stallOrders, done: !!s.homeStall },
     kitchen: {
       label: 'Kirim pesanan dapur pertama',
