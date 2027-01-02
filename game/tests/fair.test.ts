@@ -1,4 +1,4 @@
-import { collected, harvestWindow } from '../src/home/festival.ts'
+import { collected, harvestWindow, storyWindows } from '../src/home/festival.ts'
 import { realDay } from '../src/home/clock.ts'
 import { yardScore, medal } from '../src/home/contest.ts'
 import { ribbon } from '../src/view/ribbon.ts'
@@ -215,4 +215,16 @@ test('Tejakula stories survive skipped seasons, legacy saves and annual repeats'
   const full = attend(attend(again, 15), 21)
   assert.deepEqual(collected(full.festival), [0, 2, 1, 3])
   assert.equal(full.festival?.visible, false)
+})
+
+test('story calendar skips collected quarters and rolls over at the exact WITA close', () => {
+  const jan = Date.parse('2028-01-01T00:00:00+08:00') / 1000
+  const { end } = harvestWindow(jan)
+  const windows = storyWindows(end - 1, [1, 2])
+  assert.deepEqual(windows.map(w => [w.quarter, w.open]), [[0, true], [3, false]])
+  const next = storyWindows(end, [1, 2])
+  assert.deepEqual(next.map(w => w.quarter), [3, 0])
+  assert.equal(next[1].start, Date.parse('2029-01-01T00:00:00+08:00') / 1000)
+  assert.equal(storyWindows(jan - 1, [3])[0].start, jan)
+  assert.deepEqual(storyWindows(jan, [0, 1, 2, 3]), [])
 })

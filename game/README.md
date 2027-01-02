@@ -293,3 +293,7 @@ Buka **Agenda → Buku Warga → Festival panen Tejakula**. Bagikan satu singkon
 ## P2 · Update 31 · Cerita Tejakula
 
 Di **Buku Warga → Festival panen Tejakula → Cerita Tejakula**, baca ulang kisah yang kamu buka saat ikut festival. Ada empat kisah yang kembali setiap tahun. [Panduan koleksi](docs/p2-31.md).
+
+## P2 · Update 32 · Kalender cerita
+
+Di **Agenda → Buku Warga → Festival panen Tejakula → Cerita Tejakula**, lihat kesempatan terdekat untuk membuka cerita yang belum terkumpul. [Panduan kalender](docs/p2-32.md).

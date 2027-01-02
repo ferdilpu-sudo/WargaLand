@@ -35,3 +35,22 @@
 #stories summary { cursor: pointer; padding-block: 8px; font-weight: 800; }
 #stories details { border-top: 1px solid #dabd82; }
 #stories p { color: inherit; line-height: 1.55; }
+#story-dates {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+#story-dates li {
+  border-top: 1px solid #dabd82;
+  padding: 8px 0;
+}
+#story-dates li:first-child {
+  background: #d9eeda;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+}
+#story-dates span { display: block; }
+#stories summary { min-height: 44px; }

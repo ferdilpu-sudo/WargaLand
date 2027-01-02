@@ -1,4 +1,4 @@
-import { collected } from '../home/festival.ts'
+import { collected, storyWindows } from '../home/festival.ts'
 import type { State } from '../home/state.ts'
 
 const stories = [
@@ -16,6 +16,30 @@ export function storyAlbum(s: State) {
   const found = collected(s.festival)
   const pages = stories.map(([month, title, body], i) => found.includes(i)
     ? `<details><summary>${month} · ${title}</summary><p>${body}</p></details>`
-    : `<p>${month} · Ikut festival tanggal 1–7 WITA untuk membuka cerita.</p>`)
-  return `<details id="stories"><summary>Cerita Tejakula · ${found.length}/4</summary>${pages.join('')}</details>`
+    : '').join('')
+  return `<details id="stories" data-found="${found.join(',')}">
+    <summary>Cerita Tejakula · ${found.length}/4</summary>
+    ${found.length === 4 ? '<p>Koleksi lengkap. Baca kembali keempat kisahmu.</p>' :
+      '<strong>Kesempatan membuka cerita</strong><ol id="story-dates"></ol><p>Jam mengikuti perangkat. Bulan cerita mengikuti WITA.</p>'}
+    ${pages}</details>`
+}
+
+const deviceDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+
+function duration(seconds: number) {
+  const minutes = Math.ceil(seconds / 60)
+  return `${Math.floor(minutes / 1440)} hari ${Math.floor(minutes / 60) % 24} jam ${minutes % 60} menit`
+}
+
+export function tickStories(at: number) {
+  const album = document.getElementById('stories')
+  const list = album?.querySelector('#story-dates')
+  if (!album || !list) return
+  const found = album.dataset.found?.split(',').filter(Boolean).map(Number) ?? []
+  list.innerHTML = storyWindows(at, found).map(({ quarter, start, end, open }, index) => {
+    const date = (time: number) => deviceDate.format(time * 1000)
+    const countdown = index ? '' : `<span>${open ? 'Tutup' : 'Buka'} dalam ${duration((open ? end : start) - at)} nyata</span>`
+    return `<li data-season="${quarter}"><strong>${stories[quarter][0]}${open ? ' · Sedang berlangsung' : ''}</strong>
+      ${countdown}<span>${date(start)} – ${date(end)}</span></li>`
+  }).join('')
 }

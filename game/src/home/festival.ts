@@ -33,3 +33,16 @@ export function festival(s: State, value: unknown, at: number) {
   const stories = [...new Set([...collected(last), quarter])]
   s.festival = { stories, start, count: (last?.count ?? 0) + 1, visible: last?.visible ?? true }
 }
+
+// Include an ongoing festival. After closing, the same story returns next year.
+export function storyWindows(at: number, found: readonly number[]) {
+  let window = harvestWindow(at)
+  if (!window.open) window = harvestWindow(window.next)
+  const upcoming = []
+  for (let i = 0; i < 4; i++) {
+    if (!found.includes(window.quarter))
+      upcoming.push({ ...window, open: window.start <= at })
+    window = harvestWindow(window.next)
+  }
+  return upcoming
+}

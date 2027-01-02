@@ -1,4 +1,4 @@
-import { storyAlbum } from './stories.ts'
+import { storyAlbum, tickStories } from './stories.ts'
 import { now } from '../home/clock.ts'
 import { harvestWindow } from '../home/festival.ts'
 import type { State } from '../home/state.ts'
@@ -29,6 +29,7 @@ export function tickFestival() {
   const stamp = `${start}-${open}-${left}`
   if (el.dataset.stamp === stamp) return
   el.dataset.stamp = stamp
+  tickStories(at)
   const join = el.querySelector('button')!
   join.hidden = !open || joined
   join.dataset.key = 'festival-' + start
