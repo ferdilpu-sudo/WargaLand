@@ -39,6 +39,7 @@ export type Harjo = {
   met?: number
   hosted: number
   invitedDay?: number
+  snack?: 'accepted' | 'shared' | 'done'
   gift?: 'pot' | 'lapak'
 }
 // One terrace task. Lease is the time until which another worker cannot take it over.

@@ -64,11 +64,35 @@ export function offer(s: State) {
 
 export const canDine = (h: Harjo, at: number) => isFriend(h) && (h.invitedDay ?? -1) < realDay(at)
 
-const visits = ['dine', 'chat', 'host', 'gift']
+export function friendship(h: Harjo) {
+  if (!isFriend(h)) return 'Kenalan'
+  return h.closeness >= 50 && h.snack === 'done' ? 'Sahabat' : 'Teman'
+}
+
+const story = ['acceptSnack', 'shareSnack', 'finishSnack']
+function helpAtHall(s: State, h: Harjo, action: string, at: number) {
+  check(isFriend(h), 'Jadilah teman Pak Harjo dahulu.')
+  if (action === 'acceptSnack') {
+    check(!h.snack)
+    h.snack = 'accepted'
+  } else if (action === 'shareSnack') {
+    check(h.snack === 'accepted')
+    check(s.chipBag, 'Perlu satu bungkus keripik di tas.')
+    s.chipBag--
+    h.snack = 'shared'
+    befriend(s, h, 5, at)
+  } else {
+    check(action === 'finishSnack' && h.snack === 'shared')
+    h.snack = 'done'
+  }
+}
+
+const visits = [...story, 'dine', 'chat', 'host', 'gift']
 export const isVisit = (action: string) => visits.includes(action)
 
 export function visit(s: State, action: string, at: number, value?: unknown) {
   const h = (s.harjo ??= blank())
+  if (story.includes(action)) return helpAtHall(s, h, action, at)
   if (action === 'dine') {
     check(canDine(h, at), 'Undangan makan belum tersedia.')
     h.invitedDay = realDay(at)

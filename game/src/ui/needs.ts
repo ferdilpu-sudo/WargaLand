@@ -1,3 +1,4 @@
+import { snackAtHall } from './snack.ts'
 import { mealOptions } from './meals.ts'
 import { now } from '../home/clock.ts'
 import { low, meters, needsOf, restTime, suggest, type Meter } from '../home/needs.ts'
@@ -45,6 +46,7 @@ export function balaiPanel(s: State) {
   const low = weak(s)
   return `<h1>Balai warga</h1><blockquote>${low.length ? '“Duduk dulu. Kamu kelihatan ' + low.map((m) => about[m].weak).join(' dan ') + '.”' : '“Kamu kelihatan segar. Mampir saja kalau capek.”'}</blockquote>
     ${low.map((m, i) => button('aid-' + m, `${about[m].help} · gratis`, i ? '' : 'primary')).join('')}
+    ${snackAtHall(s)}
     ${button('needs', 'Lihat kondisiku')}${button('house', 'Kembali', 'link')}`
 }
 export function needsEntry(s: State) {

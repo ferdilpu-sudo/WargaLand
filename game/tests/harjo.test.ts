@@ -1,8 +1,9 @@
+import { realDay } from '../src/home/clock.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { d1 } from './d1.ts'
-import { bond, isFriend, offer, topic, whereabouts } from '../src/home/harjo.ts'
+import { bond, friendship, isFriend, offer, topic, whereabouts } from '../src/home/harjo.ts'
 import { fresh } from '../src/home/needs.ts'
 import { start, type State } from '../src/home/state.ts'
 import { apply } from '../src/home/transition.ts'
@@ -139,4 +140,41 @@ test('a friend can share lunch once per Bali day without consuming the player’
   assert.equal(lunch.harjo?.closeness, 20)
   assert.throws(() => act(lunch, 'dine', midnight - 1), /Undangan/)
   assert.equal(act(lunch, 'dine', midnight).harjo?.invitedDay, lunch.harjo!.invitedDay! + 1)
+})
+
+test('the snack request uses loose stock only and the daily friendship cap still applies', () => {
+  const s = home(6, 0, 0, { chips: 2, listing: { quantity: 1, unit: 7500, ticket: 2 } })
+  assert.throws(() => act(s, 'acceptSnack', t0))
+  const friend = { closeness: 50, hosted: 1, day: realDay(t0), points: 9, topics: [] }
+  s.harjo = friend
+  assert.equal(friendship(friend), 'Teman')
+  assert.throws(() => act(s, 'shareSnack', t0))
+  const accepted = act(s, 'acceptSnack', t0)
+  assert.throws(() => act(accepted, 'acceptSnack', t0))
+  assert.throws(() => act(accepted, 'finishSnack', t0))
+  assert.throws(() => act(accepted, 'shareSnack', t0), /keripik di tas/)
+  const shared = act({ ...accepted, chipBag: 1 }, 'shareSnack', t0)
+  assert.deepEqual([shared.chips, shared.listing, shared.chipBag, shared.harjo?.closeness], [2, s.listing, 0, 51])
+  assert.equal(friendship(bond(shared)), 'Teman')
+  const done = act(shared, 'finishSnack', t0)
+  assert.equal(friendship(bond(done)), 'Sahabat')
+  assert.equal(friendship({ ...bond(done), closeness: 49 }), 'Teman')
+  assert.throws(() => act(done, 'finishSnack', t0))
+})
+
+test('seller retries cannot spend a second pack or repeat the friendship reward', async () => {
+  const { db, sqlite } = d1()
+  const writer = randomUUID()
+  const { account } = await enter(db, 'warga1', writer, 'open')
+  const s = home(6, 0, 0, { version: 1, chipBag: 2,
+    harjo: { closeness: 45, hosted: 1, points: 0, day: 0, topics: [], snack: 'accepted' } })
+  sqlite.prepare("UPDATE residents SET plot=1,version=1,request_id='seed',command='{}',state=? WHERE account=?")
+    .run(JSON.stringify(s), account)
+  const command = { action: 'shareSnack', id: randomUUID(), version: 1 }
+  const send = () => execute(db, { account, writer }, command, 'open')
+  const first = await send()
+  assert.deepEqual(await send(), first)
+  assert.equal(first.chipBag, 1)
+  assert.equal(first.harjo?.closeness, 50)
+  await assert.rejects(execute(db, { account, writer }, { ...command, id: randomUUID(), version: 2 }, 'open'))
 })

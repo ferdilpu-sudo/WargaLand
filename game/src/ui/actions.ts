@@ -62,6 +62,9 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     finish: null,
     quit: null,
     open: null,
+    acceptSnack: null,
+    shareSnack: null,
+    finishSnack: null,
     dine: null,
     chat: null,
     host: null,
@@ -89,6 +92,6 @@ export function screenAfter(action: string, screen: Screen) {
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'
-  if (isVisit(action)) return 'harjo'
+  if (isVisit(action)) return screen
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'
 }

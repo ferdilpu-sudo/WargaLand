@@ -249,3 +249,7 @@ Terapkan migrasi 0011 setelah 0010. Berdagang tingkat 2 membuka **Warung → Mej
 ## P2 · Update 20 · Undangan makan harian
 
 Setelah mengobrol atau menjamu Pak Harjo, buka **Agenda → Buku Warga → Pak Harjo** untuk melihat jadwalnya. Saat menjadi Teman, temui beliau untuk menerima [undangan makan harian](docs/p2-20.md).
+
+## P2 · Update 21 · Kudapan kerja bakti
+
+Sebagai Teman Pak Harjo, terima permintaan sukarela, bagikan satu bungkus keripik di balai, lalu kembali kepada beliau. **Sahabat** terbuka setelah cerita selesai dan kedekatan mencapai 50. [Panduan cerita](docs/p2-21.md).

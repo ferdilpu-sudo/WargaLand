@@ -92,3 +92,23 @@ test('daily invitation in Buku Warga follows friendship and survives reload', as
   await expect(page.locator('#invite-time')).toContainText('Sudah makan bersama')
   await expect(page.locator('#invitation')).toContainText('Kenangan')
 })
+
+test('snack story returns to Pak Harjo and records Sahabat', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await offline(page, 12, { sold: 6, stored: 0, feast: 0, income: 24000 }, {
+    chipBag: 1, harjo: { closeness: 45, hosted: 1, day: 0, points: 0, topics: ['jamuan'] },
+  })
+  await click(page, 'harjo')
+  await click(page, 'acceptSnack')
+  await click(page, 'balai')
+  await click(page, 'shareSnack')
+  await click(page, 'harjo')
+  await expect(page.locator('main .stats')).toContainText('Teman')
+  await click(page, 'finishSnack')
+  await expect(page.locator('main .stats')).toContainText('Sahabat')
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#friend-card')).toContainText('Kudapan kerja bakti · Selesai')
+  await expect(page.locator('#friend-card')).toContainText('Pak Harjo · Sahabat')
+})

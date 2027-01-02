@@ -20,6 +20,9 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
+  acceptSnack: 'Pak Harjo menunggu kabar dari balai',
+  shareSnack: 'Satu bungkus keripik dibagikan di balai',
+  finishSnack: 'Cerita tersimpan di Buku Warga',
   discover: 'Lokasi tercatat di Buku Warga',
   focus: 'Buku Warga diperbarui',
   acceptKitchen: 'Pembayaran pesanan dapur dicadangkan',

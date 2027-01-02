@@ -1,5 +1,6 @@
+import { snackNote } from './snack.ts'
 import { nextDay, now, realDay } from '../home/clock.ts'
-import { bond, isFriend, places } from '../home/harjo.ts'
+import { bond, friendship, isFriend, places } from '../home/harjo.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
 
@@ -8,10 +9,10 @@ export function friendCard(s: State) {
   if (!h.topics.length && !h.hosted) return ''
   const hours = Object.entries(places).map(([period, { place, until }]) =>
     `<li>${period} · ${place} hingga ${String(until).padStart(2, '0')}.00</li>`).join('')
-  return `<section id="friend-card"><h3>Pak Harjo · ${isFriend(h) ? 'Teman' : 'Kenalan'}</h3>
+  return `<section id="friend-card"><h3>Pak Harjo · ${friendship(h)}</h3>
     <p>Kedekatan ${Math.floor(h.closeness)} · Jamuan ${h.hosted}</p>
     <details><summary>Jadwal waktu desa</summary><ul>${hours}</ul></details>
-    ${invitation(s, true)}${button('harjo', 'Temui Pak Harjo')}</section>`
+    ${snackNote(h)}${invitation(s, true)}${button('harjo', 'Temui Pak Harjo')}</section>`
 }
 
 export function invitation(s: State, agenda: boolean) {
