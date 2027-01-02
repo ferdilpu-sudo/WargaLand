@@ -22,7 +22,7 @@ export function chips(unit: number, cassava = price) {
   integer(cassava, maxUnit, 1)
   const cost = 2 * cassava + oilPrice
   const gross = 2 * unit
-  const fee = marketFee(gross)
+  const fee = 2 * marketFee(unit)
   const net = gross - fee
   return { cost, gross, fee, net, profit: net - cost }
 }
@@ -40,7 +40,6 @@ export function rates(reference: number) {
 // Two individual purchases must cost the same as selling the whole batch.
 export function listingEstimate(unit: number) {
   if (!Number.isSafeInteger(unit) || unit < 1 || unit > maxUnit) return
-  const gross = unit * 2
-  const fee = marketFee(unit) * 2
-  return { gross, fee, net: gross - fee }
+  const { gross, fee, net } = chips(unit)
+  return { gross, fee, net }
 }

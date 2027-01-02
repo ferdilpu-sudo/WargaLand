@@ -39,7 +39,7 @@ function estimate(unit: number, index: number, rp: Money) {
     line('1 minyak', oilPrice) +
     line('Total bahan', cost) +
     line('2 bungkus terjual', gross) +
-    line('Biaya pasar 5%', fee) +
+    line('Biaya pasar 5% per bungkus', fee) +
     line('Hasil bersih', net) +
     '</dl>' +
     '<strong class="' +

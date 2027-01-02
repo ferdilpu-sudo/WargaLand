@@ -22,7 +22,8 @@ test('profit uses replacement value and deducts market fees once', () => {
   assert.equal(chips(7500, 4400).profit, 3450)
   assert.equal(chips(4000).profit, -2400)
   assert.equal(chips(5000, 3750).profit, 0)
-  assert.equal(chips(7505).fee, 751)
+  assert.equal(chips(7505).fee, 750)
+  assert.deepEqual(chips(7510), { cost: 10000, gross: 15020, fee: 752, net: 14268, profit: 4268 })
   for (const n of [0, -1, NaN, 1.5, Infinity, Number.MAX_SAFE_INTEGER]) assert.throws(() => chips(n))
 })
 test('partial sales and inventory transfers keep distinct private totals', () => {
