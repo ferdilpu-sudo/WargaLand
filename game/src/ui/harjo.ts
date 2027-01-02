@@ -1,3 +1,4 @@
+import { mealOptions } from './meals.ts'
 import { now } from '../home/clock.ts'
 import { bond, canHost, isFriend, offer, whereabouts } from '../home/harjo.ts'
 import type { State } from '../home/state.ts'
@@ -36,6 +37,7 @@ export function harjoPanel(s: State) {
     ${button('chat', period === 'malam' ? 'Temani ronda sebentar' : 'Mengobrol', 'primary')}
     ${gift ? button('gift', gifts[gift]) : ''}
     ${button('host', meal ? 'Jamu Pak Harjo · 2 singkong' : 'Jamuan · ' + why, '', !meal)}
+    ${mealOptions(s, 'host', !meal)}
     ${isFriend(h) ? '' : '<p>Menjadi teman perlu 20 kedekatan dan satu jamuan. Kedekatan tidak turun saat kamu pergi.</p>'}
     ${button('house', 'Kembali', 'link')}`
 }

@@ -92,7 +92,7 @@ function live(s: State, action: string, value: unknown, at: number, project?: Pr
   } else if (isTrade(action)) {
     trade(s, action, value, at, reference)
     if (action === 'deliver') labor(s, action, {}, at)
-  } else if (isVisit(action)) visit(s, action, at)
+  } else if (isVisit(action)) visit(s, action, at, value)
   else if (isCare(action)) care(s, action, value, at)
   else inventory(s, action, value)
 }

@@ -1,3 +1,4 @@
+import { mealOptions } from './meals.ts'
 import { now } from '../home/clock.ts'
 import { low, meters, needsOf, restTime, suggest, type Meter } from '../home/needs.ts'
 import type { State } from '../home/state.ts'
@@ -31,6 +32,7 @@ export function needsPanel(s: State) {
   const food = s.chest + s.bag
   return `<h1>Kondisimu</h1>${meters.map((m) => row(s, m)).join('')}
     ${button('cook', food < 2 ? 'Masak · perlu dua singkong' : 'Masak dua singkong · Kenyang +45', '', food < 2)}
+    ${mealOptions(s, 'cook', food < 2)}
     ${restButton(s)}
     ${button('wash', 'Mandi · Kebersihan +65')}
     ${weak(s).map((m) => button('aid-' + m, `${about[m].help} · gratis sampai ${suggest}`)).join('')}

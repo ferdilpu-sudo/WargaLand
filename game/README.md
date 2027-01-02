@@ -237,3 +237,7 @@ Buka **Agenda → Buku Warga → Album temuan** untuk melihat lokasi yang sudah 
 ## P2 · Update 17 · Penanda rute desa
 
 Buka **Peta → Rute desa** atau masuk dari Album temuan. Pada tingkat 2 Menjelajah, pilih nama tempat yang pernah ditemukan untuk berjalan kembali ke sana. [Panduan rute](docs/p2-17.md).
+
+## P2 · Update 18 · Lauk dan jamuan
+
+Pada Memasak tingkat 2, pilih lauk di **Kondisi** atau cara menyajikan jamuan di **Pak Harjo**. [Panduan hidangan](docs/p2-18.md).

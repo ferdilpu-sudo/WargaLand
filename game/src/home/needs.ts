@@ -1,3 +1,4 @@
+import { serve } from './meals.ts'
 import { practice } from './skills.ts'
 import { check } from './plan.ts'
 import type { Needs, State } from './state.ts'
@@ -51,6 +52,7 @@ export function care(s: State, action: string, value: unknown, at: number) {
   switch (action) {
     case 'cook': {
       check(s.chest + s.bag >= 2, 'Memasak perlu dua singkong di peti atau tas.')
+      serve(s, 'cook', value)
       const stored = Math.min(2, s.chest)
       s.chest -= stored
       s.bag -= 2 - stored

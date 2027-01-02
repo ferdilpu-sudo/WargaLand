@@ -20,7 +20,7 @@ export function skills(s: State) {
     <details><summary>Cara mendapat XP</summary>
     <p>Aktif +${rewards.active} XP · Agenda +${rewards.scheduled} XP per tugas selesai.</p>
     <p>Berdagang · Antar pesanan Bu Sari atau jual keripik ke pembeli baru. Titipan otomatis memberi XP Agenda setelah dibeli.</p>
-    <p>Memasak · Masak singkong langsung atau selesaikan produksi keripik di Agenda.</p>
+    <p>Memasak · Masak singkong langsung atau selesaikan produksi keripik di Agenda. Tingkat 2 membuka variasi lauk di Kondisi dan penyajian jamuan di Pak Harjo.</p>
     <p>Bertani · Tanam, siram atau panen. Tindakan massal dihitung sekali. Tiap tugas siram di Agenda yang berhasil memberi 3 XP. Tingkat 2 membuka pola tanam.</p>
     <p>Menjelajah · Temukan lokasi baru. Setiap tempat memberi XP sekali.</p>
     <p>Pertukangan · Selesaikan tahap rumah inti atau bagian teras sendiri maupun di rumah tetangga. Bantuan instan dan tukang NPC tidak memberi XP. Tingkat 2 membuka modul dan ukiran teras.</p></details>

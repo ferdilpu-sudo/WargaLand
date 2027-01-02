@@ -1,3 +1,4 @@
+import { serve } from './meals.ts'
 import { dayLength, now, realDay, villageTime, type Period } from './clock.ts'
 import { check } from './plan.ts'
 import { low } from './needs.ts'
@@ -64,7 +65,7 @@ export function offer(s: State) {
 const visits = ['chat', 'host', 'gift']
 export const isVisit = (action: string) => visits.includes(action)
 
-export function visit(s: State, action: string, at: number) {
+export function visit(s: State, action: string, at: number, value?: unknown) {
   const h = (s.harjo ??= blank())
   if (action === 'chat') {
     const id = topic(s, at)
@@ -88,6 +89,7 @@ export function visit(s: State, action: string, at: number) {
   }
   check(villageTime(at).period === 'sore', 'Pak Harjo bisa datang pada sore hari.')
   check(s.feast + s.bag >= 2, 'Jamuan perlu dua singkong.')
+  serve(s, 'host', value)
   const reserved = Math.min(2, s.feast)
   s.feast -= reserved
   s.bag -= 2 - reserved

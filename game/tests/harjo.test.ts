@@ -104,3 +104,26 @@ test('two residents greeting him together get the same place and their own follo
   const [a, b] = await Promise.all([greet(1, home(6, 0, 0)), greet(2, home(0, 6, 0))])
   assert.deepEqual([a.harjo!.last, b.harjo!.last], ['panen-jual', 'panen-simpan'])
 })
+
+test('cooking variations validate before rewards and preserve basic meals', () => {
+  const s = home(0, 4, 2, { chest: 4, xp: { cooking: 40 } })
+  const meal = (state: State, action: string, value: unknown) => apply(state, { action, value }, hour(18))
+  assert.throws(() => meal(s, 'cook', 'perkedel'), /tingkat 2/)
+  assert.throws(() => meal(s, 'host', 'daun'), /tingkat 2/)
+  const ready = act(s, 'cook', hour(18))
+  for (const value of ['daun', 'constructor', ['perkedel'], 1])
+    assert.throws(() => meal(ready, 'cook', value), /tidak tersedia/)
+  assert.throws(() => meal(ready, 'host', 'sawut'), /tidak tersedia/)
+  assert.throws(() => apply(ready, { action: 'host', value: 'daun' }, hour(10)), /sore/)
+  for (const cook of ['perkedel', 'sawut']) {
+    const fed = meal(ready, 'cook', cook)
+    assert.deepEqual(fed, { ...act(ready, 'cook', hour(18)), meals: { cook } })
+    assert.equal(fed.xp?.cooking, 60)
+    assert.throws(() => meal(fed, 'cook', cook), /dua singkong/)
+    for (const host of ['daun', 'tampah']) {
+      const served = meal(fed, 'host', host)
+      assert.deepEqual(served, { ...act(fed, 'host', hour(18)), meals: { cook, host } })
+      assert.throws(() => meal(served, 'host', host), /dua singkong/)
+    }
+  }
+})

@@ -1,3 +1,4 @@
+import type { Meals } from './menu.ts'
 import { initial, type Plan } from './plan.ts'
 export const stages = [
   'land',
@@ -56,6 +57,7 @@ export type State = {
   chest: number
   lastConsignment?: { ticket: number; unit: number; cassava: number; returned?: number }
   plantingPattern?: number[]
+  meals?: Meals
   xp?: { trading?: number; cooking?: number; farming?: number; carpentry?: number; exploration?: number }
   discoveries?: Partial<Record<import('./village.ts').Site, number>>
   interest?: 'stall' | 'kitchen' | 'customers'

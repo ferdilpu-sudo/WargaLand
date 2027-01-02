@@ -27,6 +27,11 @@ function numbered(key: string, state: State): Command | undefined {
   if (part) return { action: 'assign', value: { task: Number(part[3]), npc: part[1] === 'hire' } }
   if (key.startsWith('aid-')) return { action: 'aid', value: key.slice(4) }
   if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
+  return mealCommand(key)
+}
+function mealCommand(key: string): Command | undefined {
+  const meal = /^(cook|host)-([a-z]+)$/.exec(key)
+  if (meal) return { action: meal[1], value: meal[2] }
 }
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
   if (key === 'plantPattern') return { action: 'plant', value: 'pattern' }
