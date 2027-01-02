@@ -54,4 +54,6 @@ export const address = (id: number) =>
   String(((id - 1) % 10) + 1).padStart(2, '0')
 export const price = 4000
 export type Command = { action: string; value?: unknown }
-export type Snapshot = { state: State; occupied: number[] }
+// How a resident without a home can get a plot.
+export type Entry = 'open' | 'invite' | 'invited'
+export type Snapshot = { state: State; occupied: number[]; entry?: Entry }

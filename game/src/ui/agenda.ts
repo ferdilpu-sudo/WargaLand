@@ -1,4 +1,5 @@
-import { stages, type Stage, type State } from '../home/state.ts'
+import { landTask } from './invite.ts'
+import { stages, type Entry, type Stage, type State } from '../home/state.ts'
 import './agenda.css'
 
 const milestones = [
@@ -10,9 +11,9 @@ const milestones = [
   ['goal', 'Pilih rencana'],
 ] as const
 
-export function agenda(s: State, full: boolean) {
+export function agenda(s: State, full: boolean, entry: Entry) {
   const tasks: Record<Stage, string> = {
-    land: full ? 'Kavling penuh. Periksa lagi ketersediaan di Tejakula.' : 'Pilih alamat kosong dan klaim kavlingmu.',
+    land: landTask(s, entry, full) ?? 'Pilih alamat kosong dan klaim kavlingmu.',
     draft: 'Bandingkan halaman, atur pintu dan kusen, lalu periksa biaya paket awal Rp0.',
     foundation: 'Tandai sudut fondasi dengan patok atau minta bantuan gratis.',
     structure: 'Pasang panel dinding pada garis kuning atau minta bantuan gratis.',

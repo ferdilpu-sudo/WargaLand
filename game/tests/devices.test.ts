@@ -1,53 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
-import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { d1 } from './d1.ts'
 import { accountOf, link, pair, unlink } from '../src/server/devices.ts'
 import { current, enter, execute } from '../src/server/store.ts'
 
-// The part of D1 used by the store, on an in-memory database with the real migrations.
-function d1() {
-  const sqlite = new DatabaseSync(':memory:')
-  for (const file of ['0001_pulang', '0002_devices']) sqlite.exec(readFileSync(`migrations/${file}.sql`, 'utf8'))
-  const prepare = (sql: string, values: SQLInputValue[] = []) => {
-    const execute = () => {
-      const statement = sqlite.prepare(sql)
-      if (/^\s*SELECT|RETURNING/.test(sql)) return { results: statement.all(...values), meta: { changes: 0 } }
-      return { results: [], meta: { changes: Number(statement.run(...values).changes) } }
-    }
-    return {
-      bind: (...next: SQLInputValue[]) => prepare(sql, next),
-      run: async () => execute(),
-      all: async () => execute(),
-      first: async (column?: string) => {
-        const row = execute().results[0]
-        return row ? (column ? row[column] : row) : null
-      },
-      execute,
-    }
-  }
-  const batch = async (list: ReturnType<typeof prepare>[]) => {
-    sqlite.exec('BEGIN')
-    try {
-      const results = list.map((s) => s.execute())
-      sqlite.exec('COMMIT')
-      return results
-    } catch (e) {
-      sqlite.exec('ROLLBACK')
-      throw e
-    }
-  }
-  return { sqlite, db: { prepare, batch } as unknown as D1Database }
-}
 async function join(db: D1Database, device: string) {
   const writer = randomUUID()
-  const { account } = await enter(db, device, writer)
+  const { account } = await enter(db, device, writer, 'open')
   return { account, writer }
 }
 async function owner(db: D1Database, device: string, plot: number) {
   const auth = await join(db, device)
-  await execute(db, auth, { action: 'claim', value: plot, id: randomUUID(), version: 0 })
+  await execute(db, auth, { action: 'claim', value: plot, id: randomUUID(), version: 0 }, 'open')
   return auth
 }
 
@@ -60,7 +25,7 @@ test('a code moves one new device to the same resident and works once', async ()
   const fresh = await join(db, 'laptop')
   await link(db, 'laptop', fresh, ' ' + code.toLowerCase().replace('-', ' '))
   // The session opened before linking can no longer claim a second plot.
-  await assert.rejects(execute(db, fresh, { action: 'claim', value: 8, id: randomUUID(), version: 0 }))
+  await assert.rejects(execute(db, fresh, { action: 'claim', value: 8, id: randomUUID(), version: 0 }, 'open'))
   const laptop = await join(db, 'laptop')
   assert.equal(laptop.account, 'phone')
   assert.equal((await current(db, laptop)).plot, 7)

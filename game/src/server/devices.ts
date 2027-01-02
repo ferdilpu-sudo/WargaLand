@@ -1,14 +1,8 @@
 import { check } from '../home/plan.ts'
-import type { Credentials } from './store.ts'
+import { hash, hashInput, newCode } from './codes.ts'
+import type { Credentials } from './session.ts'
 
-// 32 symbols without I, O, 0 and 1. Ten of them hold 50 random bits, far beyond guessing in ten minutes.
-const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const lifetime = 600
-
-export async function hash(text: string) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return Array.from(new Uint8Array(bytes), (n) => n.toString(16).padStart(2, '0')).join('')
-}
 
 export async function accountOf(db: D1Database, device: string) {
   const linked = await db
@@ -19,23 +13,23 @@ export async function accountOf(db: D1Database, device: string) {
 }
 
 export async function pair(db: D1Database, { account, writer }: Credentials) {
-  const code = Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => alphabet[n % 32]).join('')
+  const { code, hashed } = await newCode()
   const issued = await db
     .prepare(
       `INSERT INTO pairings(account,code,expires)
  SELECT account,?,unixepoch()+? FROM residents WHERE account=? AND writer=? AND plot IS NOT NULL
  ON CONFLICT(account) DO UPDATE SET code=excluded.code,expires=excluded.expires`,
     )
-    .bind(await hash(code), lifetime, account, writer)
+    .bind(hashed, lifetime, account, writer)
     .run()
   check(issued.meta.changes, 'Klaim kavling dulu atau muat ulang sesi ini.')
-  return { code: code.slice(0, 5) + '-' + code.slice(5), seconds: lifetime }
+  return { code, seconds: lifetime }
 }
 
 // The batch is one transaction. A code works once, and never replaces a resident who owns a plot.
 export async function link(db: D1Database, device: string, auth: Credentials, input: unknown) {
   check(typeof input === 'string' && input.length < 40, 'Periksa lagi kodenya.')
-  const code = await hash(input.toUpperCase().replace(/[^0-9A-Z]/g, ''))
+  const code = await hashInput(input)
   const owned = await db
     .prepare('SELECT plot FROM residents WHERE account=? AND writer=?')
     .bind(auth.account, auth.writer)

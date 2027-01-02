@@ -1,10 +1,12 @@
 import type { State } from '../home/state.ts'
+import { run } from './request.ts'
 import './devices.css'
 
 export type Devices = {
   pair: () => Promise<{ code: string; seconds: number }>
   link: (code: string) => Promise<unknown>
   unlink: () => Promise<unknown>
+  redeem: (code: string) => Promise<unknown>
 }
 
 export function devicesPanel(s: State, online: boolean) {
@@ -15,7 +17,7 @@ export function devicesPanel(s: State, online: boolean) {
     <output id="pair-code" aria-live="polite"></output>
     <button id="make-code">Buat kode</button>
     <button id="unlink" class="link">Putuskan perangkat lain</button>
-    <p role="status" id="device-status"></p>
+    <p role="status" class="status" id="device-status"></p>
   </section>`
 }
 
@@ -27,23 +29,9 @@ export function linkForm(online: boolean) {
       <label for="link-code">Kode dari Tas di perangkat lamamu</label>
       <input id="link-code" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-23456" />
       <button>Lanjutkan rumahku</button>
-      <p role="status" id="device-status"></p>
+      <p role="status" class="status" id="device-status"></p>
     </form>
   </details>`
-}
-
-const message = (e: unknown) =>
-  e instanceof Error && e.name === 'Refused' ? e.message : 'Koneksi terputus. Muat ulang untuk memeriksa.'
-
-// Run one request at a time and show the outcome beside the control.
-function run(button: HTMLButtonElement, work: () => Promise<string>) {
-  const status = button.parentElement!.querySelector('#device-status')!
-  button.disabled = true
-  status.textContent = 'Memproses…'
-  return work()
-    .then((text) => (status.textContent = text))
-    .catch((e) => (status.textContent = message(e)))
-    .finally(() => (button.disabled = false))
 }
 
 export function bindDevices(api: Devices) {

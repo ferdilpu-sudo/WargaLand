@@ -2,6 +2,7 @@
  "name":"wargaland-pulang",
  "main":"src/server/worker.ts",
  "compatibility_date":"2026-03-01",
+ "vars":{"REGISTRATION":"open"},
  "assets":{"directory":"./dist","run_worker_first":["/api/*"]},
  "durable_objects":{"bindings":[{"name":"ROOM","class_name":"VillageRoom"}]},
  "migrations":[{"tag":"v1-room","new_sqlite_classes":["VillageRoom"]}],

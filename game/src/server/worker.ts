@@ -1,9 +1,11 @@
 import type { Snapshot } from '../home/state.ts'
 import { Conflict, check, integer } from '../home/plan.ts'
-import { current, execute, occupied } from './store.ts'
-import { accountOf, hash, link, pair, unlink } from './devices.ts'
+import { current, execute, village } from './store.ts'
+import { hash } from './codes.ts'
+import { accountOf, link, pair, unlink } from './devices.ts'
+import { redeem, registration } from './invites.ts'
 export { VillageRoom } from './room.ts'
-type Env = { DB: D1Database; ROOM: DurableObjectNamespace }
+type Env = { DB: D1Database; ROOM: DurableObjectNamespace; REGISTRATION?: string }
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
 function json(data: unknown, status = 200, cookie?: string) {
   const headers = new Headers({ 'Cache-Control': 'no-store' })
@@ -35,19 +37,23 @@ async function handle(req: Request, env: Env) {
   }
   const writer = req.headers.get('X-Writer') ?? ''
   if (token !== key || !uuid.test(writer)) return json({ error: 'Muat ulang untuk masuk.' }, 401)
-  return route(req, db, device, writer)
+  return route(req, env, device, writer)
 }
-async function route(req: Request, db: D1Database, device: string, writer: string) {
+async function route(req: Request, env: Env, device: string, writer: string) {
+  const db = env.DB
+  const mode = registration(env.REGISTRATION)
   const auth = { account: await accountOf(db, device), writer }
   switch (new URL(req.url).pathname) {
     case '/api/state':
-      return json({ state: await current(db, auth), occupied: await occupied(db) })
+      return json({ state: await current(db, auth), ...(await village(db, auth.account, mode)) })
     case '/api/action':
-      return json(await execute(db, auth, await command(req)))
+      return json(await execute(db, auth, await command(req), mode))
     case '/api/pair':
       return json(await pair(db, auth))
     case '/api/link':
       return json(await link(db, device, auth, (await body(req))?.code))
+    case '/api/invite':
+      return json(await redeem(db, auth, (await body(req))?.code))
     case '/api/unlink':
       return json(await unlink(db, device, auth))
     default:

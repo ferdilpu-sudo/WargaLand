@@ -137,3 +137,7 @@ Di **Rencana berikutnya**, pilih **Teras** atau **Kebun** untuk melihat letaknya
 ## Lanjut di perangkat lain · Update 24
 
 Jalankan `npm run migrate` setelah memperbarui. Di perangkat lama buka **Tas → Buat kode**, lalu masukkan kode itu di layar pilih kavling pada perangkat baru. **Putuskan perangkat lain** mencabut akses perangkat yang hilang. [Panduan dan aturan](docs/p0-24.md).
+
+## Undangan · Update 25
+
+Jalankan migrasi setelah memperbarui. `npm run invite -- 7` membuat undangan untuk kavling 7. Pemain memasukkannya di **Punya undangan?** pada layar pilih kavling. Ubah `REGISTRATION` menjadi `invite` di `wrangler.jsonc` untuk menutup pendaftaran umum. [Panduan pengelola](docs/p0-25.md).

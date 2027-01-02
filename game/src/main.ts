@@ -12,7 +12,7 @@ import { controls } from './view/input.ts'
 import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
 import { api, Refused } from './client.ts'
-import { start, type Command } from './home/state.ts'
+import { start, type Command, type Entry } from './home/state.ts'
 import { bounds, fit, issue, type Plan } from './home/plan.ts'
 import type { Point } from './home/walk.ts'
 const canvas = document.querySelector('canvas')!
@@ -22,6 +22,7 @@ let state = start(),
   draft = state.plan,
   screen: Screen = 'house',
   occupied: number[] = [],
+  entry: Entry = 'open',
   plot = 1
 let busy = false,
   inside = false,
@@ -30,7 +31,7 @@ const history: Plan[] = []
 function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
   view.draw(state, inside, plot)
-  panel(screen, state, draft, plot, occupied, api.online, inside)
+  panel(screen, state, draft, plot, occupied, api.online, inside, entry)
   bindPanel(view.previewBuild, state.goal, api)
 }
 function select(id: number) {
@@ -44,8 +45,7 @@ async function load(first = false) {
   busy = true
   try {
     const data = await (first ? api.start() : api.read())
-    state = data.state
-    occupied = data.occupied
+    ;({ state, occupied, entry = 'open' } = data)
     draft = state.plan
     select(plot)
     inside = state.spawn || state.stage === 'bed'

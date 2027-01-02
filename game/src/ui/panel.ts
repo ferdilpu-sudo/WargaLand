@@ -3,6 +3,7 @@ import { finishControls } from './finish.ts'
 import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
 import { devicesPanel, linkForm } from './devices.ts'
+import { invitedOnly, invitedPlot, inviteForm } from './invite.ts'
 import { corners, sides } from '../home/placement.ts'
 import { agenda } from './agenda.ts'
 import { compare } from './preview.ts'
@@ -34,7 +35,7 @@ import {
   Hammer,
   CloudCheck,
 } from 'lucide'
-import { address, price, type State } from '../home/state.ts'
+import { address, price, type Entry, type State } from '../home/state.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
@@ -62,7 +63,8 @@ function avatarChoice(s: State) {
       <option value="1" ${s.avatar === 'male' ? 'selected' : ''}>Laki-laki</option>
     </select>${button('inspect', 'Lihat')}</div>`
 }
-function land(s: State, id: number, occupied: number[]) {
+function land(s: State, id: number, occupied: number[], entry: Entry) {
+  if (entry === 'invite') return invitedOnly
   const list = Array.from(
     { length: 30 },
     (_, i) => address(i + 1) + (occupied.includes(i + 1) ? ' • terisi' : ''),
@@ -73,7 +75,7 @@ function land(s: State, id: number, occupied: number[]) {
     )
   return `<h1>Pilih kavlingmu</h1>${avatarChoice(s)}
  <p>Pak Harjo menunjukkan contoh rumahmu. “Kalau agak mundur, depan sini masih muat buat jualan.”</p><p>Ketuk untuk berjalan. Tahan untuk melihat jalur.</p>
- <div class="row">${button('prev', icon('chevron-left'))}${options(list, id - 1, 'plot')}${button('next', icon('chevron-right'))}</div>
+ ${entry === 'invited' ? invitedPlot(id) : `<div class="row">${button('prev', icon('chevron-left'))}${options(list, id - 1, 'plot')}${button('next', icon('chevron-right'))}</div>`}
  <div class="stats"><span>12 × 16 m</span><span>Rumah inti 4 × 5 m</span></div>${button('claim', 'Klaim kavling ' + icon('arrow-right'), 'primary')}`
 }
 function draft(p: Plan) {
@@ -132,10 +134,10 @@ function storage(s: State) {
     button('house', 'Kembali', 'link')
   )
 }
-function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boolean) {
+function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   switch (s.stage) {
     case 'land':
-      return land(s, id, occupied) + linkForm(online)
+      return land(s, id, occupied, entry) + (online ? inviteForm(entry) : '') + linkForm(online)
     case 'draft':
       return draft(p)
     case 'bed':
@@ -200,7 +202,7 @@ function objectPanel(id: Exclude<Fixture, 'chest'>, s: State) {
       )
   }
 }
-function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean) {
+function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   switch (screen) {
     case 'bag':
       return storage(s) + receipt(s) + avatarChoice(s) + devicesPanel(s, online)
@@ -211,7 +213,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
     case 'agenda':
       return (
         (s.stage === 'home' ? goalControls(s) : '<h1>Pulang</h1>') +
-        agenda(s, occupied.length >= 30) +
+        agenda(s, occupied.length >= 30, entry) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
     case 'live':
@@ -235,12 +237,12 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
         button('house', 'Kembali ke kavling')
       )
     case 'house':
-      return tutorial(s, p, id, occupied, online)
+      return tutorial(s, p, id, occupied, online, entry)
     default:
       return objectPanel(screen, s)
   }
 }
-export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false, inside = false) {
+export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false, inside = false, entry: Entry = 'open') {
   document.body.classList.toggle('live', screen === 'live')
   document.body.classList.toggle('tour', screen === 'tour' || screen === 'live')
   const pin = document.querySelector<HTMLElement>('#pin')!
@@ -255,7 +257,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
   root.dataset.section = section
   root.innerHTML =
     `<div class="tag">${icon('map-pin')}${label}<span>${issue(p) ? 'Belum disimpan' : icon('cloud-check') + ' Tersimpan'}</span></div>` +
-    contents(screen, s, p, id, occupied, online)
+    contents(screen, s, p, id, occupied, online, entry)
   const goal = nextFixture(s)
   if (screen === 'house' && goal) {
     const name = inside ? { bed: 'kasur', basket: 'keranjang', chest: 'peti' }[goal] : 'pintu masuk'

@@ -20,7 +20,7 @@ function connection() {
   async function login(): Promise<Snapshot> {
     const session = await post<Snapshot & { writer: string }>('start')
     writer = session.writer
-    return { state: session.state, occupied: session.occupied }
+    return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
   const read = () => post<Snapshot>('state')
   return {
@@ -37,6 +37,7 @@ function connection() {
     pair: () => post<{ code: string; seconds: number }>('pair'),
     link: (code: string) => post('link', { code }),
     unlink: () => post('unlink'),
+    redeem: (code: string) => post('invite', { code }),
     async act(command: Command, version: number) {
       const body = { ...command, id: crypto.randomUUID(), version }
       try {

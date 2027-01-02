@@ -1,7 +1,9 @@
 import { exterior, pedestrian, type Frame } from '../home/street.ts'
 import type { State } from '../home/state.ts'
-import { current, enter, type Credentials } from './store.ts'
+import { current, enter } from './store.ts'
+import type { Credentials } from './session.ts'
 import { Conflict } from '../home/plan.ts'
+import { registration, type Registration } from './invites.ts'
 
 type Member = { socket: WebSocket; motion: ReturnType<typeof pedestrian> }
 export class VillageRoom {
@@ -9,10 +11,12 @@ export class VillageRoom {
   private timer?: ReturnType<typeof setInterval>
   private sequence = 0
   private db: D1Database
+  private mode: Registration
   private context: DurableObjectState
-  constructor(ctx: DurableObjectState, env: { DB: D1Database }) {
+  constructor(ctx: DurableObjectState, env: { DB: D1Database; REGISTRATION?: string }) {
     this.context = ctx
     this.db = env.DB
+    this.mode = registration(env.REGISTRATION)
   }
   async fetch(request: Request) {
     const identity = request.headers.get('X-Account')!
@@ -22,7 +26,7 @@ export class VillageRoom {
       return await this.context.blockConcurrencyWhile(async () => {
         try {
           if (request.method === 'POST') {
-            const { account, ...snapshot } = await enter(this.db, identity, writer)
+            const { account, ...snapshot } = await enter(this.db, identity, writer, this.mode)
             this.remove(account, 4001)
             return Response.json(snapshot)
           }
