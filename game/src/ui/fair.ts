@@ -1,3 +1,4 @@
+import { tickWeekly, weeklyClock } from './weekly.ts'
 import { festivalCard } from './festival.ts'
 import { communityCard } from './community.ts'
 import { contestCard } from './contest.ts'
@@ -15,7 +16,7 @@ export function fairCard(s: State, online = false) {
   const controls = last ? Object.entries(styles).map(([key, label]) =>
     button('fair-' + key, label, '', last.lantern === key)).join('') : ''
   return `<section id="fair" data-last="${last?.start ?? 0}">
-    <h3>Pasar malam Tejakula</h3><p id="fair-clock"></p>
+    <h3>Pasar malam Tejakula</h3>${weeklyClock()}<p data-market></p>
     <p>Bagikan sampel tanpa bayaran sekali per pekan. Buka lampion rumah pada kunjungan pertama.</p>
     <p>Tas · ${s.chipBag ?? 0} bungkus keripik${s.job ? ' · Selesaikan tugas dahulu' : ''}</p>
     ${button('fair-join', 'Bagikan 1 bungkus dari tas', 'primary', !s.chipBag || !!s.job)}
@@ -25,16 +26,14 @@ export function fairCard(s: State, online = false) {
   </section>${festivalCard(s)}`
 }
 
-const date = (at: number) => new Date(at * 1000).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
-
 export function tickFair() {
   const card = document.getElementById('fair')
   if (!card) return
   const at = now()
-  const { start, end, open, next } = fairWindow(at)
+  tickWeekly(card, at)
+  const { start, open } = fairWindow(at)
   const joined = Number(card.dataset.last) >= start
-  const left = Math.ceil(((open ? end : next) - at) / 60)
-  const stamp = `${start}-${open}-${left}`
+  const stamp = `${start}-${open}`
   if (card.dataset.stamp === stamp) return
   card.dataset.stamp = stamp
   const join = card.querySelector<HTMLButtonElement>('.primary')!
@@ -46,7 +45,5 @@ export function tickFair() {
   submit.hidden = !open || entered
   submit.dataset.key = 'contest-' + start
   contest.querySelector('#contest-status')!.textContent = !open ? 'Ikut saat pasar buka.' : entered ? 'Sudah dinilai pekan ini.' : ''
-  const time = `${Math.floor(left / 60)} jam ${left % 60} menit nyata`
-  const status = open ? `${joined ? 'Sudah ikut.' : 'Buka.'} Tutup dalam ${time} (${date(end)}).` : `Buka dalam ${time}.`
-  card.querySelector('#fair-clock')!.textContent = `${status} Berikutnya ${date(next)} waktu perangkat.`
+  card.querySelector('[data-market]')!.textContent = open && joined ? 'Sudah ikut pasar malam pekan ini.' : ''
 }

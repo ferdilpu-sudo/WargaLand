@@ -313,3 +313,7 @@ Bagikan keikutsertaan lomba halaman melalui **Papan kenangan kampung**. Nilai da
 ## P2 · Update 36 · Kenangan kerja bakti
 
 Setelah membantu di balai, kamu bisa berbagi kenangan lewat **Papan kenangan kampung**. Tugas dan poin kerukunan tetap pribadi. [Panduan izin kerja bakti](docs/p2-36.md).
+
+## P2 · Update 37 · Kalender mingguan Tejakula
+
+Lihat jadwal pasar malam, lomba halaman dan kerja bakti di **Agenda → Buku Warga**. Balai juga menampilkan hitung mundur kerja bakti. [Panduan kalender mingguan](docs/p2-37.md).

@@ -1,3 +1,4 @@
+import { tickWeekly, weeklyClock } from './weekly.ts'
 import { now } from '../home/clock.ts'
 import { participants } from '../home/community.ts'
 import { fairWindow } from '../home/fair.ts'
@@ -16,14 +17,16 @@ export function communityCard(s: State, online: boolean, hall = false) {
     ${button('volunteer-food', 'Sumbang 1 bungkus keripik dari tas', '', !!s.job || !s.chipBag)}`
     : button('balai', 'Ikut di balai')
   return `<section id="community" data-last="${last?.start ?? 0}" data-online="${online}">
-    <h3>Kerja bakti balai</h3><p data-tally></p><div data-tasks>${actions}</div>
+    <h3>Kerja bakti balai</h3>${hall ? weeklyClock(true) : ''}<p data-tally></p><div data-tasks>${actions}</div>
     ${memory}${online && hall ? button('refresh', 'Perbarui jumlah peserta') : ''}</section>`
 }
 
 export function tickCommunity() {
   const card = document.getElementById('community')
   if (!card) return
-  const { start, open, next } = fairWindow(now())
+  const at = now()
+  tickWeekly(card, at)
+  const { start, open } = fairWindow(at)
   const joined = Number(card.dataset.last) === start
   const count = participants(start, joined)
   const stamp = `${start}-${open}-${count}`
@@ -35,8 +38,7 @@ export function tickCommunity() {
     const task = b.dataset.key!.split('-')[1]
     b.dataset.key = `volunteer-${task}-${start}`
   }
-  const time = new Date(next * 1000).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
-  const status = open ? (joined ? 'Kamu sudah membantu.' : 'Berlangsung selama pasar malam.') : `Berikutnya ${time} waktu perangkat.`
+  const status = open ? (joined ? 'Kamu sudah membantu.' : 'Kerja bakti berlangsung.') : 'Kerja bakti sedang tutup.'
   const total = card.dataset.online === 'true' ? ` Peserta ${open ? 'saat ini' : 'terakhir'} · ${count} warga.` : ''
   card.querySelector('[data-tally]')!.textContent = status + total
 }
