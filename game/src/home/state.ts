@@ -18,6 +18,7 @@ export type State = {
   avatar?: Adult
   version: number
   plot: number | null
+  placed?: number
   stage: Stage
   plan: Plan
   ridge: number

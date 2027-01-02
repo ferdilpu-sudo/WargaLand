@@ -29,18 +29,28 @@ function inventory(s: State, action: string, value: unknown) {
 }
 function build(s: State, action: string, value: unknown) {
   if (action === 'assist') {
+    delete s.placed
     s.stage = 'bed'
     return
   }
   switch (s.stage) {
     case 'foundation':
-      check(action === 'mark')
-      s.stage = 'structure'
+    case 'structure': {
+      const foundation = s.stage === 'foundation'
+      check(action === (foundation ? 'mark' : 'panel'))
+      // A null/omitted value is the original automatic stage action.
+      if (value != null) {
+        const index = integer(value, 3)
+        check(index === (s.placed ?? 0), 'Ikuti tanda kuning berikutnya.')
+        if (index < 3) {
+          s.placed = index + 1
+          return
+        }
+      }
+      delete s.placed
+      s.stage = foundation ? 'structure' : 'roof'
       break
-    case 'structure':
-      check(action === 'panel')
-      s.stage = 'roof'
-      break
+    }
     case 'roof':
       check(action === 'ridge')
       s.ridge = integer(value, 1)

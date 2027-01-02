@@ -109,3 +109,7 @@ Di **Atur rumah inti**, bandingkan **Dekat jalan** dan **Agak mundur**. Denah ke
 ## Agenda Pulang · Update 17
 
 Buka **Agenda** untuk melihat enam tahap pengenalan dan tindakan yang tersisa. Pilih **Lanjutkan** untuk kembali ke langkah aktif. Sesudah pengenalan, kamu bisa mengubah pilihan teras atau kebun di Agenda. [Panduan progres](docs/p0-17.md).
+
+## Bangun per bagian · Update 18
+
+Ketuk penanda kuning satu per satu untuk memasang empat patok dan empat panel. Gunakan **Pasang satu patok** atau **Pasang satu panel** jika sasaran tertutup dinding. **Lengkapi patok** dan **Lengkapi panel** menyelesaikan sisa tahap saat ini. [Panduan pembangunan](docs/p0-18.md).

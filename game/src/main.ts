@@ -118,7 +118,7 @@ function target(q: Point) {
   }
   const match = screen === 'house' ? placement(state, q) : undefined
   if (match === null) return notify('Ketuk tanda kuning pada denah.')
-  if (match) return void send({ action: match })
+  if (match) return void send({ action: match, value: state.placed ?? 0 })
   useObject(q)
 }
 function useObject(q?: Point) {

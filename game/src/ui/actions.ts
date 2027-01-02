@@ -1,5 +1,7 @@
 import type { State, Command } from '../home/state.ts'
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
+  if (key === 'placeOne')
+    return { action: state.stage === 'foundation' ? 'mark' : 'panel', value: state.placed ?? 0 }
   const actions: Record<string, unknown> = {
     claim: plot,
     spawn: null,

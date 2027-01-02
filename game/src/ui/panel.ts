@@ -1,3 +1,4 @@
+import { corners, sides } from '../home/placement.ts'
 import { agenda } from './agenda.ts'
 import { compare } from './preview.ts'
 import { beforePanelUpdate } from './focus.ts'
@@ -84,16 +85,17 @@ function draft(p: Plan) {
 }
 const review = `<h1>Periksa biaya</h1><p>Rumah 20 m², satu pintu, dua jendela, kasur dan peti. Tanpa tambahan. Denah dikunci saat disetujui.</p><div class="stats">Paket awal Rp0 · Saldo akhir Rp0</div>${button('confirm', 'Setujui & mulai', 'primary')}${button('house', 'Ubah denah', 'link')}`
 function project(s: State) {
+  const n = s.placed ?? 0
   const actions = {
     foundation: [
       'Tandai fondasi',
-      'Ketuk satu sudut kuning untuk menempatkan keempat patok.',
-      button('mark', 'Pasang patok', 'primary'),
+      `Patok ${n}/4 · Ketuk sudut ${corners[n].name} yang ditandai kuning.`,
+      button('placeOne', 'Pasang satu patok', 'primary') + button('mark', 'Lengkapi patok'),
     ],
     structure: [
       'Pasang struktur',
-      'Ketuk garis kuning untuk menyambungkan panel ke tiang.',
-      button('panel', 'Pasang panel', 'primary'),
+      `Panel ${n}/4 · Ketuk garis kuning di sisi ${sides[n].name}.`,
+      button('placeOne', 'Pasang satu panel', 'primary') + button('panel', 'Lengkapi panel'),
     ],
     roof: [
       'Pasang atap',
