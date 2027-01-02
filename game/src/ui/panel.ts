@@ -1,3 +1,4 @@
+import { roofControls } from './roof.ts'
 import { corners, sides } from '../home/placement.ts'
 import { agenda } from './agenda.ts'
 import { compare } from './preview.ts'
@@ -85,6 +86,8 @@ function draft(p: Plan) {
 }
 const review = `<h1>Periksa biaya</h1><p>Rumah 20 m², satu pintu, dua jendela, kasur dan peti. Tanpa tambahan. Denah dikunci saat disetujui.</p><div class="stats">Paket awal Rp0 · Saldo akhir Rp0</div>${button('confirm', 'Setujui & mulai', 'primary')}${button('house', 'Ubah denah', 'link')}`
 function project(s: State) {
+  const assist = button('assist', 'Selesaikan dengan bantuan gratis', 'link')
+  if (s.stage === 'roof') return roofControls() + assist
   const n = s.placed ?? 0
   const actions = {
     foundation: [
@@ -97,11 +100,6 @@ function project(s: State) {
       `Panel ${n}/4 · Ketuk garis kuning di sisi ${sides[n].name}.`,
       button('placeOne', 'Pasang satu panel', 'primary') + button('panel', 'Lengkapi panel'),
     ],
-    roof: [
-      'Pasang atap',
-      'Pilih arah bubungan genteng.',
-      button('ridge0', 'Memanjang') + button('ridge1', 'Melintang'),
-    ],
     finish: [
       'Sentuhan akhir',
       'Pilih cat untuk seluruh dinding.',
@@ -109,7 +107,7 @@ function project(s: State) {
     ],
   }
   const [title, desc, controls] = actions[s.stage as keyof typeof actions]
-  return `<h1>${title}</h1><p>${desc}</p><div class="row">${controls}</div>${button('assist', 'Selesaikan dengan bantuan gratis', 'link')}`
+  return `<h1>${title}</h1><p>${desc}</p><div class="row">${controls}</div>${assist}`
 }
 function harvest(s: State) {
   const n = s.bag

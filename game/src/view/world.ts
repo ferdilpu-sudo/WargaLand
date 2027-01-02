@@ -27,7 +27,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
   let lot = new T.Group(),
     selected = 1
   const keys = new Set<string>()
-  function draw(s: State, interior: boolean, plot: number) {
+  function draw(s: State, interior: boolean, plot: number, previewRoof = false) {
     if (s === state && interior === inside && selected === plot) return
     path.clear()
     selected = plot
@@ -37,7 +37,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
     localWorld.surrounding.visible = !inside
     dispose(lot)
     lot = new T.Group()
-    lot.add(house(s, s.plan, inside), yard(s.plan, s.stage === 'draft'))
+    lot.add(house(s, s.plan, inside, previewRoof), yard(s.plan, s.stage === 'draft'))
     localWorld.add(lot)
     region.select(plot)
     renderer.shadowMap.needsUpdate = true

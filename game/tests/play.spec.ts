@@ -21,6 +21,23 @@ function controls(page: Page, touch = false) {
     await expect(page.locator('body')).not.toHaveClass(/busy/)
   }
 }
+async function installRoof(page: Page) {
+  const install = page.getByRole('button', { name: 'Pasang genteng' })
+  await expect(install).toBeDisabled()
+  await page.getByRole('button', { name: 'Memanjang' }).click()
+  await expect(install).toHaveAttribute('data-key', 'ridge0')
+  await expect(page.locator('main .tag span')).toHaveText('Pratinjau')
+  await page.getByRole('button', { name: 'Melintang' }).click()
+  await expect(install).toHaveAttribute('data-key', 'ridge1')
+  await page.reload()
+  await expect(install).toBeDisabled()
+  await page.getByRole('button', { name: 'Melintang' }).click()
+  await install.click()
+  await expect(page.locator('main h1')).toHaveText('Sentuhan akhir')
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/start'))
+  await page.reload()
+  expect((await (await saved).json()).state).toMatchObject({ stage: 'finish', ridge: 1 })
+}
 test('Pulang • edit, reload, construct, sell, save and return', async ({ page }, info) => {
   const errors = await enter(page)
   const click = controls(page)
@@ -53,7 +70,9 @@ test('Pulang • edit, reload, construct, sell, save and return', async ({ page 
   await expect(page.locator('main')).toContainText('Pasang panel dinding')
   await page.getByRole('button', { name: 'Lanjutkan' }).click()
   await expect(page.locator('main h1')).toHaveText('Pasang struktur')
-  for (const k of ['panel', 'ridge1', 'paint1', 'spawn', 'take', 'four', 'store', 'kebun', 'chest'])
+  await click('panel')
+  await installRoof(page)
+  for (const k of ['paint1', 'spawn', 'take', 'four', 'store', 'kebun', 'chest'])
     await click(k)
   await expect(page.locator('#cash')).toContainText('16.000')
   await expect(page.locator('main')).toContainText('Peti 2')

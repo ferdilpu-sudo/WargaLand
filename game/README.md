@@ -113,3 +113,7 @@ Buka **Agenda** untuk melihat enam tahap pengenalan dan tindakan yang tersisa. P
 ## Bangun per bagian · Update 18
 
 Ketuk penanda kuning satu per satu untuk memasang empat patok dan empat panel. Gunakan **Pasang satu patok** atau **Pasang satu panel** jika sasaran tertutup dinding. **Lengkapi patok** dan **Lengkapi panel** menyelesaikan sisa tahap saat ini. [Panduan pembangunan](docs/p0-18.md).
+
+## Pratinjau atap · Update 19
+
+Pilih **Memanjang** atau **Melintang** untuk membandingkan arah bubungan pada rumah 3D. Tekan **Pasang genteng** untuk menyimpan pilihan dan lanjut ke pengecatan. [Panduan atap](docs/p0-19.md).
