@@ -125,3 +125,7 @@ Pilih **Krem**, **Mint** atau **Persik** untuk melihat dinding, kusen dan papan 
 ## Panduan perabot · Update 21
 
 Tanda kuning di lantai menunjukkan perabot untuk langkah berikutnya. Di panel **Rumah**, pilih **Dekati kasur**, **Dekati keranjang** atau **Dekati peti**. Setelah karakter tiba, pilih tindakan yang diinginkan. [Panduan perabot](docs/p0-21.md).
+
+## Pembagian panen · Update 22
+
+Sesudah mengambil singkong, buka **Bagi singkong sendiri**. Pilih jumlah yang dijual dan disisihkan untuk jamuan. Sisa masuk peti setelah konfirmasi. Periksa pendapatan serta saldo akhir sebelum menyimpan. Ringkasan panen bisa dibuka lagi di **Tas**. [Panduan transaksi](docs/p0-22.md).

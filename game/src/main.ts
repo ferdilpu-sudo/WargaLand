@@ -1,4 +1,4 @@
-import { notify } from './ui/notice.ts'
+import { notify, savedMessage } from './ui/notice.ts'
 import { bindBuild } from './ui/finish.ts'
 import { actionFor } from './ui/actions.ts'
 import { nextFixture, targets, type Fixture } from './home/objects.ts'
@@ -79,7 +79,7 @@ async function send(command: Command) {
       }
     } else if (view.cam.isPortrait()) view.cam.focus(0.55)
     draw()
-    notify('Tersimpan · ' + (state.stage === 'home' ? 'Rumahmu siap' : 'Progres diperbarui'))
+    notify(savedMessage(command.action, state))
   } catch (e) {
     notify(e instanceof Refused ? e.message : 'Memeriksa progres terakhir…')
     busy = false

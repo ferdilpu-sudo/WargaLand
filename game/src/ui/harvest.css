@@ -1,0 +1,39 @@
+.split, .receipt {
+  background: #e5f1da;
+  padding: 10px 12px;
+  border-radius: 14px;
+  margin: 10px 0;
+  font-size: 0.9375rem;
+}
+.split summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.split summary:focus-visible {
+  outline: 3px solid #164f9f;
+}
+.split label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.split select {
+  background: var(--cream);
+  min-width: 4em;
+}
+.split output {
+  display: block;
+  line-height: 1.5;
+}
+.split button {
+  margin-top: 10px;
+  width: 100%;
+}
+.receipt p {
+  margin: 4px 0;
+  color: var(--ink, #193e36);
+}

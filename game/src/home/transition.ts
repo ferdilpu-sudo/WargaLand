@@ -1,16 +1,6 @@
 import { check, integer, validate } from './plan.ts'
-import { price, type State, type Command } from './state.ts'
-function harvest(s: State, action: string, value: unknown) {
-  const qty = integer(value, s.bag, 1)
-  if (action === 'sell') s.balance += qty * price
-  else if (action === 'store') s.chest += qty
-  else {
-    check(action === 'feast' && qty === 2)
-    s.feast += qty
-  }
-  s.bag -= qty
-  if (!s.bag) s.stage = 'goal'
-}
+import { harvest } from './harvest.ts'
+import type { State, Command } from './state.ts'
 function inventory(s: State, action: string, value: unknown) {
   if (action === 'goal') {
     check(value === 'teras' || value === 'kebun')

@@ -1,3 +1,4 @@
+import { bindSplit, receipt, rupiah, splitControls } from './harvest.ts'
 import { finishControls } from './finish.ts'
 import { roofControls } from './roof.ts'
 import { corners, sides } from '../home/placement.ts'
@@ -36,7 +37,6 @@ import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
 export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'tour' | 'live'
-export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
 export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
 export function button(key: string, label: string, style = '', disabled = false) {
   return `<button class="${style}" data-key="${key}" ${disabled ? 'disabled' : ''}>${label}</button>`
@@ -110,10 +110,11 @@ function harvest(s: State) {
   const n = s.bag
   return (
     `<h1>${n} singkong di tas</h1><p>Bu Sari membeli seharga ${rupiah(price)} per buah. Dua singkong bisa disisihkan untuk jamuan Pak Harjo.</p>` +
+    receipt(s) + splitControls(s) +
     button('sell', 'Jual semua · +' + rupiah(n * price), 'primary') +
     (n === 6 ? button('four', 'Jual empat · +' + rupiah(4 * price)) : '') +
     button('store', 'Simpan semua di peti') +
-    button('feast', 'Sisihkan dua untuk jamuan')
+    button('feast', 'Sisihkan dua untuk jamuan', '', n < 2)
   )
 }
 function goals(s: State) {
@@ -151,7 +152,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
     case 'choice':
       return harvest(s)
     case 'goal':
-      return goals(s)
+      return goals(s) + receipt(s)
     case 'home':
       return (
         '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
@@ -203,7 +204,7 @@ function objectPanel(id: Exclude<Fixture, 'chest'>, s: State) {
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean) {
   switch (screen) {
     case 'bag':
-      return storage(s) + avatarChoice(s)
+      return storage(s) + receipt(s) + avatarChoice(s)
     case 'chest':
       return storage(s)
     case 'review':
@@ -259,8 +260,9 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
   const goal = nextFixture(s)
   if (screen === 'house' && goal) {
     const name = inside ? { bed: 'kasur', basket: 'keranjang', chest: 'peti' }[goal] : 'pintu masuk'
-    root.querySelector('button')?.insertAdjacentHTML('beforebegin', button('approach', 'Dekati ' + name))
+    root.querySelector(':scope > button')?.insertAdjacentHTML('beforebegin', button('approach', 'Dekati ' + name))
   }
+  bindSplit(root, s)
   if (screen === 'bag') preferences(root)
   for (const el of document.querySelectorAll('nav button'))
     el.classList.toggle('active', el.getAttribute('data-key') === screen)
