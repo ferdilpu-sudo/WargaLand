@@ -1,18 +1,22 @@
-import { bond, friendThreshold, isFriend } from './harjo.ts'
+import { bestFriendThreshold, bond, friendship, friendThreshold, isFriend } from './harjo.ts'
 import { collected } from './festival.ts'
 import { customers, packs, progress } from './catering.ts'
 import { stallOrders } from './table.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
 
-export const interests = ['stall', 'kitchen', 'customers', 'stories', 'volunteering', 'friend'] as const
+export const interests = ['stall', 'kitchen', 'customers', 'stories', 'volunteering', 'friend', 'bestFriend'] as const
+
+export function availableInterests(s: State) {
+  return interests.filter(key => key !== 'bestFriend' || isFriend(bond(s)))
+}
 
 export function chooseInterest(s: State, value: unknown) {
   if (value === null) {
     delete s.interest
     return
   }
-  const choice = interests.find((key) => key === value)
+  const choice = availableInterests(s).find((key) => key === value)
   check(choice, 'Tujuan tidak tersedia.')
   s.interest = choice
 }
@@ -26,6 +30,12 @@ export function milestones(s: State) {
     stories: { label: 'Kumpulkan empat cerita Tejakula', count: stories, target: 4, done: stories === 4 },
     volunteering: { label: 'Ikut kerja bakti tiga kali', count: visits, target: 3, done: visits >= 3 },
     friend: { label: 'Berteman dengan Pak Harjo', count: Number(h.closeness >= friendThreshold) + Number(h.hosted > 0), target: 2, done: isFriend(h) },
+    bestFriend: {
+      label: 'Menjadi Sahabat Pak Harjo',
+      count: Number(h.closeness >= bestFriendThreshold) + Number(h.snack === 'done'),
+      target: 2,
+      done: friendship(h) === 'Sahabat',
+    },
     stall: { label: 'Buka lapak rumah', count: progress(s), target: stallOrders, done: !!s.homeStall },
     kitchen: {
       label: 'Kirim pesanan dapur pertama',

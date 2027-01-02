@@ -1,4 +1,4 @@
-import { isFriend } from '../home/harjo.ts'
+import { bestFriendThreshold, isFriend } from '../home/harjo.ts'
 import type { Harjo, State } from '../home/state.ts'
 import { button } from './button.ts'
 
@@ -11,7 +11,7 @@ const steps = {
 export function snackNote(h: Harjo) {
   if (!isFriend(h)) return ''
   const note = h.snack ? steps[h.snack] : 'Pak Harjo ingin meminta bantuanmu.'
-  const goal = h.snack === 'done' && h.closeness >= 50 ? '' : '<small>Sahabat · 50 kedekatan dan satu cerita selesai.</small>'
+  const goal = h.snack === 'done' && h.closeness >= bestFriendThreshold ? '' : '<small>Sahabat · ' + bestFriendThreshold + ' kedekatan dan satu cerita selesai.</small>'
   return `<h3>Kudapan kerja bakti${h.snack === 'done' ? ' · Selesai' : ''}</h3><p>${note}</p>${goal}`
 }
 

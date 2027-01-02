@@ -1,5 +1,5 @@
 import { bond } from '../src/home/harjo.ts'
-import { friendStep } from '../src/home/friendGoal.ts'
+import { friendStep, snackStep } from '../src/home/friendGoal.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { milestones } from '../src/home/book.ts'
@@ -64,4 +64,30 @@ test('friend tips respect village hours, reserved food and the real daily limit'
   const capped = { ...home, harjo: { ...bond(home), hosted: 1, day: 0, points: 10 } }
   assert.match(friendStep(capped, 0), /Batas kedekatan/)
   assert.match(friendStep(capped, 86400), /topik baru/)
+})
+
+test('best friend focus requires friendship and both the finished story and 50 closeness', () => {
+  assert.throws(() => focus(home, 'bestFriend'))
+  const harjo = { ...bond(home), closeness: 50, hosted: 1 }
+  const friend = focus({ ...home, harjo }, 'bestFriend')
+  assert.equal(milestones(friend).bestFriend.done, false)
+  const finished = { ...harjo, snack: 'done' as const }
+  assert.equal(milestones({ ...home, harjo: { ...finished, closeness: 49.9 } }).bestFriend.done, false)
+  assert.equal(milestones(focus({ ...home, harjo: finished }, 'bestFriend')).bestFriend.done, true)
+})
+
+test('snack guidance follows actual supplies and changing focus preserves the story', () => {
+  const harjo = { ...bond(home), closeness: 25, hosted: 1, snack: 'accepted' as const }
+  const accepted = focus({ ...home, harjo }, 'bestFriend')
+  assert.match(snackStep(accepted).tip!, /Dapur/)
+  assert.equal(snackStep({ ...accepted, parcel: 2 }).place, 'chest')
+  assert.equal(snackStep({ ...accepted, chips: 1 }).place, 'chest')
+  const packed = { ...accepted, chipBag: 1, chips: 2 }
+  assert.equal(snackStep(packed).place, 'balai')
+  const shared = apply(focus(packed, 'friend'), { action: 'shareSnack' }, jan)
+  assert.equal(shared.chipBag, 0)
+  assert.equal(snackStep(focus(shared, 'bestFriend')).place, 'harjo')
+  const done = apply(shared, { action: 'finishSnack' }, jan)
+  assert.equal(milestones(done).bestFriend.count, 1)
+  assert.equal(snackStep(done).tip, undefined)
 })

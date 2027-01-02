@@ -54,6 +54,7 @@ function befriend(s: State, h: Harjo, amount: number, at: number) {
 const cheer = (s: State, amount: number) => (s.needs!.mood = Math.min(100, s.needs!.mood + amount))
 
 export const friendThreshold = 20
+export const bestFriendThreshold = 50
 export const isFriend = (h: Harjo) => h.closeness >= friendThreshold && h.hosted > 0
 export const canHost = (s: State, at: number) => villageTime(at).period === 'sore' && s.feast + s.bag >= 2
 // His gift answers what happened to the first harvest.
@@ -68,7 +69,7 @@ export const canDine = (h: Harjo, at: number) => isFriend(h) && (h.invitedDay ??
 
 export function friendship(h: Harjo) {
   if (!isFriend(h)) return 'Kenalan'
-  return h.closeness >= 50 && h.snack === 'done' ? 'Sahabat' : 'Teman'
+  return h.closeness >= bestFriendThreshold && h.snack === 'done' ? 'Sahabat' : 'Teman'
 }
 
 const story = ['acceptSnack', 'shareSnack', 'finishSnack']

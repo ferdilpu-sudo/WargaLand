@@ -329,3 +329,7 @@ Pilih **Ikut kerja bakti tiga kali** di Buku Warga untuk melihat progres dan kes
 ## P2 · Update 40 · Berteman dengan Pak Harjo
 
 Buka **Agenda → Buku Warga → Pilih tujuan pribadi** untuk mengikuti perkembangan kedekatan dan menyiapkan jamuan sore. [Panduan pertemanan](docs/p2-40.md).
+
+## P2 · Update 41 · Menjadi Sahabat Pak Harjo
+
+Setelah berteman, pilih **Menjadi Sahabat Pak Harjo** di Buku Warga. Ikuti petunjuk untuk menyiapkan keripik dan menuntaskan cerita di balai. [Panduan Sahabat](docs/p2-41.md).

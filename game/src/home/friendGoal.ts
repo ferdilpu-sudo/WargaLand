@@ -15,3 +15,20 @@ export function friendStep(s: State, at: number) {
   const prepare = missing > 0 ? `Siapkan ${missing} singkong lagi. ` : ''
   return chat + prepare + 'Jamuan tersedia pukul 16.00–21.00 waktu desa.'
 }
+
+export function snackStep(s: State): { tip?: string; place?: 'harjo' | 'balai' | 'chest' } {
+  if (s.job) return { tip: 'Selesaikan tugas bangunan dahulu.' }
+  switch (bond(s).snack) {
+    case 'accepted':
+      if (s.chipBag) return { tip: 'Bagikan satu bungkus keripik di balai. Tidak perlu menunggu pasar malam.', place: 'balai' }
+      if (s.chips) return { tip: 'Ambil keripik dari rak peti ke tas.', place: 'chest' }
+      if (s.parcel) return { tip: 'Pindahkan paket klaim ke rak peti lalu ambil keripik ke tas.', place: 'chest' }
+      return { tip: 'Siapkan keripik di Dapur keripik dalam Agenda. Bawa satu bungkus di tas.' }
+    case 'shared':
+      return { tip: 'Kembali ke Pak Harjo dan ceritakan pertemuan di balai.', place: 'harjo' }
+    case 'done':
+      return { place: 'harjo' }
+    default:
+      return { tip: 'Temui Pak Harjo dan terima permintaan Kudapan kerja bakti tanpa tenggat.', place: 'harjo' }
+  }
+}

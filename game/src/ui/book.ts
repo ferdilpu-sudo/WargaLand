@@ -8,7 +8,7 @@ import { album } from './album.ts'
 import { construction } from './construction.ts'
 import { skills } from './skills.ts'
 import { kitchenTimer } from './countdown.ts'
-import { advice, interests, milestones } from '../home/book.ts'
+import { advice, availableInterests, milestones } from '../home/book.ts'
 import { now } from '../home/clock.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
@@ -24,7 +24,7 @@ export function book(s: State, online = true) {
 }
 
 function suggestion(s: State) {
-  if (s.interest === 'friend') return friendGoal(s)
+  if (s.interest === 'friend' || s.interest === 'bestFriend') return friendGoal(s)
   if (s.interest === 'volunteering') return volunteerGoal(s)
   if (s.interest === 'stories') {
     const tip = s.job ? 'Selesaikan tugas bangunan dahulu.' :
@@ -37,7 +37,7 @@ function suggestion(s: State) {
 function personalGoals(s: State, online: boolean) {
   const goals = milestones(s)
   const active = s.interest && goals[s.interest]
-  const choices = interests
+  const choices = availableInterests(s)
     .filter((key) => key !== s.interest && (online || !['stall', 'kitchen', 'customers'].includes(key)))
     .map((key) => {
       const { label, done } = goals[key]
