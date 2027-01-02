@@ -1,3 +1,4 @@
+import { bindWater, schedulePanel, waterSummary } from './schedule.ts'
 import { mountBusiness } from './business.ts'
 import { bindSplit, receipt, rupiah, splitControls } from './harvest.ts'
 import { finishControls } from './finish.ts'
@@ -139,7 +140,7 @@ function harvest(s: State) {
 let listed = false
 function homePanel(s: State, online: boolean) {
   const next = hint(s, now())
-  return `<h1>Rumahmu siap</h1><p>${next.text}</p>${button('go-' + next.place, next.label, 'primary')}${needsEntry(s)}
+  return `<h1>Rumahmu siap</h1><p>${next.text}</p>${button('go-' + next.place, next.label, 'primary')}${needsEntry(s)}${waterSummary(s)}
     <details class="places" ${listed ? 'open' : ''}><summary>Semua tempat</summary><p>Rencana berikutnya, ${s.goal}.</p>
     ${button('chest', icon('package') + 'Buka peti · ' + s.chest)}${terraceEntry(s)}${gardenEntry(s)}${warungEntry(s)}${harjoEntry()}
     ${online ? helpEntry(s) : ''}${button('interior', 'Lihat dalam / luar')}${button('return', 'Pulang ke kasur')}</details>`
@@ -192,7 +193,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
     case 'agenda':
       return (
         (s.stage === 'home' ? goalControls(s) : '<h1>Pulang</h1>') +
-        agenda(s, occupied.length >= 30, entry) +
+        schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
     case 'live':
@@ -224,6 +225,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
 function bindControls(root: HTMLElement, s: State, screen: Screen) {
   if (screen === 'agenda' && s.spawn) mountBusiness(root, s, rupiah)
   root.querySelector('.places')?.addEventListener('toggle', (e) => (listed = (e.target as HTMLDetailsElement).open))
+  bindWater(root)
   bindSplit(root, s)
   bindTerrace(root, s)
 }

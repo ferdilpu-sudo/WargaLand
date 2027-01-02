@@ -1,3 +1,4 @@
+import { settleWater } from '../home/schedule.ts'
 import { refreshMarket, offer, terms } from './market.ts'
 import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
@@ -35,7 +36,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
     now: now(),
     shop: shopFrom(shop.results),
     projects: projectsFrom(works.results),
-    state: JSON.parse(owner.results[0].state) as State,
+    state: settleWater(JSON.parse(owner.results[0].state), now()),
     ...admission(mode, account, taken, reserved.results as Reservation[]),
   }
 }
@@ -45,7 +46,7 @@ export async function current(db: D1Database, { account, writer }: Credentials):
     .bind(account, writer)
     .first<string>('state')
   check(record, 'Sesi lain aktif. Muat ulang untuk mengambil alih.')
-  return JSON.parse(record)
+  return settleWater(JSON.parse(record), now())
 }
 export async function village(db: D1Database, account: string, mode: Registration, renew = false) {
   await refreshMarket(db)

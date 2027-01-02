@@ -7,6 +7,11 @@ export function waiting(key: string, label: string, done: string, until: number)
 }
 function tick() {
   tickOffer()
+  for (const el of document.querySelectorAll<HTMLElement>('[data-water-due]')) {
+    const left = Math.ceil((Number(el.dataset.waterDue) - now()) / 60)
+    const text = left > 0 ? `Menunggu · ${left} menit` : 'Memeriksa hasil…'
+    if (el.textContent !== text) el.textContent = text
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-until]')) {
     const { until, label, done } = button.dataset
     const left = Number(until) - now() + 1
@@ -19,5 +24,6 @@ let timer = 0
 export function startCountdown() {
   tick()
   clearInterval(timer)
-  if (document.querySelector('button[data-until], #offer-time')) timer = window.setInterval(tick, 500)
+  if (document.querySelector('button[data-until], #offer-time, [data-water-due]'))
+    timer = window.setInterval(tick, 500)
 }

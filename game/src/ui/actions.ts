@@ -1,3 +1,4 @@
+import { waterSelection } from './schedule.ts'
 import { splitValue } from './harvest.ts'
 import { isGarden } from '../home/garden.ts'
 import { buildValue } from './terrace.ts'
@@ -20,6 +21,7 @@ function numbered(key: string, state: State): Command | undefined {
   if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
 }
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
+  if (key === 'scheduleWater') return { action: key, value: waterSelection() }
   if (key === 'split') return { action: 'split', value: splitValue(state.bag) }
   if (key === 'placeOne')
     return { action: state.stage === 'foundation' ? 'mark' : 'panel', value: state.placed ?? 0 }
@@ -38,6 +40,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     deposit: 1,
     withdraw: 1,
     till: null,
+    stopWater: null,
     finish: null,
     quit: null,
     open: null,
@@ -61,6 +64,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 
 // Gardening and trading continue on the same screen.
 export function screenAfter(action: string, screen: string) {
+  if (action === 'scheduleWater' || action === 'stopWater') return 'agenda'
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'

@@ -1,3 +1,4 @@
+import { scheduleWater, settleWater, stopWater } from './schedule.ts'
 import { check, integer, validate } from './plan.ts'
 import { harvest } from './harvest.ts'
 import { isGarden, tend } from './garden.ts'
@@ -60,6 +61,8 @@ function build(s: State, action: string, value: unknown) {
   }
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
+  if (action === 'scheduleWater') return scheduleWater(s, value, at)
+  if (action === 'stopWater') return stopWater(s)
   passTime(s, at)
   if (isBuild(action)) {
     delete s.resting
@@ -86,7 +89,7 @@ export function apply(
   project?: Project,
   reference?: number,
 ): State {
-  const s = structuredClone(prev)
+  const s = settleWater(structuredClone(prev), at)
   if (action === 'avatar') {
     check(value === 'female' || value === 'male')
     s.avatar = value

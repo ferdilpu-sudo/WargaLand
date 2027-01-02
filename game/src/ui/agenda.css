@@ -26,3 +26,40 @@ main progress {
   background: #ffdf85;
   font-weight: 900;
 }
+#watering {
+  min-inline-size: 0;
+  border: 1px solid #809e85;
+  border-radius: 16px;
+  padding: 10px;
+  margin: 12px 0;
+}
+#watering div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 6px;
+}
+#watering label {
+  background: #ecf2de;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+#watering label:has(:checked) {
+  background: #ffdf85;
+}
+#watering input {
+  width: 20px;
+  height: 20px;
+  accent-color: #086557;
+}
+#watering output {
+  display: block;
+  margin: 12px 0;
+}
+#watering button {
+  width: 100%;
+}

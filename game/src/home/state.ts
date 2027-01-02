@@ -58,6 +58,12 @@ export type State = {
   balance: number
   goal: 'teras' | 'kebun' | null
   garden?: Bed[]
+  watering?: {
+    index: number
+    planted: number
+    due: number
+    result?: 'watered' | 'manual' | 'changed' | 'cancelled'
+  }[]
   // Cassava sold to the stall, the reserved order and the number of orders delivered.
   supplied?: number
   order?: { quantity: number; due: number; unit?: number }
