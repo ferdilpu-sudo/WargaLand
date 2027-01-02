@@ -89,3 +89,7 @@ Tekan **Jalur** di dekat kontrol kamera, ketuk tanah untuk melihat rute, lalu pi
 ## Interaksi rumah · Update 12
 
 Sesudah rumah berdiri, ketuk atau klik kasur, keranjang panen, peti, ambang pintu atau jembatan kavling. Tekan **F** untuk memilih objek terdekat. Karakter berjalan mendekat, lalu kamu memilih tindakan di panel. [Penggunaan dan pengujian](docs/p0-12.md).
+
+## Kurangi gerakan · Update 13
+
+Di **Tas → Gerakan**, pilih **Ikuti perangkat**, **Kurangi gerakan**, atau **Penuh**. Mode terbatas menghentikan gerak kamera otomatis saat tur, jalan santai anak di jalan kampung dan animasi tombol. Pilihan disimpan di browser. [Panduan dan pengujian](docs/p0-13.md).

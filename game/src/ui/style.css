@@ -267,3 +267,10 @@ body.busy main {
 .avatar-choice select {
   flex: 1;
 }
+[data-reduce-motion] button,
+[data-reduce-motion] select {
+  transition: none;
+}
+[data-reduce-motion] button:active {
+  transform: none;
+}

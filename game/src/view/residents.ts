@@ -97,12 +97,13 @@ function streetChild(
     child.detail(high)
     child.model.visible = !inside
     if (inside) return
-    time = (time + dt) % 20
+    const reduced = document.documentElement.hasAttribute('data-reduce-motion')
+    if (!reduced) time = (time + dt) % 20
     const t = time % 10,
       dir = time < 10 ? 1 : -1
     child.model.position.set(dir * (Math.min(8, t) - 4), 0, 10)
     child.model.rotation.y = dir * (Math.PI / 2 + Math.PI * Math.max(0, t - 9))
-    child.animate(dt, t < 8)
+    child.animate(dt, !reduced && t < 8)
   }
   return {
     update,

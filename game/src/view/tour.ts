@@ -37,7 +37,7 @@ export function villageTour(renderer: T.WebGLRenderer) {
   function render(now: number) {
     if (!canvas.dataset.houses || !model) return false
     budget(now)
-    const t = (now - start) / 1000
+    const t = document.documentElement.hasAttribute('data-reduce-motion') ? 0 : (now - start) / 1000
     const aspect = innerWidth / innerHeight
     const angle = aspect < 1 ? Math.PI / 2 + Math.sin(t * 0.22) * 0.32 : Math.sin(t * 0.22) * 0.63
     const closeness = (1 - Math.cos(t * 0.27)) / 2
