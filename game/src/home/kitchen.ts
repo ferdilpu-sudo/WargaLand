@@ -1,4 +1,4 @@
-import { maxUnit, oilPrice } from './market.ts'
+import { maxUnit, oilPrice, rates } from './market.ts'
 import { check, integer } from './plan.ts'
 import type { State } from './state.ts'
 import { limit, nextWater, settleWater } from './schedule.ts'
@@ -43,6 +43,9 @@ export function settleAgenda(s: State, at: number) {
     if (s.listing || !s.orders) s.batch!.result = storeChips(s, 2)
     else {
       s.listing = { quantity: 2, unit: order.unit, ticket: s.version + 1 }
+      if (order.cassava) {
+        s.lastConsignment = { ticket: s.listing.ticket, unit: order.unit, cassava: order.cassava }
+      }
       s.batch!.result = 'listed'
     }
   }
@@ -60,7 +63,7 @@ function reserve(s: State, at: number) {
   s.batch = { fromChest, due: after + seconds }
 }
 
-export function kitchen(s: State, action: string, at: number, value?: unknown) {
+export function kitchen(s: State, action: string, at: number, value?: unknown, reference?: number) {
   switch (action) {
     case 'buyOil':
       check(!s.job && s.balance >= oilPrice, 'Periksa saldo dan tugas bangunanmu.')
@@ -68,7 +71,7 @@ export function kitchen(s: State, action: string, at: number, value?: unknown) {
       s.oil = (s.oil ?? 0) + 1
       break
     case 'makeAndList':
-      return scheduleListing(s, at, value)
+      return scheduleListing(s, at, value, reference)
     case 'stopListing':
       return cancelListing(s)
     case 'makeChips':
@@ -97,12 +100,12 @@ export function kitchen(s: State, action: string, at: number, value?: unknown) {
   }
 }
 
-function scheduleListing(s: State, at: number, value: unknown) {
+function scheduleListing(s: State, at: number, value: unknown, reference?: number) {
   check(s.orders && !s.listing, 'Selesaikan pesanan pertama dan kosongkan meja dulu.')
   check(!nextWater(s) || s.watering!.length + 2 <= limit, 'Maksimal tiga tugas.')
   const unit = integer(value, maxUnit, 1)
   reserve(s, at)
-  s.batch!.auto = { unit, due: s.batch!.due + listingSeconds }
+  s.batch!.auto = { cassava: reference ? rates(reference).buy : undefined, unit, due: s.batch!.due + listingSeconds }
 }
 
 function cancelListing(s: State) {

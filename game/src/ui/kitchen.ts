@@ -1,3 +1,4 @@
+import { consignmentReport } from '../home/table.ts'
 import { examplePrice, maxUnit, oilPrice } from '../home/market.ts'
 import { holding, listingSeconds, cooking, seconds, shelf, unavailable } from '../home/kitchen.ts'
 import { nextWater } from '../home/schedule.ts'
@@ -29,7 +30,7 @@ export function pantry(s: State) {
 
 export function kitchenPanel(s: State, online = false) {
   if (s.stage !== 'home') return ''
-  const title = '<h2>Dapur keripik</h2>'
+  const title = salesReport(s) + '<h2>Dapur keripik</h2>'
   const active = cooking(s)
   const order = s.batch?.auto
   const pending =
@@ -92,4 +93,15 @@ function listingForm(s: State, online: boolean, timing: string, reason: boolean)
         button('makeAndList', 'Konfirmasi olah dan titip', '', !!reason) +
         '</fieldset>'
     : ''
+}
+
+function salesReport(s: State) {
+  const report = consignmentReport(s)
+  if (!report) return ''
+  const { sold, remaining, returned, gross, fee, net, cost, profit } = report
+  return `<section id="chip-report"><h2>Titipan otomatis terakhir</h2>
+  <p>Terjual ${sold}/2 · Di meja ${remaining} · Ditarik ${returned}</p>
+  <p>Penjualan ${rupiah(gross)} − biaya pasar ${rupiah(fee)} = masuk ${rupiah(net)}</p>
+  <p>Nilai bahan terjual ${rupiah(cost)} · Singkong dihitung dengan harga beli Warung saat dijadwalkan (${rupiah(s.lastConsignment!.cassava)} per buah) ditambah setengah minyak per bungkus.</p>
+  <p><strong>${profit < 0 ? 'Rugi' : 'Laba'} sebelum tenaga ${rupiah(Math.abs(profit))}</strong></p></section>`
 }

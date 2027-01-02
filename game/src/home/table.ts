@@ -1,4 +1,4 @@
-import { marketFee, maxUnit } from './market.ts'
+import { marketFee, maxUnit, oilPrice } from './market.ts'
 import { check, integer } from './plan.ts'
 import type { State, Listing, Offer } from './state.ts'
 
@@ -20,6 +20,7 @@ export function tradeChips(s: State, key: string, value: unknown, at: number) {
   if (key === 'returnChips') {
     check(s.listing, 'Tidak ada keripik di meja.')
     s.chipBag = (s.chipBag ?? 0) + s.listing.quantity
+    if (s.lastConsignment?.ticket === s.listing.ticket) s.lastConsignment.returned = s.listing.quantity
     delete s.listing
     return
   }
@@ -32,4 +33,19 @@ export function tradeChips(s: State, key: string, value: unknown, at: number) {
   s.balance -= unit
   s.chipBag = (s.chipBag ?? 0) + 1
   s.purchase = { plot, unit, ticket, fee: marketFee(unit), at }
+}
+
+// Only purchases and withdrawals reduce a listing. Match its ticket so a later
+// manual offer never changes the totals of the last automatic consignment.
+export function consignmentReport(s: State) {
+  const order = s.lastConsignment
+  if (!order) return
+  const remaining = s.listing?.ticket === order.ticket ? s.listing.quantity : 0
+  const returned = order.returned ?? 0
+  const sold = 2 - remaining - returned
+  const gross = sold * order.unit
+  const fee = sold * marketFee(order.unit)
+  const net = gross - fee
+  const cost = sold * (order.cassava + oilPrice / 2)
+  return { sold, remaining, returned, gross, fee, net, cost, profit: net - cost }
 }

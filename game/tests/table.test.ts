@@ -1,3 +1,4 @@
+import { consignmentReport } from '../src/home/table.ts'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -97,4 +98,24 @@ test('board publishes a due batch while seller is away and pays only on purchase
   await a.act('buyChips', offer)
   assert.equal((await offers())![0].quantity, 1)
   assert.equal((await seller.read()).balance, 7125)
+})
+
+test('automatic sales report uses frozen replacement price and distinguishes withdrawals', async () => {
+  const { seller, a, offers, sqlite } = await market()
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.oil',1,'$.chest',2) WHERE plot=1")
+  const plan = await seller.act('makeAndList', 7499)
+  const cost = plan.batch!.auto!.cassava! + 1000
+  assert.equal(cost, 5400)
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1")
+  const [offer] = (await offers())!
+  assert.equal(consignmentReport(await seller.read())?.sold, 0)
+  await a.act('buyChips', offer)
+  const sale = await seller.read()
+  assert.deepEqual(consignmentReport(sale), {
+    sold: 1, remaining: 1, returned: 0, gross: 7499, fee: 375, net: 7124, cost, profit: 1724,
+  })
+  const withdrawn = await seller.act('returnChips', null, sale.version)
+  const manual = await seller.act('listChips', item, withdrawn.version)
+  assert.equal(consignmentReport(manual)?.returned, 1)
+  assert.equal(consignmentReport(manual)?.profit, 1724)
 })

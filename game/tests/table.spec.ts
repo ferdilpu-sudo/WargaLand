@@ -93,4 +93,6 @@ test('Agenda queues watering, cooking and automatic posting at the selected pric
   await reload(page)
   await click(page, 'warung')
   await expect(page.locator('#board')).toContainText('Mejamu · 2 bungkus × Rp8.000')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#chip-report')).toContainText('Terjual 0/2 · Di meja 2')
 })

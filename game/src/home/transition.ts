@@ -64,7 +64,7 @@ function build(s: State, action: string, value: unknown) {
 }
 function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
   if (isTable(action)) return tradeChips(s, action, value, at)
-  if (isKitchen(action)) return kitchen(s, action, at, value)
+  if (isKitchen(action)) return kitchen(s, action, at, value, reference)
   if (action === 'scheduleWater') check(!busy(s), 'Tunggu produksi selesai.')
   if (action === 'scheduleWater') return scheduleWater(s, value, at)
   if (action === 'stopWater') return stopWater(s)

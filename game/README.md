@@ -193,3 +193,7 @@ Setelah migrasi lokal sampai `0008_tables.sql`, buka **Warung Bu Sari** dalam pe
 ## P2 · Update 06 · Titip jual di Agenda
 
 Simpan jadwal satu petak, lalu pilih **Olah lalu titip jual** dan konfirmasi harga per bungkus. Dua bungkus akan dititipkan setelah penyiraman dan produksi selesai. [Urutan, pembatalan dan pemulihan](docs/p2-06.md).
+
+## P2 · Update 07 · Laporan titipan otomatis
+
+Di **Agenda**, lihat jumlah terjual, sisa di meja, barang yang ditarik, penerimaan dan laba sebelum tenaga untuk titipan otomatis terakhir. [Cara menghitung laba](docs/p2-07.md).

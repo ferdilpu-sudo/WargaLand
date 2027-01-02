@@ -53,6 +53,7 @@ export type State = {
   spawn: boolean
   bag: number
   chest: number
+  lastConsignment?: { ticket: number; unit: number; cassava: number; returned?: number }
   listing?: Listing
   purchase?: { plot: number; unit: number; ticket: number; fee: number; at: number }
   sale?: { plot: number; unit: number; fee: number; at: number }
@@ -60,7 +61,7 @@ export type State = {
   chips?: number
   chipBag?: number
   parcel?: number
-  batch?: { due: number; fromChest: number; auto?: { unit: number; due: number; stopped?: boolean }; result?: "cancelled" | "parcel" | "chest" | "held" | "listed" }
+  batch?: { due: number; fromChest: number; auto?: { cassava?: number; unit: number; due: number; stopped?: boolean }; result?: "cancelled" | "parcel" | "chest" | "held" | "listed" }
   feast: number
   firstHarvest?: { sold: number; stored: number; feast: number; income: number }
   balance: number
