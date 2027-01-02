@@ -1,4 +1,4 @@
-import { harvestWindow } from '../home/festival.ts'
+import { closedMemories, type SharedEvents } from '../home/board.ts'
 import { fairWindow } from '../home/fair.ts'
 import { isCatering } from '../home/catering.ts'
 import { settleAgenda } from '../home/kitchen.ts'
@@ -23,7 +23,8 @@ const plots = (db: D1Database, viewer: string) => db.prepare(`SELECT plot,
     AND reader.account=COALESCE((SELECT account FROM devices WHERE device=?1),?1)
   ) THEN 1 END AS canRead,
   CASE WHEN json_extract(state,'$.fair.shared')=1 THEN json_extract(state,'$.fair.start') END AS sharedStart,
-  CASE WHEN json_extract(state,'$.festival.shared')=1 THEN json_extract(state,'$.festival.start') END AS festivalStart
+  CASE WHEN json_extract(state,'$.festival.shared')=1 THEN json_extract(state,'$.festival.start') END AS festivalStart,
+  CASE WHEN json_extract(state,'$.contest.shared')=1 THEN json_extract(state,'$.contest.start') END AS contestStart
   FROM residents WHERE plot IS NOT NULL`).bind(viewer)
 
 // Only the aggregate leaves the server. The client adds its own latest receipt.
@@ -32,17 +33,10 @@ function tally(rows: { plot: number; helpedAt?: number | null }[]) {
   return { start, others: rows.filter(row => row.helpedAt === start).length }
 }
 
-type BoardRow = { plot: number; canRead?: number; sharedStart?: number | null; festivalStart?: number | null }
+type BoardRow = SharedEvents & { canRead?: number }
 
-function memories(rows: BoardRow[], at: number) {
-  const result: Memory[] = []
-  for (const { plot, canRead, sharedStart, festivalStart } of rows) {
-    if (!canRead) continue
-    if (sharedStart && fairWindow(sharedStart).end <= at) result.push({ plot, start: sharedStart })
-    if (festivalStart && harvestWindow(festivalStart).end <= at)
-      result.push({ plot, start: festivalStart, event: 'festival' })
-  }
-  return result
+function memories(rows: BoardRow[], at: number): Memory[] {
+  return rows.flatMap(row => row.canRead ? closedMemories(row, at) : [])
 }
 
 // Resolve a linked device inside the insert, so a revoked device cannot slip into the old account.

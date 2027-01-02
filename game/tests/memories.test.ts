@@ -1,3 +1,6 @@
+import { apply } from '../src/home/transition.ts'
+import { fairWindow } from '../src/home/fair.ts'
+import { published } from '../src/home/memories.ts'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -29,4 +32,44 @@ test('festival board releases only consented public fields to residents after cl
   assert.deepEqual((await enter(db, 'visitor', randomUUID(), 'open')).memories, [])
   await consent(false, 2)
   assert.deepEqual(await read(), [])
+})
+
+test('contest shares attendance independently of the fair and drops consent next week', () => {
+  const { start: week, end, next } = fairWindow(season.start + 2 * 86400)
+  const garden = [{ planted: week - 60, watered: true }]
+  const s = { ...start(), stage: 'home' as const, plot: 1, garden }
+  const first = apply(s, { action: 'contest', value: week }, week)
+  const value = { start: week, share: true }
+  assert.throws(() => apply(s, { action: 'contest', value }, week))
+  const shared = apply(first, { action: 'contest', value }, week)
+  assert.deepEqual(published(shared, end - 1), [])
+  assert.deepEqual(published(shared, end), [{ plot: 1, start: week, event: 'contest' }])
+  const second = apply(shared, { action: 'contest', value: next }, next)
+  assert.deepEqual(published(second, next + 2 * 86400), [])
+  assert.throws(() => apply(second, { action: 'contest', value }, next))
+})
+
+test('D1 keeps a simultaneous market memory when contest consent is withdrawn', async t => {
+  const { start: week, end } = fairWindow(season.start + 2 * 86400)
+  t.mock.timers.enable({ apis: ['Date'], now: (end - 1) * 1000 })
+  const { db, sqlite } = d1()
+  const writer = randomUUID()
+  for (const plot of [1, 2]) {
+    const { account } = await enter(db, 'yard' + plot, writer, 'open')
+    const fair = { start: week, shared: plot === 1, count: 1, lantern: 'sea' }
+    const contest = { start: week, shared: plot === 1, score: 3, best: 6, visible: false }
+    const state = { ...start(), plot, version: 1, stage: 'home', fair, contest }
+    sqlite.prepare("UPDATE residents SET plot=?,version=1,request_id='seed',command='{}',state=? WHERE account=?")
+      .run(plot, JSON.stringify(state), account)
+  }
+  const read = async () => (await village(db, 'yard2', 'open')).memories
+  assert.deepEqual(await read(), [])
+  t.mock.timers.setTime(end * 1000)
+  const market = { plot: 1, start: week }
+  assert.deepEqual(await read(), [market, { ...market, event: 'contest' }])
+  assert.deepEqual((await enter(db, 'guest', randomUUID(), 'open')).memories, [])
+  await execute(db, { account: 'yard1', writer }, {
+    action: 'contest', value: { start: week, share: false }, version: 1, id: randomUUID(),
+  }, 'open')
+  assert.deepEqual(await read(), [market])
 })

@@ -1,3 +1,4 @@
+import { setSharing } from './consent.ts'
 import { fairWindow } from './fair.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
@@ -11,6 +12,7 @@ export const medal = (score: number) => score >= 6 ? 'Emas' : score >= 3 ? 'Pera
 
 export function contest(s: State, value: unknown, at: number) {
   const previous = s.contest
+  if (value && typeof value === 'object') return setSharing(previous, value)
   if (value === 'show' || value === 'hide') {
     check(previous && previous.visible !== (value === 'show'), 'Periksa status pita lomba.')
     previous.visible = value === 'show'

@@ -235,6 +235,7 @@ test('event board publishes only on consent and allows withdrawal', async ({ pag
   await expect(board.locator('li')).toHaveCount(0)
   const season = Date.parse('2024-01-01T00:00:00+08:00') / 1000
   seed(`UPDATE residents SET state=json_set(state,'$.festival',json('{"start":${season},"count":1,"visible":false}'),
+    '$.contest',json('{"start":${start},"score":3,"best":6,"visible":false}'),
     '$.fair',json('{"start":${start},"count":1,"lantern":"sea","shared":true}')) WHERE plot=12`)
   await reload(page)
   await agenda.click()
@@ -249,5 +250,16 @@ test('event board publishes only on consent and allows withdrawal', async ({ pag
   await click(page, 'memory-festival-hide-' + season)
   await expect(board.locator('li')).toHaveCount(1)
   await expect(board.locator('li')).toContainText('Pasar malam')
+  await expect(board).toContainText('Lomba halaman · Pribadi')
+  await click(page, 'memory-contest-share-' + start)
+  await expect(board.locator('li')).toHaveCount(2)
   await click(page, 'memory-hide-' + start)
+  await reload(page)
+  await agenda.click()
+  await expect(board.locator('li')).toHaveCount(1)
+  await expect(board.locator('li')).toContainText('Lomba halaman')
+  await expect(board).not.toContainText('Emas')
+  await expect(page.locator('#contest')).toContainText('Pasang pita di pintu')
+  await click(page, 'memory-contest-hide-' + start)
+  await expect(board.locator('li')).toHaveCount(0)
 })

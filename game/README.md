@@ -305,3 +305,7 @@ Setelah menetap, buka **Agenda → Buku Warga** untuk melihat hasil siap ambil, 
 ## P2 · Update 34 · Kenangan festival panen
 
 Di **Agenda → Buku Warga → Papan kenangan kampung**, pilih apakah warga berkavling boleh melihat keikutsertaanmu setelah festival selesai. [Panduan izin festival](docs/p2-34.md).
+
+## P2 · Update 35 · Kenangan lomba halaman
+
+Bagikan keikutsertaan lomba halaman melalui **Papan kenangan kampung**. Nilai dan rekor tetap pribadi. [Panduan izin lomba](docs/p2-35.md).

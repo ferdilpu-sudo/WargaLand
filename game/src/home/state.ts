@@ -104,7 +104,7 @@ export type State = {
   savedTerrace?: TerraceStyle
   community?: { start: number; task: 'sweep' | 'food'; count: number; points: number }
   festival?: { shared?: boolean; stories?: number[]; start: number; count: number; visible: boolean }
-  contest?: { start: number; score: number; best: number; visible: boolean }
+  contest?: { shared?: boolean; start: number; score: number; best: number; visible: boolean }
   fair?: { shared?: boolean; start: number; count: number; lantern: 'sunset' | 'sea' | 'off' }
   celebration?: { guest: 'harjo' | 'sari'; dish: 'cassava' | 'chips'; at: number; avatar: Adult; style: TerraceStyle }
   terrace?: { style?: TerraceStyle; started: number; done: boolean; npc: boolean[]; help?: boolean }
@@ -144,5 +144,5 @@ export const price = 4000
 export type Command = { action: string; value?: unknown }
 // How a resident without a home can get a plot.
 export type Entry = 'open' | 'invite' | 'invited'
-export type Memory = { plot: number; start: number; event?: 'festival' }
+export type Memory = { plot: number; start: number; event?: 'festival' | 'contest' }
 export type Snapshot = { tally?: { start: number; others: number }; memories?: Memory[]; state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }
