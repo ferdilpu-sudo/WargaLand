@@ -21,6 +21,7 @@ export function shopFrom(rows: unknown[]): Shop {
 // Triggers name what they refuse. Any other database error stays an error.
 export function refuse(e: unknown): never {
   if (!(e instanceof Error)) throw e
+  if (e.message.includes('friend-changed')) throw new Conflict('Ajakan tidak tersedia. Perbarui daftar atau coba besok.')
   if (e.message.includes('kitchen-full'))
     throw new Conflict('Pesanan dapur terakhir sudah diambil. Cek pesanan singkong.')
   if (e.message.includes('kitchen-expired')) throw new Conflict('Pesanan dapur sudah berakhir.')

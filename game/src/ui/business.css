@@ -94,3 +94,15 @@
   width: 100%;
   margin-bottom: 6px;
 }
+.profit, #neighbours details {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.profit summary {
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e0f2e7;
+  color: #174e43;
+  font-weight: 800;
+}

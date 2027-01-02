@@ -1,3 +1,4 @@
+import { friendship } from './friends.ts'
 import { setSharing } from './consent.ts'
 import { festival } from './festival.ts'
 import { volunteer } from './community.ts'
@@ -154,12 +155,17 @@ export function apply(
         inventory(s, action, value)
         break
       case 'home':
-        if (action !== 'discover') live(s, action, value, at, project, reference)
-        recordVisit(s, action, value, at)
+        homeAction(s, action, value, at, project, reference)
         break
       default:
         build(s, action, value)
     }
   s.version++
   return s
+}
+
+function homeAction(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
+  if (['friend', 'invites'].includes(action)) return friendship(s, action, value)
+  if (action !== 'discover') live(s, action, value, at, project, reference)
+  recordVisit(s, action, value, at)
 }

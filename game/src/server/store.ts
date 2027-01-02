@@ -1,3 +1,4 @@
+import { friends } from './friends.ts'
 import { closedMemories, type SharedEvents } from '../home/board.ts'
 import { fairWindow } from '../home/fair.ts'
 import { isCatering } from '../home/catering.ts'
@@ -58,6 +59,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
   return {
     account,
     now: now(),
+    peers: await friends(db, account),
     memories: memories(addresses.results, now()),
     tally: tally(addresses.results),
     shop: shopFrom(shop.results),
@@ -108,6 +110,7 @@ export async function village(db: D1Database, account: string, mode: Registratio
   const taken = addresses.results.map((r) => r.plot)
   return {
     now: now(),
+    peers: await friends(db, account),
     memories: memories(addresses.results, now()),
     tally: tally(addresses.results),
     shop: {

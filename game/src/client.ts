@@ -1,3 +1,4 @@
+import { setPeers } from './home/friends.ts'
 import { setTally } from './home/community.ts'
 import { setMemories } from './home/memories.ts'
 import { isTable } from './home/table.ts'
@@ -23,6 +24,7 @@ function updateVillage(snapshot: Snapshot) {
   setShop(snapshot.shop)
   setMemories(snapshot.memories)
   setTally(snapshot.tally)
+  setPeers(snapshot.peers)
   setProjects(snapshot.projects)
 }
 
@@ -75,6 +77,7 @@ function connection() {
         return post<State>('action', body)
       })
       // The action is already saved. A failed refresh only leaves older shared numbers on screen.
+      if (['friend', 'invites'].includes(command.action)) return (await read()).state
       if (isTable(command.action) || isTrade(command.action) || isBuild(command.action)) await read().catch(() => undefined)
       return next
     },

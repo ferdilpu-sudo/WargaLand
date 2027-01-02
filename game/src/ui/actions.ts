@@ -1,3 +1,4 @@
+import { peerCommand } from './friends.ts'
 import { boardCommand } from './board.ts'
 import { isTable } from '../home/table.ts'
 import type { Screen } from './panel.ts'
@@ -30,6 +31,8 @@ function numbered(key: string, state: State): Command | undefined {
   return variantCommand(key)
 }
 function variantCommand(key: string): Command | undefined {
+  const peer = peerCommand(key)
+  if (peer) return peer
   const task = /^volunteer-(sweep|food)-(\d+)$/.exec(key)
   if (task) return { action: 'volunteer', value: { task: task[1], start: Number(task[2]) } }
   const consent = /^memory-(?:(festival|contest|community)-)?(share|hide)-(\d+)$/.exec(key)
@@ -96,7 +99,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: Screen) {
   if (isTable(action)) return screen === 'stalls' ? 'stalls' : 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
-  if (['scheduleWater', 'stopWater', 'focus', 'fair', 'contest', 'festival', 'community'].includes(action)) return 'agenda'
+  if (['friend', 'invites', 'scheduleWater', 'stopWater', 'focus', 'fair', 'contest', 'festival', 'community'].includes(action)) return 'agenda'
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return screen === 'balai' ? 'balai' : 'needs'
   if (isBuild(action)) return screen === 'help' ? 'help' : 'terrace'

@@ -369,3 +369,7 @@ Buka **Tabungan bahan teras → Bandingkan biaya tukang** untuk menghitung sisa 
 ## P2 · Update 54 · Audit Mencari nafkah
 
 Lihat [audit dan cara mengulang pengujian](docs/p2-54.md). Agenda merangkum jumlah terjual, stok tersisa atau ditarik, dan uang masuk.
+
+### Audit lanjutan Update 54
+
+Terapkan migrasi D1 sampai **0012** sebelum memakai Worker baru. Untuk basis data lokal jalankan `npm run migrate`. Kelola ajakan antar akun di **Agenda → Buku Warga → Teman kampung**. Buka **Rincian hasil** di Agenda atau meja pasar untuk melihat nilai bahan dan laba sebelum tenaga dari penjualan yang sudah dibayar. [Audit dan panduan uji](docs/p2-54.md).

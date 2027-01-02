@@ -2,7 +2,8 @@ import { outcomes, type Split } from '../home/harvest.ts'
 import { price, type State } from '../home/state.ts'
 import './harvest.css'
 
-export const rupiah = (v: number) => 'Rp' + v.toLocaleString('id-ID')
+import { rupiah } from './rupiah.ts'
+export { rupiah }
 
 function consequences(split: Split) {
   const { order, feasts, meals } = outcomes(split)

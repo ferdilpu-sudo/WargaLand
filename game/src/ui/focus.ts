@@ -13,11 +13,13 @@ export function beforePanelUpdate(root: HTMLElement, changed: boolean) {
   const active = document.activeElement
   const inside = active instanceof HTMLElement && root.contains(active)
   const keyboard = active?.matches(':focus-visible')
+  const friendsOpen = !changed && !!root.querySelector('#neighbours > details[open]')
   const navigation = keyboard && active?.closest('nav')
   const key = inside && !changed ? active.dataset.key : undefined
   const select = inside && !changed ? active.dataset.select : undefined
 
   return () => {
+    restoreFriends(root, friendsOpen)
     for (const button of root.querySelectorAll<HTMLButtonElement>('button[data-key]')) {
       const label = labels[button.dataset.key!]
       if (label) {
@@ -41,4 +43,8 @@ export function beforePanelUpdate(root: HTMLElement, changed: boolean) {
       } else root.querySelector('button')?.focus()
     }
   }
+}
+
+function restoreFriends(root: HTMLElement, open: boolean) {
+  if (open) root.querySelector('#neighbours > details')?.setAttribute('open', '')
 }

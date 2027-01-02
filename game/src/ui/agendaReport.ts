@@ -1,3 +1,4 @@
+import { profitDetails } from './profit.ts'
 import { agendaReport } from '../home/agendaReport.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
@@ -19,5 +20,5 @@ export function reportCard(s: State) {
   ]
   return `<section id="agenda-report" aria-label="Hasil tugas terakhir">
     <h2>Hasil terakhir per kegiatan</h2><ul>${items.join('')}</ul>
-    ${actions.join('')}</section>`
+    ${actions.join('')}</section>${sales ? profitDetails(sales, sales.sold) : ''}`
 }

@@ -48,6 +48,7 @@ export type Harjo = {
 export type Task = { npc: boolean; started: number; lease: number; finished: number | null; mine: boolean }
 export type Project = { plot: number; help?: boolean; tasks: Task[] }
 export type State = {
+  noInvites?: boolean
   avatar?: Adult
   version: number
   plot: number | null
@@ -145,4 +146,5 @@ export type Command = { action: string; value?: unknown }
 // How a resident without a home can get a plot.
 export type Entry = 'open' | 'invite' | 'invited'
 export type Memory = { plot: number; start: number; event?: 'festival' | 'contest' | 'community' }
-export type Snapshot = { tally?: { start: number; others: number }; memories?: Memory[]; state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }
+export type Snapshot = { peers?: Peer[]; tally?: { start: number; others: number }; memories?: Memory[]; state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }
+export type Peer = { plot: number; status: 'incoming' | 'outgoing' | 'friend' | 'blocked' | 'free'; ticket: number }

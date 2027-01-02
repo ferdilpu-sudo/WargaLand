@@ -41,3 +41,13 @@ test('a gain and a loss can cancel using each recorded price and fee', () => {
   assert.equal(report.cost, 11400)
   assert.equal(report.profit, 0)
 })
+
+test('the GDD example explains the difference between payment and profit for sold stock', async () => {
+  const { profitDetails } = await import('../src/ui/profit.ts')
+  const pack = { unit: 7500, fee: 375, cassava: 4000, at: 0 }
+  const card = profitDetails(marginReport([pack, pack]), 2)
+  assert.match(card, /Rp15.000 − biaya pasar Rp750 = masuk Rp14.250/)
+  assert.match(card, /Singkong Rp8.000 \+ minyak Rp2.000/)
+  assert.match(card, /Laba Rp4.250/)
+  assert.equal(profitDetails(marginReport([]), 0), '')
+})

@@ -1,3 +1,4 @@
+import { friendList } from './friends.ts'
 import { savingsAdvice } from './savings.ts'
 import { isSkill } from '../home/skills.ts'
 import { skillAdvice } from './skillGoal.ts'
@@ -21,7 +22,7 @@ export function book(s: State, online = true) {
   if (s.stage !== 'home') return site ? `<section id="book"><h2>Buku Warga</h2>${site}${skills(s)}</section>` : ''
   const due = s.kitchenOrder?.due
   const timer = online && due && due > now() ? kitchenTimer(due) : ''
-  const extra = online ? site + skills(s) + album(s) : ''
+  const extra = online ? site + skills(s) + album(s) + friendList(s) : ''
   return `<section id="book"><h2>Buku Warga</h2>${resumeCard(s)}${timer}${personalGoals(s, online)}
     ${fairCard(s, online)}${online ? memoryBoard(s) : ''}${friendCard(s)}${extra}</section>`
 }

@@ -1,3 +1,5 @@
+import { marginReport } from '../home/margins.ts'
+import { profitDetails } from './profit.ts'
 import { villageTime } from '../home/clock.ts'
 import { shelf } from '../home/kitchen.ts'
 import { rank } from '../home/skills.ts'
@@ -21,10 +23,12 @@ export function salesHistory(s: State) {
   const rows = (s.margins ?? []).slice(-5).reverse().map(({ unit, fee, at }) =>
     `<li>${villageTime(at).label} · Masuk ${rupiah(unit - fee)} · Biaya ${rupiah(fee)}</li>`)
   return `<details id="margins"><summary>Riwayat penjualan · ${rows.length} bungkus</summary>
-    ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p>Belum ada penjualan tercatat.</p>'}</details>`
+    ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p>Belum ada penjualan tercatat.</p>'}</details>` + profitDetails(marginReport(s.margins), rows.length)
 }
 
 export function lastSale(s: State) {
   if (!s.sale) return ''
-  return `<p id="last-sale">Terjual terakhir · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>`
+  const latest = s.margins?.at(-1)
+  const breakdown = latest && !unlocked(s) ? profitDetails(marginReport([latest]), 1) : ''
+  return `<p id="last-sale">Terjual terakhir · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>` + breakdown
 }
