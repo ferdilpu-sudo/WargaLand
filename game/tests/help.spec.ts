@@ -99,3 +99,23 @@ test('Buku Warga tracks core stages and a terrace without crediting hired work',
   await expect(page.locator('#terrace-progress')).toContainText('Teras · 2/3')
   await expect(skill).toContainText('20 XP')
 })
+
+test('carpentry level two can save and restore a terrace module after reload', async ({ page }) => {
+  await settle(page, 10)
+  sql(`UPDATE residents SET state=json_set(state,'$.xp',json('{"carpentry":50}'),
+    '$.terrace',json('{"done":true,"started":1,"npc":[false,false,false]}')) WHERE plot=10`)
+  await page.reload()
+  await ready(page)
+  await click(page, 'terrace')
+  for (const key of ['finish2','motif1','save','motif0']) await click(page, 'decor-' + key)
+  await expect(page.locator('#workshop')).toContainText('Terpasang · Pesisir · Polos')
+  await page.reload()
+  await ready(page)
+  await click(page, 'terrace')
+  await click(page, 'decor-restore')
+  await expect(page.locator('#workshop')).toContainText('Terpasang · Pesisir · Belah ketupat')
+  await expect(page.locator('#cash')).toHaveText('Rp24.000')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#construction')).toContainText('Modul · Pesisir · Belah ketupat')
+  await expect(page.locator('#skills .skill').filter({ hasText: 'Pertukangan' })).toContainText('50 XP')
+})

@@ -44,3 +44,19 @@ main h2 {
 .works small {
   margin: 2px 0 6px;
 }
+#workshop fieldset {
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#workshop [aria-pressed] {
+  flex: 1 1 6rem;
+  min-height: 44px;
+  margin: 0;
+}
+#workshop [aria-pressed=true] {
+  background: #086557;
+  color: white;
+  outline: 2px solid #064f44;
+}

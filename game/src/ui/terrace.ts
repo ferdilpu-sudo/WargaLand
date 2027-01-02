@@ -1,3 +1,4 @@
+import { workshop } from './decor.ts'
 import { now } from '../home/clock.ts'
 import { address, type Project, type State } from '../home/state.ts'
 import { complete, parts, progress, projectAt, quote, wage, workTime, type Status } from '../home/terrace.ts'
@@ -73,7 +74,7 @@ export function terracePanel(s: State, online: boolean) {
   const back = button('house', 'Kembali', 'link')
   if (!s.terrace) return plan(s) + back
   if (s.terrace.done)
-    return `<h1>Terasmu sudah jadi</h1><p>Tempat duduk buat tetangga dan Pak Harjo. Sore hari paling ramai.</p>${button('harjo', 'Temui Pak Harjo', 'primary')}${back}`
+    return `<h1>Terasmu sudah jadi</h1><p>Tempat duduk buat tetangga dan Pak Harjo. Sore hari paling ramai.</p>${workshop(s)}${button('harjo', 'Temui Pak Harjo', 'primary')}${back}`
   const project = projectAt(s.plot)
   if (s.job && s.job.plot !== s.plot) return `<h1>Bekerja di ${address(s.job.plot)}</h1>${jobPanel(s)}${back}`
   if (!project) return `<h1>Teras</h1><p>Memuat proyek…</p>${button('refresh', 'Periksa lagi')}${back}`
@@ -103,6 +104,7 @@ export function terraceEntry(s: State) {
 }
 export function terraceMessage(action: string, s: State) {
   const texts: Record<string, string> = {
+    decorate: 'Pilihan teras tersimpan',
     build: `Proyek dimulai · Saldo ${rupiah(s.balance)}`,
     work: 'Mulai bekerja',
     finish: 'Pertukangan +10 XP · Energi ' + Math.round(s.needs!.energy),

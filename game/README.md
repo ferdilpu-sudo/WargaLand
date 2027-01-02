@@ -225,3 +225,7 @@ Tanam, siram dan panen untuk meningkatkan keahlian Bertani di Buku Warga. Pada t
 ## P2 · Update 14 · Pertukangan dan pembangunan rumah
 
 Di **Agenda → Buku Warga**, pantau empat tahap rumah inti, proyek teras, pekerjaan yang sedang diambil dan XP Pertukangan. [Aturan pembangunan](docs/p2-14.md).
+
+## P2 · Update 15 · Modul dan ukiran teras
+
+Setelah meresmikan teras dan mencapai Pertukangan tingkat 2, buka **Teras → Modul teras**. Pilih warna dan ukiran, simpan satu kombinasi, lalu pasang kembali kapan saja. [Panduan modul](docs/p2-15.md).

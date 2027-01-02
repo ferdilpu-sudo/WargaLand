@@ -12,6 +12,7 @@ export const stages = [
   'goal',
   'home',
 ] as const
+export type TerraceStyle = { finish: number; motif: number }
 export type Stage = (typeof stages)[number]
 export type Adult = 'female' | 'male'
 // Planting time in server seconds. An empty bed is null.
@@ -92,7 +93,8 @@ export type State = {
   harjo?: Harjo
   // Building materials left, the terrace contract, the task in hand and the number completed.
   materials?: { ubin: number; tiang: number; panel: number }
-  terrace?: { started: number; done: boolean; npc: boolean[]; help?: boolean }
+  savedTerrace?: TerraceStyle
+  terrace?: { style?: TerraceStyle; started: number; done: boolean; npc: boolean[]; help?: boolean }
   job?: { plot: number; task: number; ready: number; hungry: boolean }
   built?: number
   // Goodwill from helping, with the sites already rewarded and today's count.

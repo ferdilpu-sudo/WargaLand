@@ -1,3 +1,4 @@
+import { describe, standard } from '../home/decor.ts'
 import { now } from '../home/clock.ts'
 import { address, stages, type State } from '../home/state.ts'
 import { parts, progress, projectAt } from '../home/terrace.ts'
@@ -14,7 +15,8 @@ const labels = {
 
 function terraceReport(s: State) {
   if (!s.terrace) return '<p>Teras · Belum dibangun</p>'
-  if (s.terrace.done) return '<p>Teras · 3/3 · Sudah diresmikan</p>'
+  if (s.terrace.done)
+    return `<p>Teras · 3/3 · Sudah diresmikan</p><p>Modul · ${describe(s.terrace.style ?? standard)}</p>`
   const project = projectAt(s.plot)
   if (!project) return '<p>Teras · Data proyek belum tersedia</p>'
   const work = progress(project, now())

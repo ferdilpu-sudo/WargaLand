@@ -86,3 +86,21 @@ test('each core stage rewards once, partial placements, assistance and skipping 
   assert.deepEqual(s.xp, { carpentry: 40 })
   assert.equal(s.stage, 'bed')
 })
+
+test('terrace module is private, gated and only changes the finished terrace appearance', () => {
+  const terrace = { started: 10, done: true, npc: [false, false, true] }
+  const s: State = { ...home(), terrace, xp: { carpentry: 50 } }
+  const style = (state: State, value: unknown) => apply(state, { action: 'decorate', value }, 100)
+  assert.throws(() => style({ ...s, xp: { carpentry: 49 } }, 'finish1'))
+  assert.throws(() => style({ ...s, terrace: { ...terrace, done: false } }, 'motif2'))
+  for (const invalid of ['restore', 'finish3', 'motif-1', { plot: 2, motif: 1 }])
+    assert.throws(() => style(s, invalid))
+  const saved = style(style(style(s, 'finish2'), 'motif1'), 'save')
+  const changed = style(saved, 'motif0')
+  assert.equal(changed.terrace?.style?.motif, 0)
+  const restored = style(changed, 'restore')
+  assert.deepEqual(restored.terrace, { ...terrace, style: { finish: 2, motif: 1 } })
+  assert.deepEqual(restored.xp, s.xp)
+  assert.equal(restored.balance, s.balance)
+  assert.equal('savedTerrace' in exterior(restored)!, false)
+})

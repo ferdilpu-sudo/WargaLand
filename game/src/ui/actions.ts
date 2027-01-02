@@ -14,13 +14,14 @@ import { marketCommand } from './market.ts'
 import type { State, Command } from '../home/state.ts'
 // Keys that carry a bed, a task or an amount.
 function numbered(key: string, state: State): Command | undefined {
+  if (key.startsWith('decor-')) return { action: 'decorate', value: key.slice(6) }
   if (key.startsWith('focus-')) return { action: 'focus', value: key === 'focus-clear' ? null : key.slice(6) }
   if (key === 'makeAndList') return { action: key, value: document.querySelector<HTMLInputElement>('#auto-unit')!.valueAsNumber }
   if (isKitchen(key)) return { action: key }
   const bed = /^(plant|water|harvest)(\d|All)$/.exec(key)
   if (bed) return { action: bed[1], value: bed[2] === 'All' ? null : Number(bed[2]) }
   if (key === 'build') return { action: key, value: buildValue() }
-  if (key === 'welcomeOn' || key === 'welcomeOff') return { action: 'welcome', value: key === 'welcomeOn' }
+  if (['welcomeOn', 'welcomeOff'].includes(key)) return { action: 'welcome', value: key === 'welcomeOn' }
   const part = /^(work-(\d+)|hire|dismiss)-(\d)$/.exec(key)
   if (part?.[2]) return { action: 'work', value: { plot: Number(part[2]), task: Number(part[3]) } }
   if (part) return { action: 'assign', value: { task: Number(part[3]), npc: part[1] === 'hire' } }
