@@ -1,5 +1,5 @@
 import { checkMargins } from './checkMargins.ts'
-import { checkListingPreview } from './agendaPreview.ts'
+import { checkChain, checkListingPreview } from './agendaPreview.ts'
 import { execFileSync } from 'node:child_process'
 import { test, expect, type Page } from '@playwright/test'
 import { click } from './click.ts'
@@ -100,6 +100,9 @@ test('Agenda queues watering, cooking and automatic posting at the selected pric
     '$.garden',json('[{"planted":100,"watered":false}]')) WHERE plot=24`)
   await reload(page)
   await page.locator('nav [data-key=agenda]').click()
+  await checkChain(page)
+  await click(page, 'stopChips')
+  await click(page, 'stopWater')
   await page.locator('#watering input').check()
   await click(page, 'scheduleWater')
   await checkListingPreview(page)

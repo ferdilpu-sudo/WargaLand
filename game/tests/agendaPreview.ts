@@ -14,3 +14,22 @@ export async function checkListingPreview(page: Page) {
   await unit.fill('8000')
   await expect(preview).toContainText('masuk Rp15.200')
 }
+
+export async function checkChain(page: Page) {
+  const water = page.locator('#watering')
+  await water.locator('input[type=checkbox]').first().check()
+  await water.locator('select').selectOption('list')
+  const save = water.locator('[data-key=scheduleWater]')
+  await expect(water.locator('#chain-summary')).toContainText('Petak 1 → Olah → Titip jual · 20 menit nyata')
+  await water.locator('#chain-unit').fill('0')
+  await expect(save).toBeDisabled()
+  await water.locator('#chain-unit').fill('7510')
+  await expect(water.locator('#chain-price')).toContainText('masuk Rp14.268 (biaya Rp752)')
+  await save.click()
+  await expect(page.locator('#agenda-tools')).toContainText('Tugas tersisa · 3')
+  await expect(page.locator('main')).toContainText('Titip 2 bungkus × Rp7.510')
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#agenda-tools')).toContainText('Tugas tersisa · 3')
+}

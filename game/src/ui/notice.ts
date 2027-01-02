@@ -47,6 +47,7 @@ const notices: Record<string, string> = {
   buyOil: '1 minyak masuk dapur',
   makeChips: 'Bahan disisihkan · Produksi terjadwal',
   stopChips: 'Bahan dikembalikan',
+  scheduleChain: 'Jadwal disimpan · Bahan dapur disisihkan',
   scheduleWater: 'Jadwal disimpan · Kamu boleh keluar sekarang',
   stopWater: 'Sisa jadwal dibatalkan',
 }

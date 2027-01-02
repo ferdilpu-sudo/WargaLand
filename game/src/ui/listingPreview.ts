@@ -10,7 +10,7 @@ export function priceField(id: string) {
     <output for="${id}" aria-live="polite"></output>`
 }
 
-function priceSummary(estimate: ReturnType<typeof listingEstimate>) {
+export function priceSummary(estimate: ReturnType<typeof listingEstimate>) {
   if (!estimate) return `Masukkan harga bulat antara Rp1 dan ${rupiah(maxUnit)}.`
   return `Jika habis · masuk ${rupiah(estimate.net)} (biaya ${rupiah(estimate.fee)})`
 }

@@ -2,12 +2,12 @@ import { practice } from './skills.ts'
 import { maxUnit, oilPrice, rates } from './market.ts'
 import { check, integer } from './plan.ts'
 import type { State } from './state.ts'
-import { limit, nextWater, settleWater } from './schedule.ts'
+import { limit, nextWater, scheduleWater, settleWater } from './schedule.ts'
 
 export const shelf = 6
 export const seconds = 600
 export const isKitchen = (key: string) =>
-  ['buyOil', 'makeChips', 'makeAndList', 'stopListing', 'stopChips', 'claimChips', 'takeChips'].includes(key)
+  ['scheduleChain', 'buyOil', 'makeChips', 'makeAndList', 'stopListing', 'stopChips', 'claimChips', 'takeChips'].includes(key)
 export const cooking = (s: State) => (s.batch && !s.batch.result ? s.batch : undefined)
 export const listingSeconds = 300
 export const holding = (s: State) => s.batch?.result === 'held'
@@ -72,6 +72,8 @@ export function kitchen(s: State, action: string, at: number, value?: unknown, r
       s.balance -= oilPrice
       s.oil = (s.oil ?? 0) + 1
       break
+    case 'scheduleChain':
+      return scheduleChain(s, at, value, reference)
     case 'makeAndList':
       return scheduleListing(s, at, value, reference)
     case 'stopListing':
@@ -115,4 +117,15 @@ function cancelListing(s: State) {
   check(order && !order.stopped && busy(s))
   order.stopped = true
   if (holding(s)) s.batch!.result = storeChips(s, 2)
+}
+
+// apply() works on a clone. A failed reservation discards the entire plan.
+function scheduleChain(s: State, at: number, value: unknown, reference?: number) {
+  check(!busy(s), 'Dapur masih dipakai.')
+  const plan = value as { beds?: unknown; unit?: unknown } | null
+  check(plan && Array.isArray(plan.beds), 'Pilih petak penyiraman.')
+  scheduleWater(s, plan.beds, at)
+  if (plan.unit === null) return reserve(s, at)
+  check(reference, 'Titip jual memerlukan harga pasar online.')
+  scheduleListing(s, at, plan.unit, reference)
 }

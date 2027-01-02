@@ -51,7 +51,7 @@ export function offer(db: D1Database, account: string, renew: boolean) {
 export const expired = 'Penawaran atau pesanan berakhir. Periksa harga dan konfirmasi lagi.'
 export async function terms(db: D1Database, account: string, command: Command) {
   const { action, value } = command
-  if (action === 'makeAndList') {
+  if (action === 'makeAndList' || (action === 'scheduleChain' && (value as { unit?: unknown } | null)?.unit !== null)) {
     await refreshMarket(db)
     const reference = await db.prepare('SELECT reference FROM cassava_market WHERE id=1').first<number>('reference')
     check(reference)

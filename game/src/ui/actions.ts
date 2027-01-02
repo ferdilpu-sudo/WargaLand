@@ -4,7 +4,7 @@ import { boardCommand } from './board.ts'
 import { isTable } from '../home/table.ts'
 import type { Screen } from './panel.ts'
 import { isKitchen } from '../home/kitchen.ts'
-import { waterSelection } from './schedule.ts'
+import { scheduleCommand } from './schedule.ts'
 import { splitValue } from './harvest.ts'
 import { isGarden } from '../home/garden.ts'
 import { buildValue } from './terrace.ts'
@@ -47,7 +47,7 @@ function variantCommand(key: string): Command | undefined {
 }
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
   if (key === 'plantPattern') return { action: 'plant', value: 'pattern' }
-  if (key === 'scheduleWater') return { action: key, value: waterSelection() }
+  if (key === 'scheduleWater') return scheduleCommand()
   if (key === 'split') return { action: 'split', value: splitValue(state.bag) }
   if (key === 'placeOne')
     return { action: state.stage === 'foundation' ? 'mark' : 'panel', value: state.placed ?? 0 }

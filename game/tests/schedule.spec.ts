@@ -16,6 +16,7 @@ async function loadGarden(page: Page) {
           spawn: true,
           goal: 'kebun',
           plot: 1,
+          chest: 2, oil: 1,
           garden: Array(6).fill({ planted: Math.floor(Date.now() / 1000), watered: false }),
         }),
       )
@@ -66,4 +67,29 @@ test('select three dry plots and return to a partial watering report offline', a
   await page.reload()
   await page.waitForSelector('canvas[data-avatar=ready]')
   await expect(page.locator('main')).toContainText('1 dari 3 disiram')
+})
+
+test('one confirmation reserves a batch after two selected beds offline', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await loadGarden(page)
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  const agenda = page.locator('nav [data-key=agenda]')
+  await agenda.tap()
+  const beds = page.locator('#watering input[type=checkbox]')
+  await expect(page.locator('#follow-up option[value=list]')).toHaveCount(0)
+  for (const n of [0, 1, 2]) await beds.nth(n).check()
+  await page.locator('#follow-up').selectOption('cook')
+  const save = page.locator('[data-key=scheduleWater]')
+  await expect(save).toBeDisabled()
+  await expect(page.locator('#chain-summary')).toContainText('maksimal 2 petak')
+  await beds.nth(1).uncheck()
+  await expect(page.locator('#chain-summary')).toContainText('Petak 1 → 3 → Olah · 20 menit nyata')
+  await save.tap()
+  await expect(page.locator('#agenda-tools')).toContainText('Tugas tersisa · 3')
+  await page.evaluate(() => sessionStorage.setItem('offset', '1201000'))
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await agenda.tap()
+  await expect(page.locator('#agenda-report')).toContainText('2 disiram')
+  await expect(page.locator('#agenda-report')).toContainText('Dua bungkus disimpan di rak peti')
 })

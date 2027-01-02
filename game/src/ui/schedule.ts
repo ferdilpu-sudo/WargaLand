@@ -1,4 +1,6 @@
-import { busy } from '../home/kitchen.ts'
+import { fallback, priceField, priceSummary } from './listingPreview.ts'
+import { listingEstimate } from '../home/market.ts'
+import { busy, seconds, listingSeconds, unavailable } from '../home/kitchen.ts'
 import { limit, nextWater, waterSeconds } from '../home/schedule.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
@@ -20,7 +22,7 @@ function report(s: State) {
   return '<ol>' + items.join('') + '</ol><p>Biaya Rp0 · Panen tetap dilakukan sendiri.</p>'
 }
 
-export function schedulePanel(s: State) {
+export function schedulePanel(s: State, online: boolean) {
   if (!s.garden) return ''
   const title = '<h2 id="water-title" tabindex="-1">Jadwal penyiraman</h2>'
   if (nextWater(s)) return title + report(s) + button('stopWater', 'Batalkan sisa jadwal')
@@ -35,26 +37,70 @@ export function schedulePanel(s: State) {
     title +
     report(s) +
     `<fieldset id="watering"><legend>Pilih hingga ${limit} petak kering</legend>
- <p>Mulai saat disimpan, berurutan sesuai nomor petak. Tetap berjalan saat kamu keluar. Tanpa bahan, biaya maksimal Rp0.</p>
- <div>${boxes}</div><output>Pilih petak untuk melihat durasi.</output>
+ <p>Mulai saat disimpan, berurutan sesuai nomor petak. Tetap berjalan saat kamu keluar. Penyiraman tidak memerlukan bahan. Biaya awal Rp0.</p>
+ <div>${boxes}</div>
+ <label for="follow-up">Setelah menyiram</label>
+ <select id="follow-up">
+   <option value="water">Siram saja</option>
+   <option value="cook">Olah keripik</option>
+   ${online && s.orders && !s.listing ? '<option value="list">Olah dan titip jual</option>' : ''}
+ </select>
+ <p id="chain-stock" data-reason="${unavailable(s) ?? ''}" hidden>Disisihkan saat disimpan · 2 singkong dan 1 minyak.
+ Hasil 2 bungkus masuk ${fallback(s)} jika tidak dititipkan atau meja penuh.</p>
+ <section id="chain-price"></section>
+ <output id="chain-summary">Pilih petak untuk melihat durasi.</output>
  ${button('scheduleWater', 'Simpan jadwal', 'primary', true)}
  </fieldset>`
   )
 }
 
-export const waterSelection = () =>
-  Array.from(document.querySelectorAll<HTMLInputElement>('#watering input:checked'), (el) => Number(el.value))
+const waterSelection = () =>
+  Array.from(document.querySelectorAll<HTMLInputElement>('#watering input[type=checkbox]:checked'), el => Number(el.value))
+
+export function scheduleCommand() {
+  const beds = waterSelection()
+  const mode = document.querySelector('#watering')!.querySelector('select')!.value
+  if (mode === 'water') return { action: 'scheduleWater', value: beds }
+  const unit = mode === 'list' ? document.querySelector<HTMLInputElement>('#chain-unit')!.valueAsNumber : null
+  return { action: 'scheduleChain', value: { beds, unit } }
+}
+
+function updatePrice(field: HTMLFieldSetElement, list: boolean) {
+  const price = field.querySelector<HTMLElement>('#chain-price')!
+  price.hidden = !list
+  if (!list) return true
+  if (!price.firstChild) price.innerHTML = priceField('chain-unit') +
+    '<p>Biaya 5% per bungkus terjual. Pembayaran menunggu pembeli.</p>'
+  const estimate = listingEstimate(price.querySelector('input')!.valueAsNumber)
+  price.querySelector('output')!.textContent = priceSummary(estimate)
+  return !!estimate
+}
+
+function updatePlan(field: HTMLFieldSetElement) {
+  const mode = field.querySelector('select')!.value
+  const cook = mode !== 'water'
+  const list = mode === 'list'
+  const stock = field.querySelector<HTMLElement>('#chain-stock')!
+  stock.hidden = !cook
+  const validPrice = updatePrice(field, list)
+  const chosen = waterSelection()
+  const maxBeds = limit - Number(cook) - Number(list)
+  for (const el of field.querySelectorAll<HTMLInputElement>('input[type=checkbox]'))
+    el.disabled = !el.checked && chosen.length >= maxBeds
+  const duration = chosen.length * waterSeconds + Number(cook) * seconds + Number(list) * listingSeconds
+  const steps = ['Petak ' + chosen.map(i => i + 1).join(' → '), cook && 'Olah', list && 'Titip jual']
+  const problem = !chosen.length ? 'Pilih petak untuk melihat durasi.' :
+    chosen.length > maxBeds ? `Kurangi pilihan menjadi maksimal ${maxBeds} petak.` : cook && stock.dataset.reason
+  field.querySelector('#chain-summary')!.textContent = problem ||
+    `${steps.filter(Boolean).join(' → ')} · ${duration / 60} menit nyata`
+  field.querySelector('button')!.disabled = !!problem || !validPrice
+}
+
 export function bindWater(root: HTMLElement) {
   const field = root.querySelector<HTMLFieldSetElement>('#watering')
   if (!field) return
-  field.onchange = () => {
-    const chosen = waterSelection()
-    field.querySelector('output')!.textContent = chosen.length
-      ? `Petak ${chosen.map((i) => i + 1).join(' → ')} · ${(chosen.length * waterSeconds) / 60} menit nyata`
-      : 'Pilih petak untuk melihat durasi.'
-    field.querySelector<HTMLButtonElement>('[data-key=scheduleWater]')!.disabled = !chosen.length
-    for (const el of field.querySelectorAll('input')) el.disabled = !el.checked && chosen.length >= limit
-  }
+  field.oninput = () => updatePlan(field)
+  field.onchange = () => updatePlan(field)
 }
 
 export function waterSummary(s: State) {

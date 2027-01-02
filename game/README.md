@@ -377,3 +377,7 @@ Terapkan migrasi D1 sampai **0012** sebelum memakai Worker baru. Untuk basis dat
 ## P3 · Update 01 · Mengembangkan kampung
 
 Buka **Tas → Atur letak peti** untuk menyimpan draf, melihat konflik di denah, dan memindahkan peti tanpa biaya. [Panduan penataan dan pemeriksaan akses](docs/p3-01.md).
+
+### P2 · Jadwal gabungan
+
+Di **Agenda → Penyiraman**, pilih petak lalu tambahkan produksi atau titip jual dalam satu konfirmasi. [Panduan jadwal gabungan](docs/p2-jadwal-gabungan.md).
