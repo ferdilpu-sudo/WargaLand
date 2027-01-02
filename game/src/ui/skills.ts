@@ -1,0 +1,22 @@
+import { rank, rewards } from '../home/skills.ts'
+import type { State } from '../home/state.ts'
+
+function meter(label: string, points: number | undefined) {
+  const { xp, level, floor, next } = rank(points)
+  const bar = next
+    ? `<progress aria-label="${label} menuju tingkat ${level + 1}" max="${next - floor}" value="${xp - floor}"></progress>
+       <small>${next - xp} XP lagi ke tingkat ${level + 1}</small>`
+    : '<small>Tingkat tertinggi</small>'
+  return `<div class="skill"><b>${label} · Tingkat ${level}</b><span>${xp} XP</span>${bar}</div>`
+}
+
+export function skills(s: State) {
+  return `<section id="skills" aria-label="Keahlian">
+    ${meter('Berdagang', s.xp?.trading)}
+    ${meter('Memasak', s.xp?.cooking)}
+    <details><summary>Cara mendapat XP</summary>
+    <p>Aktif +${rewards.active} XP · Agenda +${rewards.scheduled} XP per tugas selesai.</p>
+    <p>Berdagang · Antar pesanan Bu Sari atau jual keripik ke pembeli baru. Titipan otomatis memberi XP Agenda setelah dibeli.</p>
+    <p>Memasak · Masak singkong langsung atau selesaikan produksi keripik di Agenda.</p></details>
+  </section>`
+}

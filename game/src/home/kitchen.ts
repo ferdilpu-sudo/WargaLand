@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { maxUnit, oilPrice, rates } from './market.ts'
 import { check, integer } from './plan.ts'
 import type { State } from './state.ts'
@@ -36,6 +37,7 @@ export function settleAgenda(s: State, at: number) {
   const batch = cooking(s)
   if (batch && at >= batch.due) {
     batch.result = batch.auto && !batch.auto.stopped ? 'held' : storeChips(s, 2)
+    practice(s, 'cooking', 'scheduled')
   }
   // Only the output of this batch can be transferred. Never draw from free stock.
   const order = s.batch?.auto

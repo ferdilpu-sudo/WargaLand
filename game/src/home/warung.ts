@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { rates } from './market.ts'
 import { check, integer } from './plan.ts'
 import { price, type Shop, type State } from './state.ts'
@@ -59,6 +60,7 @@ export function trade(s: State, action: string, value: unknown, at: number, refe
   if (action === 'release') return
   exchange(s, action, order.quantity, order.unit ?? price, at)
   s.orders = (s.orders ?? 0) + 1
+  practice(s, 'trading', 'active')
 }
 
 function exchange(s: State, action: string, quantity: number, unit: number, at: number) {

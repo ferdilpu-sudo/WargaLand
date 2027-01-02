@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { check } from './plan.ts'
 import type { Needs, State } from './state.ts'
 
@@ -54,6 +55,7 @@ export function care(s: State, action: string, value: unknown, at: number) {
       s.chest -= stored
       s.bag -= 2 - stored
       change(n, 'fed', 45)
+      practice(s, 'cooking', 'active')
       return
     }
     case 'rest':

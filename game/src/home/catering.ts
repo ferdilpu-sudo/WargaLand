@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
 
@@ -23,6 +24,7 @@ export function catering(s: State, action: string, at: number) {
   s.chipBag! -= packs
   s.balance += payout
   s.orders = (s.orders ?? 0) + 1
+  practice(s, 'trading', 'active')
   s.kitchenOrders = (s.kitchenOrders ?? 0) + 1
   s.lastKitchen = { at, packs, payout }
 }

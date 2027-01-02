@@ -95,6 +95,7 @@ test('Agenda queues watering, cooking and automatic posting at the selected pric
   await expect(page.locator('#board')).toContainText('Mejamu · 2 bungkus × Rp8.000')
   await page.locator('nav [data-key=agenda]').click()
   await expect(page.locator('#chip-report')).toContainText('Terjual 0/2 · Di meja 2')
+  await expect(page.locator('#skills .skill').filter({ hasText: 'Memasak' })).toContainText('3 XP')
 })
 
 test('level four stall survives reload and shows open and closed on the street', async ({ page }) => {
@@ -167,7 +168,7 @@ test('Buku Warga remembers a private focus and credits an order completed while 
   await reload(page)
   const agenda = () => page.locator('nav [data-key=agenda]').click()
   const choose = async (goal: string) => {
-    await page.locator('#book summary').click()
+    await page.locator('#book > details > summary').click()
     await click(page, 'focus-' + goal)
   }
   await agenda()
@@ -180,6 +181,7 @@ test('Buku Warga remembers a private focus and credits an order completed while 
   await click(page, 'deliverKitchen')
   await agenda()
   await expect(page.locator('#book strong')).toContainText('1/5')
+  await expect(page.locator('#skills .skill').filter({ hasText: 'Berdagang' })).toContainText('10 XP')
   await choose('kitchen')
   await expect(page.locator('#book strong')).toContainText('Tercapai')
   await click(page, 'focus-clear')

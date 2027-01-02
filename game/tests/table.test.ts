@@ -103,6 +103,7 @@ test('board publishes a due batch while seller is away and pays only on purchase
   await a.act('buyChips', offer)
   assert.equal((await offers())![0].quantity, 1)
   assert.equal((await seller.read()).balance, 7125)
+  assert.deepEqual((await seller.read()).xp, { cooking: 3, trading: 3 })
 })
 
 test('automatic sales report uses frozen replacement price and distinguishes withdrawals', async () => {
@@ -163,6 +164,7 @@ test('kitchen and paid sales combine with garden orders, retries and repeat cust
   sqlite.exec("UPDATE residents SET state=json_set(state,'$.balance',15000) WHERE plot=2")
   const accepted = await seller.act('acceptKitchen', { payout: 999999 })
   assert.equal(progress(accepted), 2)
+  assert.equal(accepted.xp, undefined)
   const id = randomUUID()
   const paid = await seller.act('deliverKitchen', null, 2, id)
   assert.deepEqual([paid.chipBag, paid.balance, paid.kitchenOrders, progress(paid)], [3, 15000, 1, 3])
@@ -173,9 +175,11 @@ test('kitchen and paid sales combine with garden orders, retries and repeat cust
   await a.act('buyChips', offer)
   await a.act('buyChips', offer, 2)
   assert.equal(progress(await seller.read()), 4)
+  assert.equal((await seller.read()).xp?.trading, 20)
   await assert.rejects(seller.act('installStall', null, 6))
   await b.act('buyChips', offer)
   assert.equal(progress(await seller.read()), 5)
+  assert.equal((await seller.read()).xp?.trading, 30)
   assert.equal((await seller.act('installStall', null, 7)).homeStall, true)
 })
 

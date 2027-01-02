@@ -54,3 +54,30 @@
   outline: 3px solid #164f9f;
   outline-offset: 2px;
 }
+#skills {
+  margin-top: 14px;
+}
+.skill {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+  margin: 10px 0;
+  border: 1px solid #aac8b9;
+  background: #eff7ee;
+  color: #174e43;
+  border-radius: 14px;
+  padding: 12px;
+}
+.skill span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.skill progress, .skill small {
+  grid-column: 1 / -1;
+}
+.skill progress {
+  accent-color: #086557;
+  width: 100%;
+  height: 10px;
+}

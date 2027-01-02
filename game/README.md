@@ -213,3 +213,7 @@ Terapkan migrasi 0009 lewat `npm run migrate` untuk D1 lokal. Buka **Warung → 
 ## P2 · Update 11 · Buku Warga
 
 Di **Agenda → Buku Warga**, pilih satu tujuan usaha. Ganti atau lepas fokus kapan saja. Progres tetap mengikuti kiriman, pelanggan dan lapak yang sebenarnya. [Panduan tujuan](docs/p2-11.md).
+
+## P2 · Update 12 · Keahlian Berdagang dan Memasak
+
+Terapkan migrasi 0010 setelah 0009. Di **Agenda → Buku Warga**, periksa tingkat, XP dan jarak ke tingkat berikutnya. [Aturan XP](docs/p2-12.md).
