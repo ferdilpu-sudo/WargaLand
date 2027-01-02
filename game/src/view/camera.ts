@@ -4,7 +4,9 @@ export function cameraFor(canvas: HTMLCanvasElement) {
   let portrait = false
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 3000)
   const orbit = new OrbitControls(camera, canvas)
-  orbit.enablePan = false
+  orbit.screenSpacePanning = false
+  orbit.mouseButtons.RIGHT = T.MOUSE.ROTATE
+  orbit.touches.TWO = T.TOUCH.DOLLY_PAN
   orbit.mouseButtons.LEFT = null
   orbit.touches.ONE = null
   orbit.minPolarAngle = 0.25
@@ -27,6 +29,9 @@ export function cameraFor(canvas: HTMLCanvasElement) {
     far = overview
     const distance = far ? 1600 : 48
     orbit.target.set(room?.cx ?? 0, far ? 0 : 1, room?.cz ?? 0)
+    orbit.enablePan = !overview
+    orbit.cursor.copy(orbit.target)
+    orbit.maxTargetRadius = room ? 2 : 6
     camera.position
       .set(Math.sin(angle), far ? 1.76 : street ? 0.31 : 0.92, Math.cos(angle))
       .normalize()

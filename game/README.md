@@ -73,3 +73,7 @@ Di **Atur rumah inti**, pilih **Dekat jalan** lalu geser satu petak ke depan. Te
 ## Pengukuran Android · Update 08
 
 Jalankan `npm run pixel` untuk regresi profil Pixel 7 pada Chromium lokal atau `npm run android` dengan perangkat uji khusus yang terhubung lewat ADB. Keduanya memakai D1 sementara, enam pengukuran masuk dan tur lima menit dengan 30 pemain. [Prasyarat, metode dan status validasi](docs/p0-08.md).
+
+## Kontrol kamera · Update 09
+
+Di kavling, geser dengan dua jari untuk menggerakkan kamera, cubit untuk zoom, atau seret tombol kanan tetikus untuk memutar. Ketuk tanah satu kali untuk memilih posisi. [Pengujian gestur dan penyimpanan](docs/p0-09.md).

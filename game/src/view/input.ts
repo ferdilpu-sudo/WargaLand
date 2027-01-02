@@ -1,3 +1,4 @@
+import { tapGesture } from './tap.ts'
 import * as T from 'three'
 import type { world } from './world.ts'
 import type { Point } from '../home/walk.ts'
@@ -17,21 +18,19 @@ export function controls(
     )
     return ray.ray.intersectPlane(ground, new T.Vector3())
   }
-  let down: Point | null = null
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      down = e.button === 0 && e.isPrimary ? point(e) : null
-    },
-    options,
-  )
-  canvas.addEventListener('pointercancel', () => (down = null), options)
+  const tap = tapGesture()
+  window.addEventListener('pointerdown', tap.cancel, { ...options, capture: true })
+  canvas.addEventListener('pointerdown', tap.begin, options)
+  canvas.addEventListener('pointermove', tap.move, options)
+  canvas.addEventListener('pointercancel', tap.cancel, options)
+  canvas.addEventListener('lostpointercapture', tap.cancel, options)
+  window.addEventListener('blur', tap.cancel, options)
   canvas.addEventListener(
     'pointerup',
     (e) => {
+      if (!tap.finish(e)) return
       const end = point(e)
-      if (down && end) dispatch('target', end)
-      down = null
+      if (end) dispatch('target', end)
     },
     options,
   )
