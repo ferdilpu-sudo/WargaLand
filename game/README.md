@@ -101,3 +101,7 @@ Buka **Tas → Ukuran teks** untuk memilih 100%, 125%, atau 150%. Pada layar kec
 ## Keyboard · Update 15
 
 Pakai **Tab** dan **Shift+Tab** untuk berpindah kontrol, lalu **Enter** untuk memilih. Fokus tetap pada tombol setelah menggeser rumah. [Panduan editor](docs/p0-15.md).
+
+## Bandingkan halaman · Update 16
+
+Di **Atur rumah inti**, bandingkan **Dekat jalan** dan **Agak mundur**. Denah kecil menampilkan rumah dari atas dengan jalan di bawah. Putar rumah untuk melihat perubahan kedalaman halaman sebelum memilih. [Panduan pratinjau](docs/p0-16.md).

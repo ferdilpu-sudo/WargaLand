@@ -1,3 +1,4 @@
+import { compare } from './preview.ts'
 import { beforePanelUpdate } from './focus.ts'
 import { preferences } from './preferences.ts'
 import {
@@ -72,7 +73,9 @@ function land(s: State, id: number, occupied: number[]) {
 function draft(p: Plan) {
   const error = issue(p)
   return `<h1>Atur rumah inti</h1><p>Ketuk tanah untuk menggeser. Halaman depan ${bounds(p).front} m · sisa 172 m².</p>
- <div class="row">${button('front', 'Dekat jalan')}${button('back', 'Agak mundur')}${button('rotate', icon('rotate-cw') + 'Putar')}</div>
+ <p>Jalan di bawah. Pilih posisi atau geser dengan panah.</p>
+ ${compare(p)}
+ ${button('rotate', icon('rotate-cw') + 'Putar')}
  <div class="row">${['left', 'up', 'down', 'right'].map((d) => button(d, icon('arrow-' + d))).join('')}${button('undo', icon('undo-2'))}</div>
  <div class="row">${options(['Pintu kiri', 'Pintu kanan'], p.door - 1, 'door')}${options(['Kusen hijau', 'Kusen kayu', 'Kusen biru'], p.frame, 'frame')}</div>
  ${error ? '<p role="alert" class="error">' + error + '</p>' + button('showConflict', 'Tunjukkan') + conflictDialog(p) : ''}

@@ -1,0 +1,41 @@
+.positions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.positions button {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 8px 4px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.positions button[aria-pressed='true'] {
+  background: #ffdf85;
+  box-shadow: inset 0 0 0 3px var(--green);
+}
+.positions button svg {
+  width: 52px;
+  height: 78px;
+}
+.positions span:last-child {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+@container (max-width: 15rem) {
+  .positions {
+    grid-template-columns: 1fr;
+  }
+  .positions button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    text-align: left;
+    gap: 4px 8px;
+    padding-inline: 8px;
+  }
+  .positions button svg {
+    grid-row: span 2;
+    width: 40px;
+    height: 60px;
+  }
+}

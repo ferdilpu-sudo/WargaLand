@@ -43,9 +43,6 @@ main .row button:has(svg:only-child) {
 main .row button:not(:has(svg)) {
   flex-basis: 5em;
 }
-main .row:has([data-key='rotate']) button {
-  flex-basis: 5em;
-}
 main .row:has([data-select='plot']) button {
   flex: 0 0 44px;
 }
