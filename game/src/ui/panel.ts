@@ -1,8 +1,9 @@
+import { agendaTools, bindAgendaTools } from './agendaTools.ts'
 import { routeMap } from './routes.ts'
 import { book } from './book.ts'
 import { bindBoard, homeStalls } from './board.ts'
 import { kitchenPanel, batchSummary } from './kitchen.ts'
-import { bindWater, schedulePanel, waterSummary } from './schedule.ts'
+import { schedulePanel, waterSummary } from './schedule.ts'
 import { mountBusiness } from './business.ts'
 import { bindSplit, receipt, rupiah, splitControls } from './harvest.ts'
 import { finishControls } from './finish.ts'
@@ -197,7 +198,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return review
     case 'agenda':
       return (
-        (s.stage === 'home' ? goalControls(s) : '<h1>Pulang</h1>') +
+        (s.stage === 'home' ? agendaTools(s) + goalControls(s) : '<h1>Pulang</h1>') +
         book(s, online) + kitchenPanel(s, online) + schedulePanel(s) + agenda(s, occupied.length >= 30, entry) +
         button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
@@ -232,7 +233,7 @@ function bindControls(root: HTMLElement, s: State, screen: Screen) {
   if (screen === 'agenda' && s.spawn) mountBusiness(root, s, rupiah)
   root.querySelector('.places')?.addEventListener('toggle', (e) => (listed = (e.target as HTMLDetailsElement).open))
   bindBoard(root)
-  bindWater(root)
+  bindAgendaTools(root)
   bindSplit(root, s)
   bindTerrace(root, s)
 }

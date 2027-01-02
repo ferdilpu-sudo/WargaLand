@@ -22,7 +22,7 @@ function report(s: State) {
 
 export function schedulePanel(s: State) {
   if (!s.garden) return ''
-  const title = '<h2>Jadwal penyiraman</h2>'
+  const title = '<h2 id="water-title" tabindex="-1">Jadwal penyiraman</h2>'
   if (nextWater(s)) return title + report(s) + button('stopWater', 'Batalkan sisa jadwal')
   if (busy(s)) return s.watering ? title + report(s) : ''
   const boxes = s.garden
@@ -38,7 +38,7 @@ export function schedulePanel(s: State) {
  <p>Mulai saat disimpan, berurutan sesuai nomor petak. Tetap berjalan saat kamu keluar. Tanpa bahan, biaya maksimal Rp0.</p>
  <div>${boxes}</div><output>Pilih petak untuk melihat durasi.</output>
  ${button('scheduleWater', 'Simpan jadwal', 'primary', true)}
- ${button('house', 'Keluar tanpa jadwal', 'link')}</fieldset>`
+ </fieldset>`
   )
 }
 

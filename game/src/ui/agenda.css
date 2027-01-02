@@ -63,3 +63,28 @@ main progress {
 #watering button {
   width: 100%;
 }
+
+main:has(#agenda-exit) {
+  scroll-padding-top: max(68px, 4.5rem);
+}
+#agenda-exit {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding-block: 4px;
+  background: #fff9e9;
+  border-radius: 15px;
+}
+#agenda-exit button {
+  width: 100%;
+  background: #086557;
+  color: white;
+}
+#agenda-exit button:hover { background: #064d43; }
+#agenda-tools p { margin-block: 6px; }
+#agenda-tools .row { flex-wrap: wrap; }
+#agenda-tools button { flex: 1 1 auto; }
+#kitchen-title:focus, #water-title:focus {
+  outline: 2px solid #086557;
+  outline-offset: 2px;
+}

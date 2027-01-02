@@ -341,3 +341,7 @@ Pilih keahlian di **Agenda → Buku Warga** untuk melihat sisa XP menuju tingkat
 ## P2 · Update 43 · Tabungan bahan teras
 
 Pilih **Tabungan bahan teras** di Buku Warga untuk membandingkan saldo dengan biaya bahan yang masih kurang. [Panduan tabungan](docs/p2-43.md).
+
+## P2 · Update 44 · Navigasi Agenda
+
+Setelah menetap, buka **Agenda** untuk langsung menuju dapur atau penyiraman. Tombol keluar tetap terlihat saat menggulir. [Panduan Agenda](docs/p2-44.md).

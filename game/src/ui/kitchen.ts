@@ -32,7 +32,7 @@ export function pantry(s: State) {
 
 export function kitchenPanel(s: State, online = false) {
   if (s.stage !== 'home') return ''
-  const title = salesReport(s) + '<h2>Dapur keripik</h2>'
+  const title = salesReport(s) + '<h2 id="kitchen-title" tabindex="-1">Dapur keripik</h2>'
   const active = cooking(s)
   const order = s.batch?.auto
   const pending =
