@@ -172,7 +172,7 @@ Ketuk tanah untuk berjalan, juga ke luar pagar. Ketuk tanaman, warga atau bangun
 
 ## P2 · Mencari nafkah · Laporan pertama
 
-Sesudah menetapkan titik pulang, buka **Agenda** untuk memeriksa penjualan panen pertama dan sisa singkong. Buka **Simulasi laba keripik**, pilih keadaan pasar dan ubah harga per bungkus. Harga contoh dan perkiraan laba tidak memengaruhi saldo atau barang. [Catatan P2](docs/p2-01.md).
+Sesudah menetapkan titik pulang, buka **Agenda** untuk memeriksa penjualan panen pertama dan sisa singkong. [Catatan P2](docs/p2-01.md).
 
 ## P2 · 02 · Pasar singkong bersama
 
@@ -196,7 +196,7 @@ Simpan jadwal satu petak, lalu pilih **Olah lalu titip jual** dan konfirmasi har
 
 ## P2 · Update 07 · Laporan titipan otomatis
 
-Di **Agenda**, lihat jumlah terjual, sisa di meja, barang yang ditarik, penerimaan dan laba sebelum tenaga untuk titipan otomatis terakhir. [Cara menghitung laba](docs/p2-07.md).
+Di **Agenda**, lihat jumlah terjual, sisa di meja, barang yang ditarik, dan uang masuk dari titipan otomatis terakhir. [Laporan ringkas](docs/p2-54.md).
 
 ## P2 · Update 08 · Lapak permanen rumah level 4
 
@@ -244,7 +244,7 @@ Pada Memasak tingkat 2, pilih lauk di **Kondisi** atau cara menyajikan jamuan di
 
 ## P2 · Update 19 · Berdagang
 
-Terapkan migrasi 0011 setelah 0010. Berdagang tingkat 2 membuka **Warung → Meja pasar umum → Riwayat margin** online dan label tambahan di **Tas → Persediaan dapur**. [Panduan margin dan rak](docs/p2-19.md).
+Terapkan migrasi 0011 setelah 0010. Berdagang tingkat 2 membuka **Warung → Meja pasar umum → Riwayat penjualan** online dan label tambahan di **Tas → Persediaan dapur**. [Laporan ringkas](docs/p2-54.md).
 
 ## P2 · Update 20 · Undangan makan harian
 
@@ -354,25 +354,9 @@ Buka **Agenda → Hasil terakhir per kegiatan** untuk memeriksa penyiraman, hasi
 
 Di **Agenda → Dapur**, periksa waktu total, biaya pasar maksimal dan penerimaan jika kedua bungkus terjual. [Panduan pratinjau](docs/p2-46.md).
 
-## P2 · Update 47 · Estimasi laba titipan
+## P2 · Update 47–51 · Titipan dan riwayat penjualan
 
-Di **Agenda → Dapur**, ubah harga per bungkus untuk membandingkan penerimaan dengan nilai bahan sebelum menjadwalkan produksi. [Panduan estimasi laba](docs/p2-47.md).
-
-## P2 · Update 48 · Jual mentah atau olah
-
-Di **Agenda → Dapur**, bandingkan hasil menjual dua singkong ke Warung dengan menitipkan dua bungkus keripik. [Panduan perbandingan](docs/p2-48.md).
-
-## P2 · Update 49 · Harga impas
-
-Di **Agenda → Dapur**, pilih **Isi harga impas** untuk mencoba harga terendah yang menutup nilai bahan jika kedua bungkus terjual. [Panduan harga impas](docs/p2-49.md).
-
-## P2 · Update 50 · Estimasi titipan dari tas
-
-Di **Warung → Meja pasar umum** atau lapak rumah, ubah jumlah bungkus dan harga untuk melihat estimasi laba sebelum konfirmasi. [Panduan titipan manual](docs/p2-50.md).
-
-## P2 · Update 51 · Ringkasan margin penjualan
-
-Mulai Berdagang tingkat 2, buka **Riwayat margin** di Warung atau lapak rumah sendiri untuk melihat total lima penjualan keripik terbaru. [Panduan laporan](docs/p2-51.md).
+Sejak Update 54, pemain menentukan harga dan menilai laba sendiri. Pratinjau menunjukkan uang masuk jika semua terjual dan biaya pasar. Berdagang tingkat 2 membuka riwayat lima penjualan terakhir di Warung dan lapak sendiri.
 
 ## P2 · Update 52 · Perkiraan panen untuk teras
 
@@ -381,3 +365,7 @@ Pilih **Agenda → Buku Warga → Tabungan bahan teras** untuk melihat berapa si
 ## P2 · Update 53 · Perbandingan biaya tukang
 
 Buka **Tabungan bahan teras → Bandingkan biaya tukang** untuk menghitung sisa dana dan kebutuhan panen untuk tiap pilihan pembagian kerja. [Panduan anggaran](docs/p2-53.md).
+
+## P2 · Update 54 · Audit Mencari nafkah
+
+Lihat [audit dan cara mengulang pengujian](docs/p2-54.md). Agenda merangkum jumlah terjual, stok tersisa atau ditarik, dan uang masuk.

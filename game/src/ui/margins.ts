@@ -1,6 +1,5 @@
 import { villageTime } from '../home/clock.ts'
 import { shelf } from '../home/kitchen.ts'
-import { marginReport } from '../home/margins.ts'
 import { rank } from '../home/skills.ts'
 import type { State } from '../home/state.ts'
 import { rupiah } from './harvest.ts'
@@ -17,21 +16,15 @@ export function shelfLabels(s: State) {
     ${waiting ? `<br>Paket bisa masuk · ${Math.min(free, waiting)}/${waiting} bungkus` : ''}</p>`
 }
 
-export function marginLabel(value: number) {
-  if (!value) return 'Impas'
-  return (value > 0 ? 'Laba ' : 'Rugi ') + rupiah(Math.abs(value))
+export function salesHistory(s: State) {
+  if (!unlocked(s)) return ''
+  const rows = (s.margins ?? []).slice(-5).reverse().map(({ unit, fee, at }) =>
+    `<li>${villageTime(at).label} · Masuk ${rupiah(unit - fee)} · Biaya ${rupiah(fee)}</li>`)
+  return `<details id="margins"><summary>Riwayat penjualan · ${rows.length} bungkus</summary>
+    ${rows.length ? `<ol>${rows.join('')}</ol>` : '<p>Belum ada penjualan tercatat.</p>'}</details>`
 }
 
-export function marginHistory(s: State) {
-  if (!unlocked(s)) return ''
-  const report = marginReport(s.margins)
-  const totals = `<p id="margin-totals"><b>${marginLabel(report.profit)} sebelum tenaga</b><br>
-    Penjualan ${rupiah(report.gross)} − biaya ${rupiah(report.fees)}<br>
-    Masuk ${rupiah(report.net)} − bahan ${rupiah(report.cost)}</p>`
-  const rows = report.rows.map(({ unit, fee, at, cost, profit }) => {
-    return `<li><b>${marginLabel(profit)}</b> · ${villageTime(at).label} desa<br>Jual ${rupiah(unit)} − biaya ${rupiah(fee)} − bahan ${rupiah(cost)}</li>`
-  })
-  return `<details id="margins"><summary>Riwayat margin · ${rows.length} bungkus</summary>
-    <p>Lima penjualan terbaru, sebelum tenaga. Nilai bahan memakai harga beli singkong saat terjual atau saat dijadwalkan, ditambah setengah minyak.</p>
-    ${rows.length ? `${totals}<ol>${rows.join('')}</ol>` : '<p>Belum ada penjualan keripik yang tercatat sejak pembaruan.</p>'}</details>`
+export function lastSale(s: State) {
+  if (!s.sale) return ''
+  return `<p id="last-sale">Terjual terakhir · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>`
 }

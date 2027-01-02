@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
-test('offline earnings survive reload and simulations never spend stock or cash', async ({ page }, info) => {
+test('offline earnings survive reload and the receipt leaves stock and cash unchanged', async ({ page }) => {
   const url = 'http://127.0.0.1:8794/report-test'
   await page.route(url, (r) => r.fulfill({ path: 'offline/WargaLand-Pulang.html', contentType: 'text/html' }))
   await page.goto(url)
@@ -22,17 +22,8 @@ test('offline earnings survive reload and simulations never spend stock or cash'
   const save = () => page.evaluate(() => localStorage.getItem('WargaLand.Pulang.offline.1'))
   const before = await save()
   expect(before).toBeTruthy()
-  await report.locator('summary').tap()
-  const result = report.locator('[role=status]')
-  await expect(result).toContainText('Laba sebelum tenaga · Rp4.250')
-  await result.locator('strong').scrollIntoViewIfNeeded()
-  await page.screenshot({ path: info.outputPath('profit.png') })
-  await report.locator('select').selectOption({ label: 'Permintaan tinggi' })
-  await expect(result).toContainText('Rp3.450')
-  await report.locator('input').fill('4000')
-  await expect(result).toContainText('Rugi sebelum tenaga · Rp3.200')
-  await report.locator('input').fill('-1')
-  await expect(result).toContainText('minimal Rp1')
+  await expect(report).not.toContainText(/Laba|Rugi|modal/i)
+  await expect(report.locator('input')).toHaveCount(0)
   await expect(page.locator('#cash')).toHaveText('Rp16.000')
   expect(await save()).toBe(before)
 })

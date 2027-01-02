@@ -137,3 +137,31 @@ test('break-even is the lowest whole rupiah covering inputs across all market re
     assert.equal(listingEstimate(unit - 1, reference)?.profit, -2)
   }
 })
+
+test('full table and nearly full shelf: recover a partial parcel after days away and a lost reply', async () => {
+  const { db, sqlite } = d1()
+  const writer = randomUUID()
+  const { account } = await enter(db, 'parcel', writer, 'open')
+  const needs = { at: 1, fed: 70, mood: 80, energy: 90, clean: 60 }
+  const state = { ...home(), needs, version: 1, chips: 5, oil: 1, orders: 1, chipBag: 1 }
+  sqlite.prepare("UPDATE residents SET state=?,plot=1,version=1,request_id='seed',command='{}' WHERE account=?")
+    .run(JSON.stringify(state), account)
+  const auth = { account, writer }
+  await execute(db, auth, { id: randomUUID(), version: 1, action: 'makeAndList', value: 7510 }, 'open')
+  await execute(db, auth, { id: randomUUID(), version: 2, action: 'listChips', value: { quantity: 1, unit: 8000 } }, 'open')
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1")
+  const claim = { id: randomUUID(), version: 3, action: 'claimChips' }
+  await execute(db, auth, claim, 'open')
+  const next = { account, writer: randomUUID() }
+  const entry = await enter(db, 'parcel', next.writer, 'open')
+  assert.deepEqual(await execute(db, next, claim, 'open'), entry.state)
+  assert.deepEqual([entry.state.chips, entry.state.parcel, entry.state.xp?.cooking], [6, 1, 3])
+  await execute(db, next, { id: randomUUID(), version: 4, action: 'takeChips' }, 'open')
+  const retry = () => execute(db, next, { id: randomUUID(), version: 5, action: 'claimChips' }, 'open')
+  const claims = await Promise.allSettled([retry(), retry()])
+  assert.equal(claims.filter(r => r.status === 'fulfilled').length, 1)
+  const saved = await current(db, next)
+  assert.deepEqual([saved.chipBag, saved.chips, saved.parcel, saved.listing?.quantity], [6, 1, 0, 1])
+  assert.deepEqual([saved.needs, saved.xp?.cooking, saved.balance], [needs, 3, state.balance])
+  assert.deepEqual([saved.bag, saved.chest, saved.oil], [0, 0, 0])
+})

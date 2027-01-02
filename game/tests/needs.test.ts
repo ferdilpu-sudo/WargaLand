@@ -16,8 +16,10 @@ test('hunger follows active minutes and stops while the resident is away', () =>
   for (let i = 1; i <= 10; i++) s = act(s, i % 2 ? 'withdraw' : 'deposit', 1, t0 + i * 30)
   s = act(s, 'withdraw', 1, t0 + 300)
   assert.equal(s.needs!.fed, 70)
-  // Days later only one active minute is counted.
-  assert.equal(act(s, 'deposit', 1, t0 + 9 * 86400).needs!.fed, 68)
+  const returnAt = t0 + 9 * 86400
+  const resumed = act(s, 'deposit', 1, returnAt)
+  assert.deepEqual(values(resumed), values(s))
+  assert.equal(act(resumed, 'withdraw', 1, returnAt + 30).needs!.fed, 69)
   // A clock that runs backwards never restores anything.
   assert.equal(act(s, 'deposit', 1, t0).needs!.fed, 70)
   assert.deepEqual(values(act({ ...home(), needs: undefined }, 'wash')), [80, 80, 100, 80])
@@ -77,4 +79,16 @@ test('a resident with nothing can recover at the hall at 23.00 without a loan', 
   assert.ok(act(s, 'till').garden)
   passTime(s, t0 + 60)
   assert.equal(needsOf(s, t0).fed, 38)
+})
+
+test('an idle gap is not billed as a minute and a backwards clock cannot rebill active time', () => {
+  const s = home({})
+  passTime(s, t0 + 60)
+  assert.equal(s.needs!.fed, 78)
+  passTime(s, t0 + 121)
+  passTime(s, t0 + 110)
+  passTime(s, t0 + 121)
+  assert.equal(s.needs!.fed, 78)
+  passTime(s, t0 + 151)
+  assert.equal(s.needs!.fed, 77)
 })

@@ -20,8 +20,10 @@ export const needsOf = (s: State, at: number) => s.needs ?? fresh(at)
 // Runs before every action at home.
 export function passTime(s: State, at: number) {
   s.needs ??= fresh(at)
-  const gap = Math.min(activeGap, Math.max(0, at - s.needs.at))
-  change(s.needs, 'fed', (-2 * gap) / 60)
+  const gap = at - s.needs.at
+  if (gap <= 0) return
+  // The first action after an idle interval starts a new active window.
+  if (gap <= activeGap) change(s.needs, 'fed', (-2 * gap) / 60)
   s.needs.at = at
 }
 

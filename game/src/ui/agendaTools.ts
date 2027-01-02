@@ -19,16 +19,7 @@ export function agendaTools(s: State) {
 
 export function bindAgendaTools(root: HTMLElement) {
   bindWater(root)
-  const input = root.querySelector<HTMLInputElement>('#auto-unit')
-  const suggestion = root.querySelector<HTMLButtonElement>('#use-break-even')
-  if (input && suggestion) {
-    input.addEventListener('input', tickListing)
-    suggestion.onclick = () => {
-      input.value = suggestion.value
-      tickListing()
-      input.focus()
-    }
-  }
+  root.querySelector('#auto-unit')?.addEventListener('input', tickListing)
   for (const link of root.querySelectorAll<HTMLButtonElement>('#agenda-tools [data-jump]')) {
     const target = root.querySelector<HTMLElement>('#' + link.dataset.jump)
     if (!target) link.remove()

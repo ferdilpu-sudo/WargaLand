@@ -94,19 +94,16 @@ function listingForm(s: State, online: boolean, timing: string, reason: boolean)
       <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah ${seconds / 60} + titip ${listingSeconds / 60} menit. <b data-duration></b></p>
       <p>Dua bungkus dikunci untuk penjualan. Jika meja penuh, hasil masuk ${fallback(s)}.</p>
       ${priceField('auto-unit')}
-      <p>Biaya 5% dibulatkan per bungkus terjual. Uang masuk hanya setelah dibeli. Nilai singkong mengikuti harga beli di Warung saat jadwal dikonfirmasi.</p>` +
+      <p>Biaya 5% dibulatkan per bungkus terjual. Uang masuk hanya setelah dibeli.</p>` +
         button('makeAndList', 'Konfirmasi olah dan titip', '', !!reason) +
         '</fieldset>'
     : ''
 }
 
 function salesReport(s: State) {
+  // The latest listed batch already has its receipt at the top of Agenda.
+  if (s.batch?.result === 'listed' && s.batch.auto?.cassava) return ''
   const report = consignmentReport(s)
   if (!report) return ''
-  const { sold, remaining, returned, gross, fee, net, cost, profit } = report
-  return `<section id="chip-report"><h2>Titipan otomatis terakhir</h2>
-  <p>Terjual ${sold}/2 · ${s.homeStall ? 'Di lapak' : 'Di meja'} ${remaining} · Ditarik ${returned}</p>
-  <p>Penjualan ${rupiah(gross)} − biaya pasar ${rupiah(fee)} = masuk ${rupiah(net)}</p>
-  <p>Nilai bahan terjual ${rupiah(cost)} · Singkong dihitung dengan harga beli Warung saat dijadwalkan (${rupiah(s.lastConsignment!.cassava)} per buah) ditambah setengah minyak per bungkus.</p>
-  <p><strong>${profit < 0 ? 'Rugi' : 'Laba'} sebelum tenaga ${rupiah(Math.abs(profit))}</strong></p></section>`
+  return `<p id="chip-report">Titipan terakhir · Terjual ${report.sold}/2 · Masuk ${rupiah(report.net)}</p>`
 }

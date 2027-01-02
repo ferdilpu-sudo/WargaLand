@@ -265,3 +265,29 @@ test('only five paid packs remain, in order, at their own replacement prices', a
   assert.equal(state.xp?.trading, 10)
   assert.equal((await a.read()).margins, undefined)
 })
+
+test('two buyers race for the final scheduled pack while seller is away, then replay both requests', async () => {
+  const { db, seller, a, b, offers, sqlite } = await market()
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.oil',1,'$.chest',2) WHERE plot=1")
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.balance',15000) WHERE plot=2")
+  await seller.act('makeAndList', 7500)
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',1,'$.batch.auto.due',301) WHERE plot=1")
+  const [offer] = (await offers())!
+  const firstId = randomUUID()
+  const first = await a.act('buyChips', offer, 1, firstId)
+  const finalId = randomUUID()
+  const race = [() => a.act('buyChips', offer, 2, finalId), () => b.act('buyChips', offer, 1, finalId)]
+  const results = await Promise.allSettled(race.map(buyOne => buyOne()))
+  assert.equal(results.filter(r => r.status === 'fulfilled').length, 1)
+  const winner = results.findIndex(r => r.status === 'fulfilled')
+  assert.deepEqual(await a.act('buyChips', offer, 1, firstId), first)
+  await race[winner]()
+  await assert.rejects(race[1 - winner]())
+  const buyers = await Promise.all([a.read(), b.read()])
+  assert.equal(buyers[0].balance + buyers[1].balance, 7500)
+  assert.equal(buyers[0].chipBag! + buyers[1].chipBag!, 2)
+  const saved = (await enter(db, 'warga1', randomUUID(), 'open')).state
+  assert.deepEqual([saved.balance, saved.margins?.length, saved.xp?.cooking], [14250, 2, 3])
+  assert.equal(consignmentReport(saved)?.profit, 3450)
+  assert.deepEqual(await offers(), [])
+})

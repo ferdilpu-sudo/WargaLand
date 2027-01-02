@@ -1,5 +1,5 @@
 import { manualEstimate } from '../home/margins.ts'
-import { marginHistory, marginLabel } from './margins.ts'
+import { lastSale, salesHistory } from './margins.ts'
 import { customers, progress } from '../home/catering.ts'
 import { now } from '../home/clock.ts'
 import { stall } from '../home/warung.ts'
@@ -57,7 +57,7 @@ export function homeStalls(s: State) {
     button('refresh', 'Perbarui stok lapak') +
     (last ? `<p>Pembelian keripik terakhir · Kavling ${last.plot} · ${rupiah(last.unit)}</p>` : '') +
     (others.map((o) => row(s, o)).join('') || '<p>Belum ada lapak tetangga yang buka.</p>') +
-    (s.homeStall ? stallEntry(s) + seller(s) + marginHistory(s) : '') +
+    (s.homeStall ? stallEntry(s) + seller(s) + lastSale(s) + salesHistory(s) : '') +
     button('live', 'Kembali ke jalan') +
     button('house', 'Pulang') +
     '</section>'
@@ -71,10 +71,8 @@ export function board(s: State, offers: Offer[] = []) {
     `<p>Kebun ${(s.orders ?? 0) - (s.kitchenOrders ?? 0)} · Dapur ${s.kitchenOrders ?? 0} · Pembeli keripik berbeda ${customers(s)}. Setiap pembeli dihitung sekali.</p>` +
     stallEntry(s) +
     seller(s) +
-    marginHistory(s) +
-    (s.sale
-      ? `<p>Terjual terakhir · ${rupiah(s.sale.unit)} − ${rupiah(s.sale.fee)} biaya · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>`
-      : '') +
+    salesHistory(s) +
+    lastSale(s) +
     (s.purchase
       ? `<p>Pembelian keripik terakhir · Kavling ${s.purchase.plot} · ${rupiah(s.purchase.unit)}</p>`
       : '') +
@@ -104,17 +102,14 @@ export function bindBoard(root: HTMLElement) {
     const count = amount('packs'),
       unit = amount('unit')
     const valid = Array.from(form!.querySelectorAll('input')).every((input) => input.validity.valid)
-    const estimate = valid ? manualEstimate(unit, count, stall(now()).marketReference) : undefined
+    const estimate = valid ? manualEstimate(unit, count) : undefined
     form!.querySelector('button')!.disabled = !estimate
     const output = form!.querySelector('output')!
     if (!estimate) {
       output.textContent = 'Periksa jumlah dan harga satuan.'
       return
     }
-    const sales = `${count} × ${rupiah(unit)} · biaya ${rupiah(estimate.fee)} · bersih jika habis ${rupiah(estimate.net)}.`
-    output.textContent = sales + (estimate.margin
-      ? ` Estimasi bahan ${rupiah(estimate.margin.cost)}. ${marginLabel(estimate.margin.profit)} sebelum tenaga. Nilai bahan mengikuti harga saat terjual.`
-      : ' Estimasi bahan belum tersedia.')
+    output.textContent = `Jika habis · masuk ${rupiah(estimate.net)} (biaya ${rupiah(estimate.fee)})`
   }
   form.oninput = update
   update()

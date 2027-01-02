@@ -6,10 +6,11 @@ import { rupiah } from './harvest.ts'
 export function reportCard(s: State) {
   const { water, batch, sales, inventory, listed } = agendaReport(s)
   if (!water && !batch) return ''
-  const items = [water, batch].filter(Boolean).map(text => `<li>${text}</li>`)
+  const items = [water, sales ? '' : batch].filter(Boolean).map(text => `<li>${text}</li>`)
   if (sales) {
     const { sold, remaining, returned, net } = sales
-    items.push(`<li>Terjual ${sold}/2 · Menunggu pembeli ${remaining} · Ditarik ${returned} · Masuk ${rupiah(net)}</li>`)
+    const stock = remaining ? `Sisa ${remaining}` : returned ? `Ditarik ${returned}` : 'Habis'
+    items.push(`<li>Terjual ${sold}/2 · ${stock} · Masuk ${rupiah(net)}</li>`)
   }
   const actions = [
     inventory ? button('go-chest', 'Periksa hasil di peti') : '',

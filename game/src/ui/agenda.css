@@ -128,6 +128,3 @@ main:has(#agenda-exit) {
   color: #183f36;
   overflow-wrap: anywhere;
 }
-#use-break-even[hidden] {
-  display: none;
-}
