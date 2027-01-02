@@ -39,7 +39,7 @@ export function harjoPanel(s: State) {
     <div class="stats"><span>${friendship(h)}</span><span>Kedekatan ${Math.floor(h.closeness)}</span></div>
     ${button('chat', period === 'malam' ? 'Temani ronda sebentar' : 'Mengobrol', 'primary')}
     ${gift ? button('gift', gifts[gift]) : ''}
-    ${friendship(h) === 'Sahabat' ? button('portrait', 'Foto bersama · Pratinjau pribadi') : ''}
+    ${friendship(h) === 'Sahabat' ? button('inviteGuest', 'Undang ke rumah') + button('portrait', 'Foto bersama · Pratinjau pribadi') : ''}
     ${workshop(s)}${snackStory(h)}${invitation(s, false)}
     ${button('host', meal ? 'Jamu Pak Harjo · 2 singkong' : 'Jamuan · ' + why, '', !meal)}
     ${mealOptions(s, 'host', !meal)}

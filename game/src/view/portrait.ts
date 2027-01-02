@@ -1,3 +1,4 @@
+import { guestRoom } from './guest.ts'
 import * as T from 'three'
 import { bond, friendship } from '../home/harjo.ts'
 import type { State } from '../home/state.ts'
@@ -31,22 +32,29 @@ function backdrop(s: State) {
 }
 
 // Render a keepsake without moving live actors or capturing any interface or other players.
-export async function portrait(renderer: T.WebGLRenderer, s: State) {
+export async function portrait(renderer: T.WebGLRenderer, s: State, visit = false) {
   if (friendship(bond(s)) !== 'Sahabat') throw Error('Sahabat')
   const scene = new T.Scene()
   scene.background = new T.Color(0xffe2ad)
   const key = new T.DirectionalLight(0xffead1, 1.8)
   key.position.set(-3, 5, 4)
-  scene.add(backdrop(s), key, new T.HemisphereLight(0xfff8ed, 0xffddbd, 1.95))
+  scene.add(visit ? guestRoom(s) : backdrop(s), key, new T.HemisphereLight(0xfff8ed, 0xffddbd, 1.95))
   const camera = new T.OrthographicCamera(-1.6, 1.6, 1.6, -1.6, 0.1, 20)
   camera.position.set(0, 1.98, 7)
   camera.lookAt(0, 1.38, 0.8)
+  if (visit) {
+    camera.position.set(0, 4.5, 6)
+    camera.lookAt(0, 0.95, 0.3)
+    camera.zoom = 0.78
+    camera.updateProjectionMatrix()
+  }
   try {
     for (const side of [-1, 1]) {
       const actor = side < 0 ? await character(s.avatar ?? 'female') : await character('male', 0xe07a2c)
       scene.add(actor.model)
-      actor.model.position.set(side * 0.42, 0.08, 0.94)
-      actor.model.rotation.y = -side * 0.15
+      if (visit) actor.model.position.set(side * 0.56, 0.23, 0.54)
+      else actor.model.position.set(side * 0.42, 0.08, 0.94)
+      actor.model.rotation.y = -side * (visit ? 0.95 : 0.15)
       actor.animate(side < 0 ? 0.2 : 0.7, false)
     }
     return renderCard(renderer, scene, camera)

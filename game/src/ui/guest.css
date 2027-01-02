@@ -1,0 +1,12 @@
+#guest {
+  width: min(94vw, 440px);
+  border: none;
+  border-radius: 18px;
+  color: #19473c;
+  background: var(--cream);
+}
+#guest::backdrop { background: #142d2cba; }
+#guest h2 { font-size: 1.15rem; margin: 0 0 10px; }
+#guest img { display: block; margin: auto auto 10px; width: 100%; max-height: 42dvh; object-fit: contain; }
+#guest form, #guest .row { display: flex; gap: 8px; flex-wrap: wrap; }
+#guest button { flex: 1; justify-content: center; }

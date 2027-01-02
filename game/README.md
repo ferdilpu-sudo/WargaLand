@@ -261,3 +261,7 @@ Sebagai Sahabat, temui Pak Harjo untuk mengukir papan alamat rumah. Pilih **Kemb
 ## P2 · Update 23 · Foto bersama
 
 Buka **Pak Harjo → Foto bersama** setelah menjadi Sahabat. Periksa kartu dan pilih **Unduh PNG** untuk menyimpannya di perangkat. [Panduan foto](docs/p2-23.md).
+
+## P2 · Update 24 · Kunjungan Sahabat
+
+Di **Agenda → Buku Warga → Pak Harjo**, pilih **Undang Pak Harjo ke rumah**. Izin hanya berlaku selama adegan pribadi dibuka. [Panduan kunjungan](docs/p2-24.md).

@@ -1,3 +1,4 @@
+import { inviteGuest } from './guest.ts'
 import { showPortrait } from './portrait.ts'
 import { bindBuild } from './finish.ts'
 import { bindGoal } from './goal.ts'
@@ -15,9 +16,10 @@ export function bindPanel(preview: Preview, current: Goal | null, devices: Devic
 }
 
 // Panels are redrawn often, so one listener serves every button and select.
-export function listen(dispatch: (key: string, q?: undefined, value?: number) => void, render: () => Promise<string>) {
+export function listen(dispatch: (key: string, q?: undefined, value?: number) => void, render: (visit?: boolean) => Promise<string>) {
   document.addEventListener('click', (e) => {
     const key = (e.target as Element).closest('button')?.dataset.key
+    if (key === 'inviteGuest') return inviteGuest(() => render(true))
     if (key === 'portrait') return void showPortrait(render)
     if (key) dispatch(key)
   })

@@ -13,6 +13,7 @@ export function friendCard(s: State) {
   return `<section id="friend-card"><h3>Pak Harjo · ${friendship(h)}</h3>
     <p>Kedekatan ${Math.floor(h.closeness)} · Jamuan ${h.hosted}</p>
     <details><summary>Jadwal waktu desa</summary><ul>${hours}</ul></details>
+    ${friendship(h) === 'Sahabat' ? button('inviteGuest', 'Undang Pak Harjo ke rumah') : ''}
     ${workshop(s, true)}${snackNote(h)}${invitation(s, true)}${button('harjo', 'Temui Pak Harjo')}</section>`
 }
 
