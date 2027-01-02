@@ -15,9 +15,13 @@ function priceSummary(estimate: ReturnType<typeof listingEstimate>) {
   if (!estimate) return `Masukkan harga bulat antara Rp1 dan ${rupiah(maxUnit)}.`
   const sales = `Jika keduanya terjual · ${rupiah(estimate.gross)} − biaya maksimal ${rupiah(estimate.fee)} = masuk ${rupiah(estimate.net)}.`
   if (estimate.cassava === undefined) return sales + ' Harga bahan belum tersedia.'
-  const { cost, profit, cassava } = estimate
+  const { cost, profit, cassava, raw, processed, difference } = estimate
   const result = profit === 0 ? 'Impas' : (profit > 0 ? 'Laba ' : 'Rugi ') + rupiah(Math.abs(profit))
-  return sales + ` Estimasi bahan ${rupiah(cost)} (singkong ${rupiah(cassava)}/buah dan minyak). ${result} sebelum tenaga.`
+  const comparison = difference === 0 ? 'Hasil sama' :
+    (difference > 0 ? 'Olah lebih tinggi ' : 'Jual mentah lebih tinggi ') + rupiah(Math.abs(difference))
+  const proceeds = processed < 0 ? '−' + rupiah(-processed) : rupiah(processed)
+  return sales + `\nEstimasi bahan ${rupiah(cost)} (singkong ${rupiah(cassava)}/buah dan minyak). ${result} sebelum tenaga.` +
+    `\nDari 2 singkong sendiri · jual mentah ${rupiah(raw)} jika kuota Warung cukup. Olah setelah biaya dan minyak ${proceeds}. ${comparison}.`
 }
 
 export function fallback(s: State) {

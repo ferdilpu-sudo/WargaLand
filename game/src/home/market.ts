@@ -38,14 +38,19 @@ export function rates(reference: number) {
 }
 
 type Batch = ReturnType<typeof chips>
-type Estimate = (Batch & { cassava: number }) | (Pick<Batch, 'gross' | 'fee' | 'net'> & { cassava?: never; profit?: never })
+type Comparison = { cassava: number; raw: number; processed: number; difference: number }
+type Estimate = (Batch & Comparison) | (Pick<Batch, 'gross' | 'fee' | 'net'> & { cassava?: never; profit?: never })
 
 // Two individual purchases must cost the same as selling the whole batch.
 export function listingEstimate(unit: number, reference?: number): Estimate | undefined {
   if (!Number.isSafeInteger(unit) || unit < 1 || unit > maxUnit) return
   if (reference) {
-    const cassava = rates(reference).buy
-    return { ...chips(unit, cassava), cassava }
+    const { buy: cassava, sell } = rates(reference)
+    const batch = chips(unit, cassava)
+    // Both paths use the same harvest. Only processing consumes oil.
+    const raw = 2 * sell
+    const processed = batch.net - oilPrice
+    return { ...batch, cassava, raw, processed, difference: processed - raw }
   }
   const { gross, fee, net } = chips(unit)
   return { gross, fee, net }

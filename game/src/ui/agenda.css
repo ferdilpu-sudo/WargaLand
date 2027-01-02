@@ -119,6 +119,7 @@ main:has(#agenda-exit) {
   font: inherit;
 }
 #auto-listing output {
+  white-space: pre-line;
   display: block;
   margin-top: 8px;
   padding: 10px;

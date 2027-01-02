@@ -113,9 +113,18 @@ test('automatic posting estimate rounds market fees per pack and rejects invalid
 test('agenda values homegrown cassava at the current replacement price', () => {
   assert.deepEqual(listingEstimate(7510, 4000), {
     gross: 15020, fee: 752, net: 14268, cassava: 4400, cost: 10800, profit: 3468,
+    raw: 7200, processed: 12268, difference: 5068,
   })
   assert.equal(listingEstimate(7510, 4400)?.profit, 2588)
   assert.equal(listingEstimate(5684, 4000)?.profit, 0)
   assert.equal(listingEstimate(4000, 4000)?.profit, -3200)
   assert.equal(listingEstimate(1.5, 4000), undefined)
+})
+
+test('raw harvest comparison subtracts oil only when processing and rounds each sale', () => {
+  for (const [unit, reference, difference] of [[4842, 4000, 0], [4000, 4000, -1600], [7510, 4400, 4348], [1, 4000, -9198]]) {
+    const estimate = listingEstimate(unit, reference)
+    assert.ok(estimate && estimate.cassava !== undefined)
+    assert.equal(estimate.difference, difference)
+  }
 })

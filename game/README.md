@@ -357,3 +357,7 @@ Di **Agenda → Dapur**, periksa waktu total, biaya pasar maksimal dan penerimaa
 ## P2 · Update 47 · Estimasi laba titipan
 
 Di **Agenda → Dapur**, ubah harga per bungkus untuk membandingkan penerimaan dengan nilai bahan sebelum menjadwalkan produksi. [Panduan estimasi laba](docs/p2-47.md).
+
+## P2 · Update 48 · Jual mentah atau olah
+
+Di **Agenda → Dapur**, bandingkan hasil menjual dua singkong ke Warung dengan menitipkan dua bungkus keripik. [Panduan perbandingan](docs/p2-48.md).
