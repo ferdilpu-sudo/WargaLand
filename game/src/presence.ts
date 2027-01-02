@@ -116,6 +116,9 @@ function receiver(canvas: HTMLCanvasElement, view: Surface) {
     if ('homes' in msg) {
       self = msg.self ?? self
       view.live(msg.homes)
+      const stalls = document.querySelector('#street-stalls')
+      if (stalls) stalls.textContent = msg.homes.filter(h => h.chips)
+        .map(h => `Keripik · Kavling ${h.id} · ${h.chips === 'open' ? 'Buka' : 'Tutup'}`).join(' / ')
     } else if (msg.seq > last && self) {
       last = msg.seq
       view.accept(msg, self)

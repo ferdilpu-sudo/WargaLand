@@ -1,3 +1,4 @@
+import { kiosk } from './kiosk.ts'
 import { signposts } from './signposts.ts'
 import { addNameplate } from './nameplate.ts'
 import { bounds, type Plan } from '../home/plan.ts'
@@ -27,6 +28,7 @@ function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
   const lot = new T.Group()
   lot.add(building, yard(s.plan, s.stage === 'draft'))
   const built = s.goal === 'kebun' ? s.garden : s.terrace
+  if (s.homeStall) lot.add(kiosk(s))
   if (s.terrace) lot.add(deck(s, inside, now()))
   if (s.goal && !built && (preview || s.stage === 'home')) lot.add(plannedSite(s.plan, s.goal, preview))
   if (s.garden) lot.add(gardenBeds(s, now()))

@@ -54,6 +54,7 @@ export type State = {
   bag: number
   chest: number
   lastConsignment?: { ticket: number; unit: number; cassava: number; returned?: number }
+  homeStall?: boolean
   listing?: Listing
   purchase?: { plot: number; unit: number; ticket: number; fee: number; at: number }
   sale?: { plot: number; unit: number; fee: number; at: number }
@@ -94,7 +95,7 @@ export type State = {
 // Shared stock at a server time, plus what every open order has reserved.
 export type Quote = { token: string; expires: number; reference: number; current: number; previous: number; closes: number; spent: number; backup: number }
 export type Listing = { unit: number; quantity: number; ticket: number }
-export type Offer = Listing & { plot: number }
+export type Offer = Listing & { plot: number; homeStall?: boolean }
 export type Shop = { tables?: Offer[]; stock: number; at: number; reserved: number; quote?: Quote }
 export function start(): State {
   return {

@@ -197,3 +197,7 @@ Simpan jadwal satu petak, lalu pilih **Olah lalu titip jual** dan konfirmasi har
 ## P2 · Update 07 · Laporan titipan otomatis
 
 Di **Agenda**, lihat jumlah terjual, sisa di meja, barang yang ditarik, penerimaan dan laba sebelum tenaga untuk titipan otomatis terakhir. [Cara menghitung laba](docs/p2-07.md).
+
+## P2 · Update 08 · Lapak permanen rumah level 4
+
+Selesaikan lima pesanan Bu Sari. Di **Warung → Meja pasar umum**, pilih **Pasang lapak permanen**. Kelola titipan dari Rumah. Lihat kios dan statusnya di **Peta → Jalan bersama**. [Panduan lapak](docs/p2-08.md).

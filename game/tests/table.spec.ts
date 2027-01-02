@@ -96,3 +96,23 @@ test('Agenda queues watering, cooking and automatic posting at the selected pric
   await page.locator('nav [data-key=agenda]').click()
   await expect(page.locator('#chip-report')).toContainText('Terjual 0/2 · Di meja 2')
 })
+
+test('level four stall survives reload and shows open and closed on the street', async ({ page }) => {
+  await settle(page, 21)
+  seed("UPDATE residents SET state=json_set(state,'$.orders',5,'$.chipBag',1) WHERE plot=22")
+  await reload(page)
+  await click(page, 'warung')
+  await click(page, 'installStall')
+  await click(page, 'listChips')
+  await reload(page)
+  async function street(status: string) {
+    await page.locator('nav [data-key=map]').click()
+    await click(page, 'live')
+    await expect(page.locator('#street-stalls')).toContainText('Keripik · Kavling 22 · ' + status)
+    await click(page, 'house')
+  }
+  await street('Buka')
+  await click(page, 'warung')
+  await click(page, 'returnChips')
+  await street('Tutup')
+})

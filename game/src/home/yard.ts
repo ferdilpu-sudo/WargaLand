@@ -79,3 +79,6 @@ export function garden(p: Plan): Area {
 }
 
 export const site = (p: Plan, goal: Goal): Area => (goal === 'teras' ? terrace(p) : garden(p))
+
+// The last two rows are outside the buildable area. Keep the bridge approach free.
+export const kioskX = (p: Plan) => paving(p)[2].x > 0 ? -4 : 4

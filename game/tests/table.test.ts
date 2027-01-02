@@ -1,3 +1,4 @@
+import { exterior } from '../src/home/street.ts'
 import { consignmentReport } from '../src/home/table.ts'
 import { test } from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -118,4 +119,27 @@ test('automatic sales report uses frozen replacement price and distinguishes wit
   const manual = await seller.act('listChips', item, withdrawn.version)
   assert.equal(consignmentReport(manual)?.returned, 1)
   assert.equal(consignmentReport(manual)?.profit, 1724)
+})
+
+test('five fulfilled orders unlock one permanent stall, shared inventory and private street status', async () => {
+  const { seller, a, offers, sqlite } = await market()
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.orders',4) WHERE plot=1")
+  await assert.rejects(seller.act('installStall', { orders: 5 }))
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.orders',5) WHERE plot=1")
+  const home = await seller.act('installStall', null)
+  assert.equal(exterior(home)?.chips, 'closed')
+  await assert.rejects(seller.act('installStall', null, home.version))
+  const stocked = await seller.act('listChips', item, home.version)
+  assert.deepEqual(exterior(stocked), { ...exterior(home), chips: 'open' })
+  assert.equal('balance' in exterior(stocked)!, false)
+  const [offer] = (await offers())!
+  assert.equal(offer.homeStall, true)
+  await a.act('buyChips', offer)
+  const sold = await seller.read()
+  assert.equal(sold.balance, 7125)
+  assert.equal(exterior(sold)?.chips, 'closed')
+  const refill = await seller.act('listChips', item, sold.version)
+  const back = await seller.act('returnChips', null, refill.version)
+  assert.equal(back.chipBag, 1)
+  assert.equal(exterior(back)?.chips, 'closed')
 })

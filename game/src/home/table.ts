@@ -2,7 +2,10 @@ import { marketFee, maxUnit, oilPrice } from './market.ts'
 import { check, integer } from './plan.ts'
 import type { State, Listing, Offer } from './state.ts'
 
-export const isTable = (key: string) => ['listChips', 'returnChips', 'buyChips'].includes(key)
+export const stallOrders = 5
+export const stallUnlocked = (s: State) => s.stage === 'home' && (s.orders ?? 0) >= stallOrders
+
+export const isTable = (key: string) => ['installStall', 'listChips', 'returnChips', 'buyChips'].includes(key)
 
 function post(s: State, value: unknown) {
   check(s.orders && !s.listing, 'Selesaikan pesanan pertama dan kosongkan meja dulu.')
@@ -16,6 +19,11 @@ function post(s: State, value: unknown) {
 
 // The database matches this receipt against the listing in the same write.
 export function tradeChips(s: State, key: string, value: unknown, at: number) {
+  if (key === 'installStall') {
+    check(stallUnlocked(s) && !s.homeStall, 'Lapak memerlukan lima pesanan selesai dan hanya dipasang sekali.')
+    s.homeStall = true
+    return
+  }
   if (key === 'listChips') return post(s, value)
   if (key === 'returnChips') {
     check(s.listing, 'Tidak ada keripik di meja.')

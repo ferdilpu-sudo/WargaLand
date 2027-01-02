@@ -1,15 +1,30 @@
+import { stallOrders, stallUnlocked } from '../home/table.ts'
 import { marketFee as fee, maxUnit, examplePrice } from '../home/market.ts'
 import type { Command, Offer, State } from '../home/state.ts'
 import { rupiah } from './harvest.ts'
 import { button } from './button.ts'
 import './board.css'
 
+export function stallEntry(s: State) {
+  if (s.homeStall)
+    return (
+      '<h2>Lapak rumah · Keripik</h2><p>' +
+      (s.listing ? 'Buka' : 'Tutup · Titipkan stok untuk membuka kembali') +
+      '</p>'
+    )
+  if (!stallUnlocked(s)) return `<p>Lapak rumah level 4 · ${s.orders ?? 0}/${stallOrders} pesanan selesai</p>`
+  return (
+    '<h2>Rumah level 4</h2><p>Lapak permanen di depan rumah memakai stok titipan yang sama, termasuk dari Agenda. Buka selama ada stok, juga saat kamu keluar.</p>' +
+    button('installStall', 'Pasang lapak permanen · Rp0')
+  )
+}
+
 function seller(s: State) {
   if (!s.orders) return '<p>Selesaikan satu pesanan Bu Sari untuk berjualan.</p>'
   if (s.listing) {
     const { unit, quantity } = s.listing
     return (
-      `<p>Mejamu · ${quantity} bungkus × ${rupiah(unit)}. Bersih ${rupiah(unit - fee(unit))} per bungkus.</p>` +
+      `<p>${s.homeStall ? 'Lapakmu' : 'Mejamu'} · ${quantity} bungkus × ${rupiah(unit)}. Bersih ${rupiah(unit - fee(unit))} per bungkus.</p>` +
       button('returnChips', 'Tarik sisa ke tas')
     )
   }
@@ -24,7 +39,7 @@ function seller(s: State) {
 function row(s: State, o: Offer) {
   const key = `pack-${o.plot}-${o.ticket}-${o.unit}`
   return (
-    `<p>Kavling ${o.plot} · ${o.quantity} bungkus · ${rupiah(o.unit)} per bungkus</p>` +
+    `<p>${o.homeStall ? 'Lapak rumah · ' : ''}Kavling ${o.plot} · ${o.quantity} bungkus · ${rupiah(o.unit)} per bungkus</p>` +
     button(key, 'Beli 1 ke tas · −' + rupiah(o.unit), '', s.balance < o.unit)
   )
 }
@@ -32,6 +47,7 @@ export function board(s: State, offers: Offer[] = []) {
   const others = offers.filter((o) => o.plot !== s.plot)
   return (
     '<section id="board"><h2>Meja pasar umum</h2>' +
+    stallEntry(s) +
     seller(s) +
     (s.sale
       ? `<p>Terjual terakhir · ${rupiah(s.sale.unit)} − ${rupiah(s.sale.fee)} biaya · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>`
@@ -47,6 +63,7 @@ export function board(s: State, offers: Offer[] = []) {
 
 const amount = (id: string) => document.querySelector<HTMLInputElement>('#consign #' + id)!.valueAsNumber
 export function boardCommand(key: string): Command | undefined {
+  if (key === 'installStall') return { action: key }
   if (key === 'returnChips') return { action: key }
   if (key === 'listChips') return { action: key, value: { unit: amount('unit'), quantity: amount('packs') } }
   const parts = /^pack-(\d+)-(\d+)-(\d+)$/.exec(key)

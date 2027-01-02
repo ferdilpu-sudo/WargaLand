@@ -143,6 +143,7 @@ let listed = false
 function homePanel(s: State, online: boolean) {
   const next = hint(s, now())
   return `<h1>Rumahmu siap</h1><p>${next.text}</p>${button('go-' + next.place, next.label, 'primary')}${needsEntry(s)}${batchSummary(s)}${waterSummary(s)}
+    ${online && s.homeStall ? button('warung', 'Kelola lapak keripik · ' + (s.listing ? 'Buka' : 'Tutup')) : ''}
     <details class="places" ${listed ? 'open' : ''}><summary>Semua tempat</summary><p>Rencana berikutnya, ${s.goal}.</p>
     ${button('chest', icon('package') + 'Buka peti · ' + s.chest)}${terraceEntry(s)}${gardenEntry(s)}${warungEntry(s)}${harjoEntry()}
     ${online ? helpEntry(s) : ''}${button('interior', 'Lihat dalam / luar')}${button('return', 'Pulang ke kasur')}</details>`
@@ -200,7 +201,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       )
     case 'live':
       return (
-        '<p id="population">Menghubungkan…</p><small>Pak Harjo, baju jingga, di ' + whereabouts().place + '</small><div class="row">' +
+        '<p id="population">Menghubungkan…</p><small id="street-stalls"></small><small>Pak Harjo, baju jingga, di ' + whereabouts().place + '</small><div class="row">' +
         button('west', '←') +
         button('halt', 'Diam') +
         button('east', '→') +

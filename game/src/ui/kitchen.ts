@@ -39,7 +39,7 @@ export function kitchenPanel(s: State, online = false) {
         button('stopListing', 'Batalkan titip jual saja')
       : ''
   if (holding(s))
-    return title + '<p>Produksi selesai · 2 bungkus dicadangkan untuk meja pasar.</p>' + pending + pantry(s)
+    return title + '<p>Produksi selesai · 2 bungkus dicadangkan untuk penjualan.</p>' + pending + pantry(s)
   if (active)
     return (
       title +
@@ -87,7 +87,7 @@ export function batchSummary(s: State) {
 function listingForm(s: State, online: boolean, timing: string, reason: boolean) {
   return online && s.orders && !s.listing && (!nextWater(s) || s.watering!.length === 1)
     ? `<fieldset><legend>Olah lalu titip jual</legend>
-      <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah 10 + titip ${listingSeconds / 60} menit nyata. Dua bungkus dikunci untuk meja pasar. Jika penuh, hasil masuk peti atau paket klaim.</p>
+      <p>${timing ? 'Sesudah penyiraman · ' : ''}Olah 10 + titip ${listingSeconds / 60} menit nyata. Dua bungkus dikunci untuk penjualan. Jika penuh, hasil masuk peti atau paket klaim.</p>
       <label>Harga per bungkus (Rp)<input type="number" id="auto-unit" min="1" max="${maxUnit}" value="${examplePrice}" required></label>
       <p>Biaya 5% per bungkus terjual. Uang masuk hanya setelah dibeli.</p>` +
         button('makeAndList', 'Konfirmasi olah dan titip', '', !!reason) +
@@ -100,7 +100,7 @@ function salesReport(s: State) {
   if (!report) return ''
   const { sold, remaining, returned, gross, fee, net, cost, profit } = report
   return `<section id="chip-report"><h2>Titipan otomatis terakhir</h2>
-  <p>Terjual ${sold}/2 · Di meja ${remaining} · Ditarik ${returned}</p>
+  <p>Terjual ${sold}/2 · ${s.homeStall ? 'Di lapak' : 'Di meja'} ${remaining} · Ditarik ${returned}</p>
   <p>Penjualan ${rupiah(gross)} − biaya pasar ${rupiah(fee)} = masuk ${rupiah(net)}</p>
   <p>Nilai bahan terjual ${rupiah(cost)} · Singkong dihitung dengan harga beli Warung saat dijadwalkan (${rupiah(s.lastConsignment!.cassava)} per buah) ditambah setengah minyak per bungkus.</p>
   <p><strong>${profit < 0 ? 'Rugi' : 'Laba'} sebelum tenaga ${rupiah(Math.abs(profit))}</strong></p></section>`

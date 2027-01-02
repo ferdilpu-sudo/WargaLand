@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { paints, frames, initial, bounds } from '../home/plan.ts'
-import { terrace } from '../home/yard.ts'
+import { terrace, kioskX } from '../home/yard.ts'
 import { offset, type Exterior } from '../home/street.ts'
 
 // Read-only examples. No address is claimed or populated in the save.
@@ -144,6 +144,29 @@ function tree({ face, pad }: ReturnType<typeof batch>, x: number, z: number, r: 
     face(0x276345, b, a, [x, 0, z])
   }
 }
+function kiosk(k: ReturnType<typeof batch>, x: number, z: number, open: boolean) {
+  const panel = (c: number, left: number, right: number, low: number, high: number, depth = 0) =>
+    k.face(
+      c,
+      [x + left, low, z + depth],
+      [x + right, low, z + depth],
+      [x + right, high, z + depth],
+      [x + left, high, z + depth],
+    )
+  for (const dx of [-1, 1]) panel(0x794121, dx - 0.06, dx + 0.06, 0, 2)
+  panel(0x9c5932, -1, 1, 0, 0.82)
+  k.pad(0xffd187, x, z, 2.3, 1, 0.83)
+  const tint = open ? 0x008269 : 0x80574c
+  if (open) {
+    for (const dx of [-0.6, -0.2, 0.2, 0.6]) panel(0xffb21e, dx - 0.15, dx + 0.15, 0.84, 1.25)
+  } else panel(tint, -1, 1, 0.84, 1.94)
+  for (let i = -3; i <= 3; i++) {
+    const color = i % 2 ? tint : 0xfff0ca
+    k.pad(color, x + i * 0.36, z, 0.36, 1.4, 2)
+    panel(color, i * 0.36 - 0.18, i * 0.36 + 0.18, 1.76, 2, 0.7)
+  }
+}
+
 export function district(homes?: Exterior[]) {
   const lots = homes?.map((home) => ({ ...home, ...offset(home.id), paint: paints[home.paint] })) ?? examples
   const k = batch()
@@ -158,6 +181,7 @@ export function district(homes?: Exterior[]) {
     k.pad(id % 2 ? 0xb6cd67 : 0xa8c860, x, z, 12, 16, 0.02)
     k.pad(0xb47340, x + bounds(plan).cx + plan.door - 1.5, z + 8.4, 1.7, 1, 0.08)
     cottage(k, lot)
+    if ('chips' in lot && lot.chips) kiosk(k, x + kioskX(plan), z + 7, lot.chips === 'open')
     tree(k, x - 4.5, z + 4.6, 1.35)
     tree(k, x + 4.6, z - 5, 1.6)
     k.pad(0x447752, x, z - 7.6, 11.8, 0.6, 0.13)

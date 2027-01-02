@@ -1,7 +1,14 @@
 import type { State } from './state.ts'
 import type { Plan } from './plan.ts'
 
-export type Exterior = { id: number; plan: Plan; paint: number; ridge: number; terrace?: boolean }
+export type Exterior = {
+  id: number
+  plan: Plan
+  paint: number
+  ridge: number
+  terrace?: boolean
+  chips?: 'open' | 'closed'
+}
 export type Walker = [plot: number, x: number, direction: number, male: number]
 export type Frame = { seq: number; players: Walker[] }
 export type Welcome = { homes: Exterior[]; self: number }
@@ -9,7 +16,15 @@ export type Welcome = { homes: Exterior[]; self: number }
 export function exterior(s: State): Exterior | null {
   if (!s.plot || !s.spawn) return null
   const { x, z, turn, frame, door } = s.plan
-  return { id: s.plot, plan: { x, z, turn, frame, door }, paint: s.paint, ridge: s.ridge, ...(s.terrace?.done && { terrace: true }) }
+  const chips = s.listing ? ('open' as const) : ('closed' as const)
+  return {
+    ...(s.homeStall && { chips }),
+    id: s.plot,
+    plan: { x, z, turn, frame, door },
+    paint: s.paint,
+    ridge: s.ridge,
+    ...(s.terrace?.done && { terrace: true }),
+  }
 }
 
 export function offset(id: number) {

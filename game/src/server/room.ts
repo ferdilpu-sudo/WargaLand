@@ -1,3 +1,5 @@
+import { settleAgenda } from '../home/kitchen.ts'
+import { now } from '../home/clock.ts'
 import { exterior, pedestrian, type Frame } from '../home/street.ts'
 import type { State } from '../home/state.ts'
 import { current, enter } from './store.ts'
@@ -47,7 +49,7 @@ export class VillageRoom {
         "SELECT state FROM residents WHERE plot IS NOT NULL AND json_extract(state,'$.spawn')=1 ORDER BY plot",
       )
       .all<{ state: string }>()
-    const homes = rows.results.map((r) => exterior(JSON.parse(r.state) as State)).filter(Boolean)
+    const homes = rows.results.map((r) => exterior(settleAgenda(JSON.parse(r.state) as State, now()))).filter(Boolean)
     this.remove(auth.account, 4001)
     const [client, socket] = Object.values(new WebSocketPair())
     const motion = pedestrian(s.plot, s.avatar === 'male', Date.now())

@@ -20,7 +20,8 @@ export function notify(text: string) {
 }
 
 const notices: Record<string, string> = {
-  listChips: 'Keripik dititipkan di meja pasar',
+  installStall: 'Lapak permanen terpasang di rumah',
+  listChips: 'Keripik dititipkan',
   returnChips: 'Sisa keripik kembali ke tas',
   buyChips: '1 bungkus keripik masuk tas',
   buyOil: '1 minyak masuk dapur',

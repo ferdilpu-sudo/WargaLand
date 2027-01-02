@@ -73,12 +73,18 @@ export async function village(db: D1Database, account: string, mode: Registratio
     offer(db, account, renew),
     stall(db, account),
     visibleWorks(db, account),
-    db.prepare('SELECT plot,unit,quantity,ticket FROM chip_tables ORDER BY plot'),
+    db.prepare(`SELECT plot,unit,quantity,ticket,json_extract(state,'$.homeStall') AS homeStall
+      FROM chip_tables JOIN residents USING(plot) ORDER BY plot`),
   ])
   const taken = addresses.results.map((r) => r.plot)
   return {
     now: now(),
-    shop: { ...shopFrom(shop.results), tables: tables.results as unknown as Offer[] },
+    shop: {
+      ...shopFrom(shop.results),
+      tables: (tables.results as unknown as Offer[]).map<Offer>(({ homeStall, ...offer }) =>
+        homeStall ? { ...offer, homeStall: true } : offer,
+      ),
+    },
     projects: projectsFrom(works.results),
     ...admission(mode, account, taken, reserved.results),
   }
