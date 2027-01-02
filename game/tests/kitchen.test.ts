@@ -1,4 +1,4 @@
-import { listingEstimate, maxUnit } from '../src/home/market.ts'
+import { breakEvenUnit, listingEstimate, maxUnit } from '../src/home/market.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -126,5 +126,14 @@ test('raw harvest comparison subtracts oil only when processing and rounds each 
     const estimate = listingEstimate(unit, reference)
     assert.ok(estimate && estimate.cassava !== undefined)
     assert.equal(estimate.difference, difference)
+  }
+})
+
+test('break-even is the lowest whole rupiah covering inputs across all market references', () => {
+  assert.equal(breakEvenUnit(4000), 5684)
+  for (let reference = 2800; reference <= 5600; reference++) {
+    const unit = breakEvenUnit(reference)
+    assert.equal(listingEstimate(unit, reference)?.profit, 0)
+    assert.equal(listingEstimate(unit - 1, reference)?.profit, -2)
   }
 })

@@ -361,3 +361,7 @@ Di **Agenda → Dapur**, ubah harga per bungkus untuk membandingkan penerimaan d
 ## P2 · Update 48 · Jual mentah atau olah
 
 Di **Agenda → Dapur**, bandingkan hasil menjual dua singkong ke Warung dengan menitipkan dua bungkus keripik. [Panduan perbandingan](docs/p2-48.md).
+
+## P2 · Update 49 · Harga impas
+
+Di **Agenda → Dapur**, pilih **Isi harga impas** untuk mencoba harga terendah yang menutup nilai bahan jika kedua bungkus terjual. [Panduan harga impas](docs/p2-49.md).

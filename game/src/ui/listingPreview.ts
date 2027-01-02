@@ -1,13 +1,14 @@
 import { now } from '../home/clock.ts'
 import { listingSeconds, seconds, shelf } from '../home/kitchen.ts'
 import { stall } from '../home/warung.ts'
-import { examplePrice, listingEstimate, maxUnit } from '../home/market.ts'
+import { breakEvenUnit, examplePrice, listingEstimate, maxUnit } from '../home/market.ts'
 import type { State } from '../home/state.ts'
 import { rupiah } from './harvest.ts'
 
 export function priceField(id: string) {
   return `<label for="${id}">Harga per bungkus (Rp)</label>
     <input type="number" id="${id}" min="1" max="${maxUnit}" value="${examplePrice}" required>
+    <button type="button" id="use-break-even" class="link" hidden></button>
     <output for="${id}" aria-live="polite"></output>`
 }
 
@@ -39,8 +40,16 @@ export function tickListing() {
   const stamp = `${reference}-${minutes}-${input.value}`
   if (field.dataset.stamp === stamp) return
   field.dataset.stamp = stamp
+  const suggestion = field.querySelector<HTMLButtonElement>('#use-break-even')!
+  suggestion.hidden = !reference
+  if (reference && suggestion.dataset.reference !== String(reference)) {
+    const unit = breakEvenUnit(reference)
+    suggestion.dataset.reference = String(reference)
+    suggestion.value = String(unit)
+    suggestion.textContent = `Isi harga impas · ${rupiah(unit)}/bungkus`
+  }
   const estimate = listingEstimate(input.valueAsNumber, reference)
   field.querySelector('[data-duration]')!.textContent = `Total ${minutes} menit nyata dari sekarang.`
   field.querySelector('output')!.textContent = priceSummary(estimate)
-  field.querySelector('button')!.disabled = field.dataset.blocked === 'true' || !estimate
+  field.querySelector<HTMLButtonElement>('[data-key=makeAndList]')!.disabled = field.dataset.blocked === 'true' || !estimate
 }

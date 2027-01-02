@@ -55,3 +55,17 @@ export function listingEstimate(unit: number, reference?: number): Estimate | un
   const { gross, fee, net } = chips(unit)
   return { gross, fee, net }
 }
+
+// Rounded fees can leave two consecutive prices with the same net proceeds.
+// Find the first one that covers replacement costs for a full batch.
+export function breakEvenUnit(reference: number) {
+  const { buy } = rates(reference)
+  let low = 1
+  let high = maxUnit
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2)
+    if (chips(mid, buy).profit < 0) low = mid + 1
+    else high = mid
+  }
+  return low
+}

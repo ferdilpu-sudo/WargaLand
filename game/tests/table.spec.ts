@@ -1,3 +1,4 @@
+import { checkListingPreview } from './agendaPreview.ts'
 import { execFileSync } from 'node:child_process'
 import { test, expect, type Page } from '@playwright/test'
 import { click } from './click.ts'
@@ -84,6 +85,7 @@ test('cook online, sell while away, buyer and seller recover their receipts', as
 })
 
 test('Agenda queues watering, cooking and automatic posting at the selected price', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
   await settle(page, 23)
   seed(`UPDATE residents SET state=json_set(state,'$.orders',1,'$.chest',2,'$.oil',1,
     '$.garden',json('[{"planted":100,"watered":false}]')) WHERE plot=24`)
@@ -91,27 +93,7 @@ test('Agenda queues watering, cooking and automatic posting at the selected pric
   await page.locator('nav [data-key=agenda]').click()
   await page.locator('#watering input').check()
   await click(page, 'scheduleWater')
-  const preview = page.locator('#auto-listing')
-  await expect(preview).toContainText('Total 20 menit nyata')
-  await expect(preview).toContainText('Estimasi bahan Rp10.800')
-  await expect(preview).toContainText('Laba Rp3.450 sebelum tenaga')
-  await expect(preview).toContainText('jual mentah Rp7.200')
-  await expect(preview).toContainText('Olah lebih tinggi Rp5.050')
-  await page.locator('#auto-unit').fill('4842')
-  await expect(preview).toContainText('Hasil sama')
-  await page.locator('#auto-unit').fill('4000')
-  await expect(preview).toContainText('Jual mentah lebih tinggi Rp1.600')
-  await expect(preview).toContainText('Rugi Rp3.200 sebelum tenaga')
-  await page.locator('#auto-unit').fill('5684')
-  await expect(preview).toContainText('Impas sebelum tenaga')
-  await page.locator('#auto-unit').fill('1.5')
-  await expect(preview).not.toContainText('sebelum tenaga')
-  await expect(preview.locator('button')).toBeDisabled()
-  await page.locator('#auto-unit').fill('7510')
-  await expect(preview).toContainText('biaya maksimal Rp752')
-  await expect(preview).toContainText('Laba Rp3.468 sebelum tenaga')
-  await page.locator('#auto-unit').fill('8000')
-  await expect(preview).toContainText('masuk Rp15.200')
+  await checkListingPreview(page)
   await click(page, 'makeAndList')
   await expect(page.locator('main')).toContainText('Titip 2 bungkus × Rp8.000')
   seed(`UPDATE residents SET state=json_set(state,'$.watering[0].due',1,
