@@ -1,6 +1,8 @@
 import type { State } from '../home/state.ts'
 import { rupiah } from './harvest.ts'
 import { isGarden } from '../home/garden.ts'
+import { isBuild } from '../home/terrace.ts'
+import { terraceMessage } from './terrace.ts'
 import { isVisit } from '../home/harjo.ts'
 import { harjoMessage } from './harjo.ts'
 import { isCare } from '../home/needs.ts'
@@ -21,6 +23,7 @@ export function savedMessage(action: string, state: State) {
   if (['split', 'sell', 'store', 'feast'].includes(action) && state.firstHarvest)
     return `Total panen +${rupiah(state.firstHarvest.income)} · Sisa tas ${state.bag}`
   if (isGarden(action)) return gardenMessage(action, state)
+  if (isBuild(action)) return terraceMessage(action, state)
   if (isVisit(action)) return harjoMessage(action, state)
   if (isCare(action)) return needsMessage(action, state)
   if (isTrade(action)) return warungMessage(action, state)

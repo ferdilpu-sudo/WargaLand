@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { d1 } from './d1.ts'
 import { enter, execute } from '../src/server/store.ts'
 import { setClock, now, villageTime } from '../src/home/clock.ts'
-import { gardenWatch, growth, statuses } from '../src/home/garden.ts'
+import { growth, statuses } from '../src/home/garden.ts'
+import { homeWatch } from '../src/home/watch.ts'
 import { gardenTarget } from '../src/home/objects.ts'
 import { issue } from '../src/home/plan.ts'
 import { start, type State } from '../src/home/state.ts'
@@ -66,7 +67,7 @@ test('the garden needs its plan and survives a change of plan', () => {
 })
 
 test('the page refreshes once per visible change', () => {
-  const watch = gardenWatch()
+  const watch = homeWatch()
   assert.equal(watch(start(), t0), undefined)
   const s = act(act(act(home(), 'till'), 'plant'), 'water')
   assert.deepEqual(watch(s, t0), { grown: true, ripened: false })
@@ -74,7 +75,7 @@ test('the page refreshes once per visible change', () => {
   assert.deepEqual(watch(s, t0 + 60), { grown: false, ripened: false })
   assert.deepEqual(watch(s, t0 + growth), { grown: true, ripened: true })
   // A new part of the day changes the village too.
-  assert.equal(gardenWatch()(home(), t0)?.grown, true)
+  assert.equal(homeWatch()(home(), t0)?.grown, true)
   assert.deepEqual(watch(act(s, 'harvest', 0, t0 + growth), t0 + growth), { grown: true, ripened: false })
 })
 

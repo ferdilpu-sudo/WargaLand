@@ -5,7 +5,8 @@ import { care, isCare, labor, passTime } from './needs.ts'
 import { isVisit, visit } from './harjo.ts'
 import { isTrade, trade } from './warung.ts'
 import { now } from './clock.ts'
-import type { State, Command } from './state.ts'
+import { construct, isBuild } from './terrace.ts'
+import type { Project, State, Command } from './state.ts'
 function inventory(s: State, action: string, value: unknown) {
   if (action === 'goal') {
     check(value === 'teras' || value === 'kebun')
@@ -58,8 +59,14 @@ function build(s: State, action: string, value: unknown) {
       break
   }
 }
-function live(s: State, action: string, value: unknown, at: number) {
+function live(s: State, action: string, value: unknown, at: number, project?: Project) {
   passTime(s, at)
+  if (isBuild(action)) {
+    delete s.resting
+    construct(s, action, value, at, project)
+    return
+  }
+  check(!s.job, 'Selesaikan tugas bangunanmu dulu.')
   if (action !== 'wake') delete s.resting
   if (isGarden(action)) {
     const beds = tend(s, action, value, at)
@@ -72,7 +79,7 @@ function live(s: State, action: string, value: unknown, at: number) {
   else if (isCare(action)) care(s, action, value, at)
   else inventory(s, action, value)
 }
-export function apply(prev: State, { action, value }: Command, at = now()): State {
+export function apply(prev: State, { action, value }: Command, at = now(), project?: Project): State {
   const s = structuredClone(prev)
   if (action === 'avatar') {
     check(value === 'female' || value === 'male')
@@ -110,7 +117,7 @@ export function apply(prev: State, { action, value }: Command, at = now()): Stat
         inventory(s, action, value)
         break
       case 'home':
-        live(s, action, value, at)
+        live(s, action, value, at, project)
         break
       default:
         build(s, action, value)

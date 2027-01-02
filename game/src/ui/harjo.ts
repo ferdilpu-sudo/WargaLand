@@ -8,6 +8,7 @@ const lines: Record<string, string> = {
   jamuan: 'Tikar kemarin masih ada? Bu Sari kepingin ikut makan.',
   'panen-jual': 'Panen pertamamu laku, ya. Mau lihat contoh lapak? Aku punya meja bekas di bengkel.',
   'panen-simpan': 'Singkongnya kamu simpan dulu, ya. Aku ada pot nganggur, cocok buat depan rumahmu.',
+  teras: 'Terasmu jadi juga. Lurus, lagi. Sore ini aku mampir, ya.',
   pesanan: 'Bu Sari cerita, pesanannya kamu antar tepat waktu. Dia senang sekali.',
   kebun: 'Kebunmu sudah dibuka. Siramnya cukup sekali, jangan sampai becek.',
   'umum-pagi-0': 'Pagi begini enak buat mengasah gergaji. Kamu mau ke mana?',

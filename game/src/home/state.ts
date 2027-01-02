@@ -38,6 +38,9 @@ export type Harjo = {
   hosted: number
   gift?: 'pot' | 'lapak'
 }
+// One terrace task. Lease is the time until which another worker cannot take it over.
+export type Task = { npc: boolean; started: number; lease: number; finished: number | null; mine: boolean }
+export type Project = { plot: number; tasks: Task[] }
 export type State = {
   avatar?: Adult
   version: number
@@ -63,6 +66,11 @@ export type State = {
   // Server time when the current rest is complete.
   resting?: number
   harjo?: Harjo
+  // Building materials left, the terrace contract, the task in hand and the number completed.
+  materials?: { ubin: number; tiang: number; panel: number }
+  terrace?: { started: number; done: boolean; npc: boolean[] }
+  job?: { plot: number; task: number; ready: number; hungry: boolean }
+  built?: number
 }
 // Shared stock at a server time, plus what every open order has reserved.
 export type Shop = { stock: number; at: number; reserved: number }
@@ -91,4 +99,4 @@ export const price = 4000
 export type Command = { action: string; value?: unknown }
 // How a resident without a home can get a plot.
 export type Entry = 'open' | 'invite' | 'invited'
-export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop }
+export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number; shop?: Shop; projects?: Project[] }

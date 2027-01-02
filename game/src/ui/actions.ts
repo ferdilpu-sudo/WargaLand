@@ -1,10 +1,24 @@
 import { splitValue } from './harvest.ts'
 import { isGarden } from '../home/garden.ts'
+import { buildValue } from './terrace.ts'
+import { isBuild } from '../home/terrace.ts'
 import { isVisit } from '../home/harjo.ts'
 import { isCare } from '../home/needs.ts'
 import { isTrade, stall } from '../home/warung.ts'
 import { now } from '../home/clock.ts'
 import type { State, Command } from '../home/state.ts'
+// Keys that carry a bed, a task or an amount.
+function numbered(key: string, state: State): Command | undefined {
+  const bed = /^(plant|water|harvest)(\d|All)$/.exec(key)
+  if (bed) return { action: bed[1], value: bed[2] === 'All' ? null : Number(bed[2]) }
+  if (key === 'build') return { action: key, value: buildValue() }
+  const part = /^(work-(\d+)|hire|dismiss)-(\d)$/.exec(key)
+  if (part?.[2]) return { action: 'work', value: { plot: Number(part[2]), task: Number(part[3]) } }
+  if (part) return { action: 'assign', value: { task: Number(part[3]), npc: part[1] === 'hire' } }
+  if (key.startsWith('aid-')) return { action: 'aid', value: key.slice(4) }
+  if (key === 'supplyOne') return { action: 'supply', value: 1 }
+  if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
+}
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
   if (key === 'split') return { action: 'split', value: splitValue(state.bag) }
   if (key === 'placeOne')
@@ -24,6 +38,9 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     deposit: 1,
     withdraw: 1,
     till: null,
+    finish: null,
+    quit: null,
+    open: null,
     chat: null,
     host: null,
     gift: null,
@@ -37,11 +54,8 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     supply: Math.min(state.bag, stall(now()).room),
   }
   if (Object.hasOwn(actions, key)) return { action: key, value: actions[key] }
-  const bed = /^(plant|water|harvest)(\d|All)$/.exec(key)
-  if (bed) return { action: bed[1], value: bed[2] === 'All' ? null : Number(bed[2]) }
-  if (key.startsWith('aid-')) return { action: 'aid', value: key.slice(4) }
-  if (key === 'supplyOne') return { action: 'supply', value: 1 }
-  if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
+  const counted = numbered(key, state)
+  if (counted) return counted
   if (key === 'four') return { action: 'sell', value: 4 }
   if (key === 'teras' || key === 'kebun') return { action: 'goal', value: key }
   if (/^(ridge|paint)\d$/.test(key)) return { action: key.slice(0, -1), value: Number(key.at(-1)) }
@@ -51,6 +65,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: string) {
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return 'needs'
+  if (isBuild(action)) return 'terrace'
   if (isVisit(action)) return 'harjo'
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'
 }

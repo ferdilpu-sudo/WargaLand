@@ -30,6 +30,7 @@ export function topic(s: State, at: number) {
   const { topics, last, hosted } = bond(s)
   const promise = s.firstHarvest?.feast && !hosted ? 'janji' : undefined
   const news = [
+    topics.length && s.terrace?.done ? 'teras' : undefined,
     hosted ? 'jamuan' : undefined,
     harvestTopic(s),
     s.orders ? 'pesanan' : undefined,

@@ -24,9 +24,9 @@ export function passTime(s: State, at: number) {
 }
 
 // Work is charged from the condition before it starts. Garden beds tended in one go are one job.
-export function labor(s: State, job: string, { heavy = false, mud = 0, together = false }, at: number) {
+export function labor(s: State, job: string, { heavy = false, mud = 0, together = false, hungry = s.needs!.fed < low }, at: number) {
   const n = s.needs!
-  if (heavy) change(n, 'energy', -8 - (n.fed < low ? 2 : 0))
+  if (heavy) change(n, 'energy', -8 - (hungry ? 2 : 0))
   if (mud) change(n, 'clean', -mud)
   const same = n.job === job
   const continued = same && together && at - (n.worked ?? 0) <= activeGap

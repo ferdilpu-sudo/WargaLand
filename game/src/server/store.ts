@@ -2,7 +2,9 @@ import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
 import { start, type State, type Command } from '../home/state.ts'
-import { refuseFull, shopFrom, stall } from './shop.ts'
+import { ownWorks, projectsFrom, readProject } from './works.ts'
+import { projectPlot } from '../home/terrace.ts'
+import { refuse, shopFrom, stall } from './shop.ts'
 import { apply } from '../home/transition.ts'
 import { admission, claimable, reservations, type Registration, type Reservation } from './invites.ts'
 type RequestAction = Command & { id: string; version: number }
@@ -26,10 +28,12 @@ export async function enter(db: D1Database, device: string, writer: string, mode
   ])
   const { account } = owner.results[0]
   const taken = addresses.results.map((row) => row.plot)
+  const works = await ownWorks(db, account).all()
   return {
     account,
     now: now(),
     shop: shopFrom(shop.results),
+    projects: projectsFrom(works.results),
     state: JSON.parse(owner.results[0].state) as State,
     ...admission(mode, account, taken, reserved.results as Reservation[]),
   }
@@ -43,13 +47,19 @@ export async function current(db: D1Database, { account, writer }: Credentials):
   return JSON.parse(record)
 }
 export async function village(db: D1Database, account: string, mode: Registration) {
-  const [addresses, reserved, shop] = await db.batch<Reservation>([
+  const [addresses, reserved, shop, works] = await db.batch<Reservation>([
     db.prepare(plots),
     reservations(db),
     stall(db),
+    ownWorks(db, account),
   ])
   const taken = addresses.results.map((r) => r.plot)
-  return { now: now(), shop: shopFrom(shop.results), ...admission(mode, account, taken, reserved.results) }
+  return {
+    now: now(),
+    shop: shopFrom(shop.results),
+    projects: projectsFrom(works.results),
+    ...admission(mode, account, taken, reserved.results),
+  }
 }
 async function receipt(db: D1Database, owner: string, id: string, command: string): Promise<State | null> {
   const old = await db
@@ -69,7 +79,8 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
   const prior = await receipt(db, account, id, command)
   if (prior) return prior
   check(version === state.version, 'Progres berubah. Periksa lagi.')
-  const next = apply(state, { action, value })
+  const project = await readProject(db, account, projectPlot(state, req))
+  const next = apply(state, { action, value }, now(), project)
   const updated = await db
     .prepare(
       `UPDATE residents SET state=?4,version=version+1,plot=?1,request_id=?5,command=?6
@@ -79,7 +90,7 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
     )
     .bind(next.plot, account, mode, JSON.stringify(next), id, command, writer, version, action === 'claim' ? 0 : 1)
     .run()
-    .catch(refuseFull)
+    .catch(refuse)
   if (updated.meta.changes) return next
   const retry = await receipt(db, account, id, command)
   if (retry) return retry

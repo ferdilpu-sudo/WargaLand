@@ -4,6 +4,7 @@ import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
 import { button, icon } from './button.ts'
 import { gardenEntry, gardenPanel } from './garden.ts'
+import { bindTerrace, terraceEntry, terracePanel } from './terrace.ts'
 import { harjoEntry, harjoPanel } from './harjo.ts'
 import { needsEntry, needsPanel } from './needs.ts'
 import { startCountdown } from './countdown.ts'
@@ -50,7 +51,7 @@ import { whereabouts } from '../home/harjo.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'harjo' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'harjo' | 'terrace' | 'tour' | 'live'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -152,9 +153,10 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
       return (
         '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
         s.goal +
-        (s.goal === 'kebun' && s.garden ? '. Kebunmu sudah dibuka.' : '. Patok kuning menandai tempatnya di halaman.') +
+        ((s.goal === 'kebun' ? s.garden : s.terrace) ? '. Halamanmu mulai terisi.' : '. Patok kuning menandai tempatnya di halaman.') +
         ' Ketuk untuk berjalan.</p>' +
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
+        terraceEntry(s) +
         gardenEntry(s) +
         warungEntry(s) +
         harjoEntry() +
@@ -173,6 +175,7 @@ const places: Partial<Record<Screen, (s: State) => string>> = {
   warung: warungPanel,
   needs: needsPanel,
   harjo: harjoPanel,
+  terrace: terracePanel,
 }
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   const place = places[screen]
@@ -236,6 +239,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
     root.querySelector(':scope > button')?.insertAdjacentHTML('beforebegin', button('approach', 'Dekati ' + name))
   }
   bindSplit(root, s)
+  bindTerrace(root, s)
   startCountdown()
   if (screen === 'bag') preferences(root)
   for (const el of document.querySelectorAll('nav button'))

@@ -13,6 +13,7 @@ import { village, yard } from './village.ts'
 import { house } from './house.ts'
 import { dispose } from './kit.ts'
 import { light } from './light.ts'
+import { deck } from './deck.ts'
 import { gardenBeds, keepsake, plannedSite } from './site.ts'
 import { now, type Period } from '../home/clock.ts'
 import { site, type Goal } from '../home/yard.ts'
@@ -24,7 +25,8 @@ function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
   addNameplate(building, s, inside, preview)
   const lot = new T.Group()
   lot.add(building, yard(s.plan, s.stage === 'draft'))
-  const built = s.goal === 'kebun' && s.garden
+  const built = s.goal === 'kebun' ? s.garden : s.terrace
+  if (s.terrace) lot.add(deck(s, inside, now()))
   if (s.goal && !built && (preview || s.stage === 'home')) lot.add(plannedSite(s.plan, s.goal, preview))
   if (s.garden) lot.add(gardenBeds(s, now()))
   if (s.harjo?.gift) lot.add(keepsake(s))

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { paints, frames, initial, bounds } from '../home/plan.ts'
+import { terrace } from '../home/yard.ts'
 import { offset, type Exterior } from '../home/street.ts'
 
 // Read-only examples. No address is claimed or populated in the save.
@@ -77,6 +78,13 @@ function cottage(k: ReturnType<typeof batch>, lot: (typeof examples)[number]) {
       [a + w / 2, h, b - d / 2],
     )
   drawHouse(face, pad, lot)
+  if ((lot as Partial<Exterior>).terrace) porch(k, lot)
+}
+function porch({ pad }: ReturnType<typeof batch>, lot: (typeof examples)[number]) {
+  const { x, z, w, d } = terrace(lot.plan)
+  const at = [lot.x + x + w / 2 - 6, lot.z + z + d / 2 - 8] as const
+  pad(0xe2a15f, ...at, w, d, 0.16)
+  pad(0xd2622f, ...at, w, d, 2.4)
 }
 function drawHouse(face: Face, pad: Pad, lot: (typeof examples)[number]) {
   const { cx, cz } = bounds(lot.plan)

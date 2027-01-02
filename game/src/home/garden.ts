@@ -1,4 +1,3 @@
-import { villageTime } from './clock.ts'
 import { check, integer } from './plan.ts'
 import type { Bed, State } from './state.ts'
 
@@ -41,23 +40,4 @@ export function tend(s: State, action: string, value: unknown, at: number) {
     }
   }
   return ready.length
-}
-
-// Report what a page must refresh. Undefined means the garden, the order and the time of day look the same as last time.
-export function gardenWatch() {
-  let shown = '',
-    minutes = '',
-    ripe = 0
-  return (s: State, at: number) => {
-    if (s.stage !== 'home') return
-    const list = statuses(s, at)
-    const look = [villageTime(at).period, ...list].join()
-    const waits = (s.garden ?? []).map((bed) => bed && minutesLeft(bed, at))
-    const left = [...waits, s.order && Math.ceil((s.order.due - at) / 60)].join()
-    if (look === shown && left === minutes) return
-    const count = list.filter((status) => status === 'ripe').length
-    const news = { grown: look !== shown, ripened: !!shown && count > ripe }
-    ;[shown, minutes, ripe] = [look, left, count]
-    return news
-  }
 }

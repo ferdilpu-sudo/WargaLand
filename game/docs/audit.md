@@ -17,5 +17,6 @@ Indeks di design/docs/GDD.md. Isi 27 dokumen fitur juga tercakup dalam design/Wa
 - P1 warung Bu Sari · Implemented di [Update 27](p1-27.md). Bangunan dan rutinitas berjalan belum ada.
 - P1 kebutuhan dan pemulihan · Implemented di [Update 28](p1-28.md).
 - P1 Pak Harjo · Implemented di [Update 29](p1-29.md). Bangunan tempatnya belum ada.
+- P1 tukang dan teras · Implemented di [Update 30](p1-30.md). Jeda dan pembongkaran belum ada.
 - P1 Bertetangga · Sebagian. Sisanya Planned. Durable Object per kampung untuk kehadiran dan jam, kebutuhan, kebun, Bu Sari, ingatan Pak Harjo, tukang dan teras. Uji solo dan dua pemain. P0 dan P1 membatasi MVP.
 - P2 hingga P4 · Designed. Ikuti rilis/design.md setelah gerbang sebelumnya. Blokir rilis saat akses privat, kepemilikan atau konsistensi transaksi gagal.

@@ -11,7 +11,7 @@ import { world } from './view/world.ts'
 import { moveCamera } from './view/keys.ts'
 import { startClock } from './ui/clock.ts'
 import { now } from './home/clock.ts'
-import { gardenWatch } from './home/garden.ts'
+import { homeWatch } from './home/watch.ts'
 import { controls } from './view/input.ts'
 import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
@@ -31,7 +31,7 @@ let state = start(),
 let busy = false,
   inside = false,
   ready = false
-const watch = gardenWatch()
+const watch = homeWatch()
 const history: Plan[] = []
 function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
@@ -238,7 +238,7 @@ const stopClock = startClock((period) => {
   if (!news) return
   if (news.grown) view.draw((state = { ...state }), inside, plot)
   if (news.ripened) notify('Ada singkong yang siap dipanen')
-  if (['garden', 'warung', 'harjo'].includes(screen) || (news.grown && screen === 'house')) draw()
+  if (['garden', 'warung', 'harjo', state.terrace && 'terrace'].includes(screen) || (news.grown && screen === 'house')) draw()
 })
 void load(true)
 
@@ -259,7 +259,7 @@ function navigate(key: string) {
     passDoor()
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'harjo', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'harjo', 'terrace', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
     // Neighbours share the stock.
     if (key === 'warung') void load()

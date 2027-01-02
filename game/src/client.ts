@@ -1,4 +1,5 @@
 import { setClock } from './home/clock.ts'
+import { isBuild, setProjects } from './home/terrace.ts'
 import { isTrade, setShop } from './home/warung.ts'
 import type { Command, Snapshot, State } from './home/state.ts'
 export class Refused extends Error {
@@ -24,12 +25,14 @@ function connection() {
     writer = session.writer
     setClock(session.now)
     setShop(session.shop)
+    setProjects(session.projects)
     return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
   async function read() {
     const snapshot = await post<Snapshot>('state')
     setClock(snapshot.now)
     setShop(snapshot.shop)
+    setProjects(snapshot.projects)
     return snapshot
   }
   return {
@@ -53,8 +56,8 @@ function connection() {
         if (e instanceof Refused) throw e
         return post<State>('action', body)
       })
-      // The trade is already saved. A failed refresh only leaves older stock numbers on screen.
-      if (isTrade(command.action)) await read().catch(() => undefined)
+      // The action is already saved. A failed refresh only leaves older shared numbers on screen.
+      if (isTrade(command.action) || isBuild(command.action)) await read().catch(() => undefined)
       return next
     },
   }

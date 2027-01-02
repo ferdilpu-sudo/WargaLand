@@ -5,7 +5,7 @@ import { statuses, type Status } from '../home/garden.ts'
 import type { State } from '../home/state.ts'
 
 // Four stakes joined by string mark the chosen area until it is built.
-function marker({ box }: Kit, { x, z, w, d }: Area) {
+export function marker({ box }: Kit, { x, z, w, d }: Area) {
   const left = x - 6,
     back = z - 8
   for (const px of [left, left + w])

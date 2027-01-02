@@ -157,3 +157,7 @@ Kenyang, energi, kebersihan dan suasana hati turun saat bermain aktif. Pulihkan 
 ## Pak Harjo · Update 29
 
 Pak Harjo berpindah mengikuti jam kampung dan mengingat panen pertamamu. Ajak mengobrol atau jamu pada sore hari. [Catatan](docs/p1-29.md).
+
+## Teras · Update 30
+
+Jalankan migrasi setelah memperbarui. Pilih rencana teras, periksa biaya, lalu kerjakan sendiri atau serahkan tugas ke tukang. [Catatan](docs/p1-30.md).

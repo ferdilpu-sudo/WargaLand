@@ -8,8 +8,10 @@ export const stall = (db: D1Database) =>
 
 export const shopFrom = (rows: unknown[]) => rows[0] as Shop
 
-// The trigger names a full stall. Any other database error stays an error.
-export function refuseFull(e: unknown): never {
+// Triggers name what they refuse. Any other database error stays an error.
+export function refuse(e: unknown): never {
   if (e instanceof Error && e.message.includes('warung-penuh')) throw new Conflict(full)
+  if (e instanceof Error && e.message.includes('tugas-diambil'))
+    throw new Conflict('Tugas ini baru saja berubah. Periksa lagi.')
   throw e
 }
