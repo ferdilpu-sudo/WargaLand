@@ -1,4 +1,4 @@
-import { harvestWindow } from '../src/home/festival.ts'
+import { collected, harvestWindow } from '../src/home/festival.ts'
 import { realDay } from '../src/home/clock.ts'
 import { yardScore, medal } from '../src/home/contest.ts'
 import { ribbon } from '../src/view/ribbon.ts'
@@ -196,4 +196,23 @@ test('festival spends one cassava per season and keeps the ornament setting', ()
   assert.equal(second.festival?.count, 2)
   assert.equal(second.festival?.visible, false)
   assert.equal(join(second, 'show', next).festival?.visible, true)
+})
+
+test('Tejakula stories survive skipped seasons, legacy saves and annual repeats', () => {
+  const jan = harvestWindow(saturday).start
+  const legacy = { ...home, bag: 5, festival: { start: jan, count: 1, visible: false } }
+  assert.deepEqual(collected(undefined), [])
+  assert.deepEqual(collected(legacy.festival), [0])
+  const attend = (s: State, month: number) => {
+    const at = Date.UTC(2027, month, 2) / 1000
+    return apply(s, { action: 'festival', value: harvestWindow(at).start }, at)
+  }
+  const july = attend(legacy, 6)
+  assert.deepEqual(collected(july.festival), [0, 2])
+  const again = attend(july, 12)
+  assert.deepEqual(collected(again.festival), [0, 2])
+  assert.equal(again.festival?.count, 3)
+  const full = attend(attend(again, 15), 21)
+  assert.deepEqual(collected(full.festival), [0, 2, 1, 3])
+  assert.equal(full.festival?.visible, false)
 })

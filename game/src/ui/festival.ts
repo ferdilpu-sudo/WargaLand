@@ -1,3 +1,4 @@
+import { storyAlbum } from './stories.ts'
 import { now } from '../home/clock.ts'
 import { harvestWindow } from '../home/festival.ts'
 import type { State } from '../home/state.ts'
@@ -12,6 +13,7 @@ export function festivalCard(s: State) {
     Tas · ${s.bag} singkong.${s.job ? ' Selesaikan tugas bangunan dahulu.' : ''}</p>
     ${button('festival-join', 'Bagikan 1 singkong dari tas', '', !s.bag || !!s.job)}
     ${last ? `<p>Ikut ${last.count} musim</p>${ornament}` : ''}
+    ${storyAlbum(s)}
   </section>`
 }
 

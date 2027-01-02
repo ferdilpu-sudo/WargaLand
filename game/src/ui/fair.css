@@ -25,3 +25,13 @@
 }
 #contest button, #community button { margin-top: 8px; }
 #contest meter { width: 100%; }
+#stories {
+  margin-top: 14px;
+  border-radius: 10px;
+  padding: 12px;
+  background: #fff1ca;
+  color: #183f49;
+}
+#stories summary { cursor: pointer; padding-block: 8px; font-weight: 800; }
+#stories details { border-top: 1px solid #dabd82; }
+#stories p { color: inherit; line-height: 1.55; }

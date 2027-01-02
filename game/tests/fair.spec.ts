@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { click } from './click.ts'
 
-test('night market crosses opening, spends one sample and keeps the lantern', async ({ page }) => {
+async function openFestival(page: Page) {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.addInitScript(() => {
     Date.now = () => Date.parse('2027-01-02T17:59:00+08:00') + Number(localStorage.getItem('shift'))
@@ -16,9 +16,16 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
   await page.route('**/fair-test', r => r.fulfill({ path: 'offline/WargaLand-Pulang.html', contentType: 'text/html' }))
   await page.goto('/fair-test')
   await page.waitForSelector('canvas[data-avatar=ready]')
+}
+
+test('festival stories, market souvenirs and hall donations persist across reloads', async ({ page }) => {
+  await openFestival(page)
   const agenda = page.locator('nav [data-key=agenda]')
   await agenda.click()
   await expect(page.locator('#memories')).toHaveCount(0)
+  const stories = page.locator('#stories')
+  await expect(stories).toContainText('Cerita Tejakula · 0/4')
+  await expect(stories).not.toContainText('Keranjang dari pesisir')
   await click(page, 'festival-' + Date.parse('2027-01-01T00:00:00+08:00') / 1000)
   await expect(page.locator('#festival')).toContainText('Tas · 0 singkong')
   await click(page, 'festival-hide')
@@ -40,6 +47,10 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
   await expect(page.locator('#fair')).toContainText('Tas · 1 bungkus')
   await expect(join).toBeHidden()
   await expect(page.locator('#festival')).toContainText('Pasang daun emas')
+  await stories.getByText('Cerita Tejakula · 1/4').click()
+  await stories.getByText('Januari · Keranjang dari pesisir').click()
+  await expect(stories.getByText(/Pagi itu angin laut/)).toBeVisible()
+  await expect(stories).not.toContainText('Cap di bengkel')
   await expect(contest).toContainText('Rekor 3/6')
   await click(page, 'contest-hide')
   await expect(contest).toContainText('Pasang pita di pintu')
@@ -54,4 +65,7 @@ test('night market crosses opening, spends one sample and keeps the lantern', as
   await agenda.click()
   await expect(hall).toContainText('Kamu sudah membantu')
   await expect(page.locator('#fair')).toContainText('Tas · 0 bungkus')
+  await page.evaluate(() => localStorage.setItem('shift', String(8 * 86400000)))
+  await expect(page.locator('#festival [data-time]')).toContainText('Buka dalam')
+  await expect(stories).toContainText('Januari · Keranjang dari pesisir')
 })

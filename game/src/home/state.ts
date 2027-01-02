@@ -103,7 +103,7 @@ export type State = {
   materials?: { ubin: number; tiang: number; panel: number }
   savedTerrace?: TerraceStyle
   community?: { start: number; task: 'sweep' | 'food'; count: number; points: number }
-  festival?: { start: number; count: number; visible: boolean }
+  festival?: { stories?: number[]; start: number; count: number; visible: boolean }
   contest?: { start: number; score: number; best: number; visible: boolean }
   fair?: { shared?: boolean; start: number; count: number; lantern: 'sunset' | 'sea' | 'off' }
   celebration?: { guest: 'harjo' | 'sari'; dish: 'cassava' | 'chips'; at: number; avatar: Adult; style: TerraceStyle }

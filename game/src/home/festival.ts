@@ -11,6 +11,12 @@ export function harvestWindow(at: number) {
   return { start, end, open: at < end, next: first(quarter + 1), quarter }
 }
 
+// Update 30 stored the last season, but no individual story unlocks.
+export function collected(last: State['festival']): number[] {
+  if (!last) return []
+  return last.stories ?? [harvestWindow(last.start).quarter]
+}
+
 export function festival(s: State, value: unknown, at: number) {
   const last = s.festival
   if (value === 'show' || value === 'hide') {
@@ -18,11 +24,12 @@ export function festival(s: State, value: unknown, at: number) {
     last.visible = value === 'show'
     return
   }
-  const { start, open } = harvestWindow(at)
+  const { start, open, quarter } = harvestWindow(at)
   check(open && value === start, 'Periksa jadwal festival panen.')
   check(!last || last.start < start, 'Sudah ikut musim ini.')
   check(!s.job, 'Selesaikan tugas bangunanmu dulu.')
   check(s.bag >= 1, 'Perlu satu singkong di tas.')
   s.bag--
-  s.festival = { start, count: (last?.count ?? 0) + 1, visible: last?.visible ?? true }
+  const stories = [...new Set([...collected(last), quarter])]
+  s.festival = { stories, start, count: (last?.count ?? 0) + 1, visible: last?.visible ?? true }
 }

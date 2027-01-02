@@ -289,3 +289,7 @@ Buka **Agenda → Buku Warga → Kerja bakti balai** atau datangi balai saat pas
 ## P2 · Update 30 · Festival panen Tejakula
 
 Buka **Agenda → Buku Warga → Festival panen Tejakula**. Bagikan satu singkong dari tas untuk membuka hiasan daun emas di papan rumah. [Jadwal dan aturan](docs/p2-30.md).
+
+## P2 · Update 31 · Cerita Tejakula
+
+Di **Buku Warga → Festival panen Tejakula → Cerita Tejakula**, baca ulang kisah yang kamu buka saat ikut festival. Ada empat kisah yang kembali setiap tahun. [Panduan koleksi](docs/p2-31.md).
