@@ -60,7 +60,8 @@ export type State = {
   garden?: Bed[]
   // Cassava sold to the stall, the reserved order and the number of orders delivered.
   supplied?: number
-  order?: { quantity: number; due: number }
+  order?: { quantity: number; due: number; unit?: number }
+  lastTrade?: { action: string; quantity: number; unit: number; at: number }
   orders?: number
   needs?: Needs
   // Server time when the current rest is complete.
@@ -76,7 +77,8 @@ export type State = {
   helped?: { day: number; count: number; plots: number[] }
 }
 // Shared stock at a server time, plus what every open order has reserved.
-export type Shop = { stock: number; at: number; reserved: number }
+export type Quote = { token: string; expires: number; reference: number; current: number; previous: number; closes: number; spent: number; backup: number }
+export type Shop = { stock: number; at: number; reserved: number; quote?: Quote }
 export function start(): State {
   return {
     avatar: 'female',

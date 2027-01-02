@@ -44,8 +44,10 @@ async function route(req: Request, env: Env, device: string, writer: string) {
   const mode = registration(env.REGISTRATION)
   const auth = { account: await accountOf(db, device), writer }
   switch (new URL(req.url).pathname) {
-    case '/api/state':
-      return json({ state: await current(db, auth), ...(await village(db, auth.account, mode)) })
+    case '/api/state': {
+      const renew = new URL(req.url).searchParams.get('offer') === 'new'
+      return json({ state: await current(db, auth), ...(await village(db, auth.account, mode, renew)) })
+    }
     case '/api/action':
       return json(await execute(db, auth, await command(req), mode))
     case '/api/pair':

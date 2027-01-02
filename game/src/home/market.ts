@@ -25,3 +25,13 @@ export function chips(unit: number, cassava = price) {
   const net = gross - fee
   return { cost, gross, fee, net, profit: net - cost }
 }
+
+// The cooperative and the buyer round each unit before quoting a total.
+export function rates(reference: number) {
+  const sell = Math.round((reference * 90) / 100)
+  return {
+    sell,
+    buy: Math.round((reference * 110) / 100),
+    backup: Math.min(sell, Math.round((price * 70) / 100)),
+  }
+}

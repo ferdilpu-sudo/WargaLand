@@ -1,3 +1,4 @@
+import { rates } from './market.ts'
 import { check, integer } from './plan.ts'
 import { price, type Shop, type State } from './state.ts'
 
@@ -19,37 +20,58 @@ export function settle({ stock, at, reserved }: Shop, time: number): Shop {
 }
 export function stall(time: number) {
   const { stock, reserved } = settle(shop, time)
-  return { stock, reserved, room: Math.max(0, capacity - stock - reserved) }
+  const quota = capacity - (shop.quote?.spent ?? 0) - reserved
+  return {
+    stock,
+    reserved,
+    quota,
+    quote: shop.quote,
+    room: Math.max(0, Math.min(quota, capacity - stock - reserved)),
+  }
 }
 
 export const activeOrder = (s: State, at: number) => (s.order && s.order.due > at ? s.order : undefined)
 // Selling the whole first basket earns an order at once. Others earn it with their first sale here.
 export const trusted = (s: State) => s.firstHarvest?.sold === 6 || !!s.supplied
 
-const trades = ['supply', 'accept', 'deliver', 'release']
+const trades = ['supply', 'accept', 'deliver', 'release', 'buy', 'backup']
 export const isTrade = (action: string) => trades.includes(action)
 
-export function trade(s: State, action: string, value: unknown, at: number) {
+export function trade(s: State, action: string, value: unknown, at: number, reference?: number) {
   const order = activeOrder(s, at)
+  const unit = reference === undefined ? price : rates(reference).sell
   if (action === 'accept') {
     check(!order, 'Selesaikan pesananmu dulu.')
     check(trusted(s), 'Jual singkong ke Bu Sari dulu.')
-    s.order = { quantity: orderSize, due: at + orderTime }
+    s.order = { quantity: orderSize, due: at + orderTime, unit }
     return
   }
-  if (action === 'supply') return pay(s, integer(value, s.bag, 1))
+  if (action === 'buy' || action === 'backup') {
+    check(reference !== undefined)
+    const prices = rates(reference)
+    return exchange(s, action, 1, prices[action], at)
+  }
+  if (action === 'supply') return exchange(s, action, integer(value, s.bag, 1), unit, at)
   check(order, 'Pesanan sudah berakhir.')
   delete s.order
   if (action === 'release') return
-  check(s.bag >= order.quantity, 'Singkong di tas belum cukup.')
-  pay(s, order.quantity)
+  exchange(s, action, order.quantity, order.unit ?? price, at)
   s.orders = (s.orders ?? 0) + 1
 }
 
-function pay(s: State, quantity: number) {
-  s.bag -= quantity
-  s.balance += quantity * price
-  s.supplied = (s.supplied ?? 0) + quantity
+function exchange(s: State, action: string, quantity: number, unit: number, at: number) {
+  const total = quantity * unit
+  if (action === 'buy') {
+    check(s.balance >= total, 'Saldo belum cukup. Bantuan gratis tersedia di balai.')
+    s.balance -= total
+    s.bag += quantity
+  } else {
+    check(s.bag >= quantity, 'Singkong di tas belum cukup.')
+    s.bag -= quantity
+    s.balance += total
+    if (action !== 'backup') s.supplied = (s.supplied ?? 0) + quantity
+  }
+  s.lastTrade = { action, quantity, unit, at }
 }
 
 // The same rule as the database trigger, for the offline edition with one resident.

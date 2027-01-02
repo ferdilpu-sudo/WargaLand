@@ -1,3 +1,4 @@
+import { refreshMarket, offer, terms } from './market.ts'
 import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
@@ -46,11 +47,13 @@ export async function current(db: D1Database, { account, writer }: Credentials):
   check(record, 'Sesi lain aktif. Muat ulang untuk mengambil alih.')
   return JSON.parse(record)
 }
-export async function village(db: D1Database, account: string, mode: Registration) {
-  const [addresses, reserved, shop, works] = await db.batch<Reservation>([
+export async function village(db: D1Database, account: string, mode: Registration, renew = false) {
+  await refreshMarket(db)
+  const [addresses, reserved, , shop, works] = await db.batch<Reservation>([
     db.prepare(plots),
     reservations(db),
-    stall(db),
+    offer(db, account, renew),
+    stall(db, account),
     visibleWorks(db, account),
   ])
   const taken = addresses.results.map((r) => r.plot)
@@ -80,7 +83,8 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
   if (prior) return prior
   check(version === state.version, 'Progres berubah. Periksa lagi.')
   const project = await readProject(db, account, projectPlot(state, req))
-  const next = apply(state, { action, value }, now(), project)
+  const deal = await terms(db, account, req)
+  const next = apply(state, { action, value: deal.value }, now(), project, deal.reference)
   const updated = await db
     .prepare(
       `UPDATE residents SET state=?4,version=version+1,plot=?1,request_id=?5,command=?6

@@ -67,8 +67,13 @@ function setup() {
       const auth = { account, writer }
       return {
         auth,
-        send: (action: string, value: unknown, version: number, id: string = randomUUID()) =>
-          execute(db, auth, { action, value, version, id }, 'open'),
+        send: async(action: string, value: unknown, version: number, id: string = randomUUID()) => {
+          if(['accept','supply'].includes(action)){
+            const {shop}=await village(db,account,'open')
+            value={token:shop.quote!.token,quantity:value}
+          }
+          return execute(db, auth, { action, value, version, id }, 'open')
+        },
       }
     },
   }
@@ -92,7 +97,7 @@ test('the shared stall never takes more than it can hold, and refuses without pa
   await assert.rejects(bimo.send('accept', null, 2), /penuh/)
   await assert.rejects(bimo.send('supply', 1, 2), /penuh/)
   const done = await ayu.send('deliver', null, reserved.version)
-  assert.equal(done.balance, 20000)
+  assert.equal(done.balance, 18000)
   const { shop } = await village(db, 'warga1', 'open')
   assert.deepEqual([shop.stock, shop.reserved], [30, 0])
 })

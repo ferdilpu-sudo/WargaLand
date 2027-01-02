@@ -1,15 +1,30 @@
+import { expired } from './market.ts'
 import { Conflict } from '../home/plan.ts'
 import type { Shop } from '../home/state.ts'
 import { full } from '../home/warung.ts'
 
-export const stall = (db: D1Database) =>
-  db.prepare(`SELECT stock,at,(SELECT COALESCE(SUM(json_extract(state,'$.order.quantity')),0) FROM residents
- WHERE plot IS NOT NULL AND json_extract(state,'$.order.due')>unixepoch()) AS reserved FROM warung`)
+export const stall = (db: D1Database, account = '') =>
+  db
+    .prepare(
+      `SELECT stock,at,
+ (SELECT COALESCE(SUM(qty),0) FROM open_orders WHERE due>unixepoch()) AS reserved,
+ q.token,q.expires,q.reference,m.reference AS current,m.previous,m.closes,m.spent,m.backup
+ FROM warung CROSS JOIN cassava_market m LEFT JOIN stall_quotes q ON q.account=?`,
+    )
+    .bind(account)
 
-export const shopFrom = (rows: unknown[]) => rows[0] as Shop
+export function shopFrom(rows: unknown[]): Shop {
+  const { stock, at, reserved, ...quote } = rows[0] as Shop & NonNullable<Shop['quote']>
+  return { stock, at, reserved, quote: quote.token ? quote : undefined }
+}
 
 // Triggers name what they refuse. Any other database error stays an error.
 export function refuse(e: unknown): never {
+  if (e instanceof Error && e.message.includes('market-expired')) throw new Conflict(expired)
+  if (e instanceof Error && e.message.includes('market-empty'))
+    throw new Conflict('Stok koperasi habis. Coba bantuan di balai.')
+  if (e instanceof Error && e.message.includes('market-budget'))
+    throw new Conflict('Kuota berubah. Periksa lagi penawaran.')
   if (e instanceof Error && e.message.includes('warung-penuh')) throw new Conflict(full)
   if (e instanceof Error && e.message.includes('tugas-diambil'))
     throw new Conflict('Tugas ini baru saja berubah. Periksa lagi.')

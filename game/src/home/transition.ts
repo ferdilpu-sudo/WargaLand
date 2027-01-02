@@ -59,7 +59,7 @@ function build(s: State, action: string, value: unknown) {
       break
   }
 }
-function live(s: State, action: string, value: unknown, at: number, project?: Project) {
+function live(s: State, action: string, value: unknown, at: number, project?: Project, reference?: number) {
   passTime(s, at)
   if (isBuild(action)) {
     delete s.resting
@@ -73,13 +73,19 @@ function live(s: State, action: string, value: unknown, at: number, project?: Pr
     // A full garden is one muddy job. One bed is a sixth of it.
     labor(s, action, { heavy: action === 'till', mud: action === 'water' ? 0 : beds * 2, together: true }, at)
   } else if (isTrade(action)) {
-    trade(s, action, value, at)
+    trade(s, action, value, at, reference)
     if (action === 'deliver') labor(s, action, {}, at)
   } else if (isVisit(action)) visit(s, action, at)
   else if (isCare(action)) care(s, action, value, at)
   else inventory(s, action, value)
 }
-export function apply(prev: State, { action, value }: Command, at = now(), project?: Project): State {
+export function apply(
+  prev: State,
+  { action, value }: Command,
+  at = now(),
+  project?: Project,
+  reference?: number,
+): State {
   const s = structuredClone(prev)
   if (action === 'avatar') {
     check(value === 'female' || value === 'male')
@@ -117,7 +123,7 @@ export function apply(prev: State, { action, value }: Command, at = now(), proje
         inventory(s, action, value)
         break
       case 'home':
-        live(s, action, value, at, project)
+        live(s, action, value, at, project, reference)
         break
       default:
         build(s, action, value)
