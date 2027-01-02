@@ -217,3 +217,7 @@ Di **Agenda → Buku Warga**, pilih satu tujuan usaha. Ganti atau lepas fokus ka
 ## P2 · Update 12 · Keahlian Berdagang dan Memasak
 
 Terapkan migrasi 0010 setelah 0009. Di **Agenda → Buku Warga**, periksa tingkat, XP dan jarak ke tingkat berikutnya. [Aturan XP](docs/p2-12.md).
+
+## P2 · Update 13 · Bertani dan pola tanam
+
+Tanam, siram dan panen untuk meningkatkan keahlian Bertani di Buku Warga. Pada tingkat 2, buka **Kebun → Simpan pola petak terisi**. Setelah panen, gunakan pola untuk menanam kembali hanya di petak kosong yang tersimpan. [Panduan Bertani](docs/p2-13.md).

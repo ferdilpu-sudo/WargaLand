@@ -14,9 +14,11 @@ export function skills(s: State) {
   return `<section id="skills" aria-label="Keahlian">
     ${meter('Berdagang', s.xp?.trading)}
     ${meter('Memasak', s.xp?.cooking)}
+    ${meter('Bertani', s.xp?.farming)}
     <details><summary>Cara mendapat XP</summary>
     <p>Aktif +${rewards.active} XP · Agenda +${rewards.scheduled} XP per tugas selesai.</p>
     <p>Berdagang · Antar pesanan Bu Sari atau jual keripik ke pembeli baru. Titipan otomatis memberi XP Agenda setelah dibeli.</p>
-    <p>Memasak · Masak singkong langsung atau selesaikan produksi keripik di Agenda.</p></details>
+    <p>Memasak · Masak singkong langsung atau selesaikan produksi keripik di Agenda.</p>
+    <p>Bertani · Tanam, siram atau panen. Tindakan massal dihitung sekali. Tiap tugas siram di Agenda yang berhasil memberi 3 XP. Tingkat 2 membuka pola tanam.</p></details>
   </section>`
 }

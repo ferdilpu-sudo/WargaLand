@@ -4,7 +4,7 @@ import { busy, isKitchen, kitchen, settleAgenda } from './kitchen.ts'
 import { scheduleWater, stopWater } from './schedule.ts'
 import { check, integer, validate } from './plan.ts'
 import { harvest } from './harvest.ts'
-import { isGarden, tend } from './garden.ts'
+import { isGarden, tend, savePattern } from './garden.ts'
 import { care, isCare, labor, passTime } from './needs.ts'
 import { isVisit, visit } from './harjo.ts'
 import { isTrade, trade } from './warung.ts'
@@ -67,8 +67,11 @@ function live(s: State, action: string, value: unknown, at: number, project?: Pr
   if (action === 'focus') return chooseInterest(s, value)
   if (isTable(action)) return tradeChips(s, action, value, at)
   if (isKitchen(action)) return kitchen(s, action, at, value, reference)
-  if (action === 'scheduleWater') check(!busy(s), 'Tunggu produksi selesai.')
-  if (action === 'scheduleWater') return scheduleWater(s, value, at)
+  if (action === 'savePattern') return savePattern(s)
+  if (action === 'scheduleWater') {
+    check(!busy(s), 'Tunggu produksi selesai.')
+    return scheduleWater(s, value, at)
+  }
   if (action === 'stopWater') return stopWater(s)
   passTime(s, at)
   if (isBuild(action)) {

@@ -1,3 +1,4 @@
+import { practice } from './skills.ts'
 import { check, integer } from './plan.ts'
 import type { State } from './state.ts'
 
@@ -18,6 +19,7 @@ export function settleWater(s: State, at: number) {
     else {
       bed.watered = true
       task.result = 'watered'
+      practice(s, 'farming', 'scheduled')
     }
   }
   return s

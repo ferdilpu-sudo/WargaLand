@@ -54,7 +54,8 @@ export type State = {
   bag: number
   chest: number
   lastConsignment?: { ticket: number; unit: number; cassava: number; returned?: number }
-  xp?: { trading?: number; cooking?: number }
+  plantingPattern?: number[]
+  xp?: { trading?: number; cooking?: number; farming?: number }
   interest?: 'stall' | 'kitchen' | 'customers'
   homeStall?: boolean
   listing?: Listing

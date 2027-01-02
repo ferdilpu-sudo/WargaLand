@@ -40,3 +40,31 @@ test('active garden contract awards trading XP only on delivery', () => {
   assert.deepEqual(paid.xp, { trading: 10 })
   assert.throws(() => apply(paid, { action: 'deliver' }, 102))
 })
+
+test('bulk garden work earns once, stored pattern fills only empty beds and is level gated', () => {
+  const act = (s: State, action: string, value: unknown = null) => apply(s, { action, value }, 2000)
+  const s = { ...home(), garden: [null, null, null], xp: { farming: 30 } }
+  const planted = act(s, 'plant', 0)
+  assert.throws(() => act(planted, 'savePattern'))
+  const second = act(planted, 'plant', 2)
+  const saved = act(second, 'savePattern', [1])
+  assert.deepEqual(saved.plantingPattern, [0, 2])
+  assert.equal(saved.xp?.farming, 50)
+  assert.throws(() => act(saved, 'plant', 'pattern'))
+  const watered = act(saved, 'water')
+  assert.equal(watered.xp?.farming, 60)
+  const harvest = apply(watered, { action: 'harvest', value: 2 }, 4000)
+  const next = apply(harvest, { action: 'plant', value: 'pattern' }, 4001)
+  assert.deepEqual(next.garden, [{ planted: 2000, watered: true }, null, { planted: 4001, watered: false }])
+  assert.equal(next.xp?.farming, 80)
+})
+
+test('only completed water tasks earn XP across skipped, cancelled and replayed settlement', () => {
+  const garden = [0, 1, 2].map(() => ({ planted: 1, watered: false }))
+  const plan = apply({ ...home(), garden }, { action: 'scheduleWater', value: [0, 1, 2] }, 100)
+  const manual = apply(plan, { action: 'water', value: 0 }, 200)
+  const stop = apply(manual, { action: 'stopWater' }, 701)
+  assert.equal(settleAgenda(stop, 2000).xp?.farming, 13)
+  assert.equal(settleAgenda(stop, 3000).xp?.farming, 13)
+  assert.equal(settleAgenda(plan, 3000).xp?.farming, 9)
+})

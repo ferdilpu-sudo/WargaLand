@@ -28,11 +28,13 @@ function numbered(key: string, state: State): Command | undefined {
   if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
 }
 export function actionFor(key: string, state: State, plot: number): Command | undefined {
+  if (key === 'plantPattern') return { action: 'plant', value: 'pattern' }
   if (key === 'scheduleWater') return { action: key, value: waterSelection() }
   if (key === 'split') return { action: 'split', value: splitValue(state.bag) }
   if (key === 'placeOne')
     return { action: state.stage === 'foundation' ? 'mark' : 'panel', value: state.placed ?? 0 }
   const actions: Record<string, unknown> = {
+    savePattern: null,
     acceptKitchen: null,
     releaseKitchen: null,
     deliverKitchen: null,

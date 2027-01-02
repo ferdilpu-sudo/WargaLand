@@ -187,3 +187,23 @@ test('Buku Warga remembers a private focus and credits an order completed while 
   await click(page, 'focus-clear')
   await expect(page.locator('#book strong')).toHaveCount(0)
 })
+
+test('farming level two saves a planting pattern across reload', async ({ page }) => {
+  await settle(page, 13)
+  seed(`UPDATE residents SET state=json_set(state,'$.xp',json('{"farming":40}'),
+    '$.garden',json('[{"planted":1,"watered":true},null,null,null,null,null]')) WHERE plot=14`)
+  await reload(page)
+  await click(page, 'garden')
+  await click(page, 'plant2')
+  await click(page, 'savePattern')
+  await click(page, 'harvest0')
+  await reload(page)
+  await click(page, 'garden')
+  await expect(page.locator('#pattern')).toContainText('Petak tersimpan · 1, 3')
+  await click(page, 'plantPattern')
+  await expect(page.locator('[data-key=plantPattern]')).toBeDisabled()
+  await page.locator('nav [data-key=agenda]').click()
+  const skill = page.locator('#skills .skill').filter({ hasText: 'Bertani' })
+  await expect(skill).toContainText('Tingkat 2')
+  await expect(skill).toContainText('70 XP')
+})
