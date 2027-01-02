@@ -1,5 +1,6 @@
 import { splitValue } from './harvest.ts'
 import { isGarden } from '../home/garden.ts'
+import { isCare } from '../home/needs.ts'
 import { isTrade, stall } from '../home/warung.ts'
 import { now } from '../home/clock.ts'
 import type { State, Command } from '../home/state.ts'
@@ -22,6 +23,10 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     deposit: 1,
     withdraw: 1,
     till: null,
+    cook: null,
+    rest: null,
+    wake: null,
+    wash: null,
     accept: null,
     deliver: null,
     release: null,
@@ -30,6 +35,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
   if (Object.hasOwn(actions, key)) return { action: key, value: actions[key] }
   const bed = /^(plant|water|harvest)(\d|All)$/.exec(key)
   if (bed) return { action: bed[1], value: bed[2] === 'All' ? null : Number(bed[2]) }
+  if (key.startsWith('aid-')) return { action: 'aid', value: key.slice(4) }
   if (key === 'supplyOne') return { action: 'supply', value: 1 }
   if (key === 'withdrawAll') return { action: 'withdraw', value: state.chest }
   if (key === 'four') return { action: 'sell', value: 4 }
@@ -40,5 +46,6 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 // Gardening and trading continue on the same screen.
 export function screenAfter(action: string, screen: string) {
   if (isGarden(action)) return 'garden'
+  if (isCare(action)) return 'needs'
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'
 }

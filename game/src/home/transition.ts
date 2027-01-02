@@ -1,6 +1,7 @@
 import { check, integer, validate } from './plan.ts'
 import { harvest } from './harvest.ts'
 import { isGarden, tend } from './garden.ts'
+import { care, isCare, labor, passTime } from './needs.ts'
 import { isTrade, trade } from './warung.ts'
 import { now } from './clock.ts'
 import type { State, Command } from './state.ts'
@@ -57,8 +58,16 @@ function build(s: State, action: string, value: unknown) {
   }
 }
 function live(s: State, action: string, value: unknown, at: number) {
-  if (isGarden(action)) tend(s, action, value, at)
-  else if (isTrade(action)) trade(s, action, value, at)
+  passTime(s, at)
+  if (action !== 'wake') delete s.resting
+  if (isGarden(action)) {
+    const beds = tend(s, action, value, at)
+    // A full garden is one muddy job. One bed is a sixth of it.
+    labor(s, action, { heavy: action === 'till', mud: action === 'water' ? 0 : beds * 2, together: true }, at)
+  } else if (isTrade(action)) {
+    trade(s, action, value, at)
+    if (action === 'deliver') labor(s, action, {}, at)
+  } else if (isCare(action)) care(s, action, value, at)
   else inventory(s, action, value)
 }
 export function apply(prev: State, { action, value }: Command, at = now()): State {

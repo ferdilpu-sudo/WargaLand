@@ -1,5 +1,5 @@
 import { notify, savedMessage, stopped } from './ui/notice.ts'
-import { bindPanel } from './ui/bindings.ts'
+import { bindPanel, listen } from './ui/bindings.ts'
 import { actionFor, screenAfter } from './ui/actions.ts'
 import { nextFixture, targets, type Fixture } from './home/objects.ts'
 import { walkButtons } from './ui/walk.ts'
@@ -218,14 +218,7 @@ const unbindWalk = walkButtons({
   commit: () => view.path.commit(canPreview() ? view.player() : undefined),
 })
 const stop = controls(canvas, view, dispatch, canPreview)
-document.addEventListener('click', (e) => {
-  const key = (e.target as Element).closest('button')?.dataset.key
-  if (key) dispatch(key)
-})
-document.addEventListener('change', (e) => {
-  const select = e.target as HTMLSelectElement
-  if (select.dataset.select) dispatch(select.dataset.select, undefined, Number(select.value))
-})
+listen(dispatch)
 window.addEventListener('online', () => {
   if (screen !== 'live') void load()
 })
@@ -266,7 +259,7 @@ function navigate(key: string) {
     passDoor()
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
     // Neighbours share the stock.
     if (key === 'warung') void load()

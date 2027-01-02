@@ -16,6 +16,17 @@ export type Stage = (typeof stages)[number]
 export type Adult = 'female' | 'male'
 // Planting time in server seconds. An empty bed is null.
 export type Bed = { planted: number; watered: boolean } | null
+// Four conditions from 0 to 100, the last active time and the current run of identical work.
+export type Needs = {
+  fed: number
+  energy: number
+  clean: number
+  mood: number
+  at: number
+  job?: string
+  streak?: number
+  worked?: number
+}
 export type State = {
   avatar?: Adult
   version: number
@@ -37,6 +48,9 @@ export type State = {
   supplied?: number
   order?: { quantity: number; due: number }
   orders?: number
+  needs?: Needs
+  // Server time when the current rest is complete.
+  resting?: number
 }
 // Shared stock at a server time, plus what every open order has reserved.
 export type Shop = { stock: number; at: number; reserved: number }

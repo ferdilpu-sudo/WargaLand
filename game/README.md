@@ -149,3 +149,7 @@ P1 dimulai. Semua pemain berbagi jam kampung, satu hari 30 menit nyata. Setelah 
 ## Warung Bu Sari · Update 27
 
 Jalankan migrasi setelah memperbarui. Jual hasil kebun atau antar pesanan lima singkong lewat **Warung Bu Sari** di layar Rumah. Stok warung dipakai bersama satu kampung. [Catatan](docs/p1-27.md).
+
+## Kondisi · Update 28
+
+Kenyang, energi, kebersihan dan suasana hati turun saat bermain aktif. Pulihkan lewat **Kondisi** di layar Rumah. Balai selalu gratis. [Catatan](docs/p1-28.md).

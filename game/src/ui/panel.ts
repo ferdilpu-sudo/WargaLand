@@ -4,6 +4,8 @@ import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
 import { button, icon } from './button.ts'
 import { gardenEntry, gardenPanel } from './garden.ts'
+import { needsEntry, needsPanel } from './needs.ts'
+import { startCountdown } from './countdown.ts'
 import { warungEntry, warungPanel } from './warung.ts'
 import { objectPanel, storage } from './objects.ts'
 import { devicesPanel, linkForm } from './devices.ts'
@@ -39,12 +41,13 @@ import {
   Hammer,
   CloudCheck,
   Store,
+  Heart,
 } from 'lucide'
 import { address, price, type Entry, type State } from '../home/state.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'tour' | 'live'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -151,6 +154,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
         gardenEntry(s) +
         warungEntry(s) +
+        needsEntry(s) +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')
       )
@@ -158,16 +162,19 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
       return project(s)
   }
 }
+// Screens that depend only on the resident.
+const places: Partial<Record<Screen, (s: State) => string>> = {
+  chest: storage,
+  garden: gardenPanel,
+  warung: warungPanel,
+  needs: needsPanel,
+}
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
+  const place = places[screen]
+  if (place) return place(s)
   switch (screen) {
     case 'bag':
       return storage(s) + receipt(s) + avatarChoice(s) + devicesPanel(s, online)
-    case 'chest':
-      return storage(s)
-    case 'garden':
-      return gardenPanel(s)
-    case 'warung':
-      return warungPanel(s)
     case 'review':
       return review
     case 'agenda':
@@ -199,7 +206,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
     case 'house':
       return tutorial(s, p, id, occupied, online, entry)
     default:
-      return objectPanel(screen, s)
+      return objectPanel(screen as Parameters<typeof objectPanel>[0], s)
   }
 }
 export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online = false, inside = false, entry: Entry = 'open') {
@@ -224,6 +231,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
     root.querySelector(':scope > button')?.insertAdjacentHTML('beforebegin', button('approach', 'Dekati ' + name))
   }
   bindSplit(root, s)
+  startCountdown()
   if (screen === 'bag') preferences(root)
   for (const el of document.querySelectorAll('nav button'))
     el.classList.toggle('active', el.getAttribute('data-key') === screen)
@@ -253,6 +261,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
       Hammer,
       CloudCheck,
       Store,
+      Heart,
     },
   })
   finish()

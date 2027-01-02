@@ -1,5 +1,6 @@
 import { address, type State } from '../home/state.ts'
 import type { Fixture } from '../home/objects.ts'
+import { restButton } from './needs.ts'
 import { button } from './button.ts'
 
 export function storage(s: State) {
@@ -24,6 +25,7 @@ export function objectPanel(id: Exclude<Fixture, 'chest' | 'garden'>, s: State) 
         '<h1>Kasur</h1>' +
         (s.spawn
           ? '<p>Titik pulang aktif. Kamu akan kembali ke sisi kasur saat masuk lagi.</p>' +
+            (s.stage === 'home' ? restButton(s) : '') +
             button('return', 'Pulang ke kasur', 'primary')
           : button('spawn', 'Tetapkan titik pulang', 'primary')) +
         back
