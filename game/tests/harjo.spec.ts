@@ -83,6 +83,9 @@ test('daily invitation in Buku Warga follows friendship and survives reload', as
   await click(page, 'harjo')
   await click(page, 'host')
   await expect(page.locator('#invite-time')).toContainText('waktu perangkat')
+  await page.locator('nav [data-key=agenda]').click()
+  await expect(page.locator('#resume')).toContainText('Pak Harjo mengajakmu makan hari ini')
+  await page.locator('#resume button').click()
   await click(page, 'dine')
   await expect(page.locator('[data-key=dine]')).toBeDisabled()
   await page.reload()
@@ -90,6 +93,7 @@ test('daily invitation in Buku Warga follows friendship and survives reload', as
   await page.locator('nav [data-key=agenda]').click()
   await expect(page.locator('#friend-card')).toContainText('Pak Harjo · Teman')
   await expect(page.locator('#invite-time')).toContainText('Sudah makan bersama')
+  await expect(page.locator('#resume')).not.toContainText('mengajakmu makan')
   await expect(page.locator('#invitation')).toContainText('Kenangan')
 })
 

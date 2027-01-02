@@ -1,3 +1,4 @@
+import { resumeCard } from './resume.ts'
 import { memoryBoard } from './memories.ts'
 import { fairCard } from './fair.ts'
 import { friendCard } from './calendar.ts'
@@ -13,7 +14,7 @@ import { button } from './button.ts'
 export function book(s: State, online = true) {
   if (!online) {
     const card = fairCard(s) + (s.stage === 'home' ? friendCard(s) : '')
-    return card ? `<section id="book"><h2>Buku Warga</h2>${card}</section>` : ''
+    return card ? `<section id="book"><h2>Buku Warga</h2>${resumeCard(s)}${card}</section>` : ''
   }
   const site = construction(s)
   if (s.stage !== 'home') return site ? `<section id="book"><h2>Buku Warga</h2>${site}${skills(s)}</section>` : ''
@@ -32,6 +33,6 @@ export function book(s: State, online = true) {
       (active.done ? '' : '<p>' + advice(s, now()) + '</p>' + button('warung', 'Ke Warung Bu Sari')) +
       button('focus-clear', 'Lepas fokus', 'link')
     : '<p>Pilih satu tujuan usaha. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
-  return `<section id="book"><h2>Buku Warga</h2>${timer}${summary}${fairCard(s, true)}${memoryBoard(s)}
+  return `<section id="book"><h2>Buku Warga</h2>${resumeCard(s)}${timer}${summary}${fairCard(s, true)}${memoryBoard(s)}
     <details><summary>${active ? 'Ganti' : 'Pilih'} tujuan usaha</summary>${choices.join('')}</details>${friendCard(s)}${site}${skills(s)}${album(s)}</section>`
 }

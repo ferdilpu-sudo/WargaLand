@@ -54,3 +54,15 @@
 }
 #story-dates span { display: block; }
 #stories summary { min-height: 44px; }
+
+#resume {
+  padding: 0.8rem;
+  background: #eef6e6;
+  border-radius: 12px;
+  color: #254428;
+}
+#resume ul {
+  padding-inline-start: 1.2rem;
+  line-height: 1.5;
+  margin: 0.5rem 0;
+}

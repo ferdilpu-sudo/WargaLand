@@ -297,3 +297,7 @@ Di **Buku Warga → Festival panen Tejakula → Cerita Tejakula**, baca ulang ki
 ## P2 · Update 32 · Kalender cerita
 
 Di **Agenda → Buku Warga → Festival panen Tejakula → Cerita Tejakula**, lihat kesempatan terdekat untuk membuka cerita yang belum terkumpul. [Panduan kalender](docs/p2-32.md).
+
+## P2 · Update 33 · Hari ini di Tejakula
+
+Setelah menetap, buka **Agenda → Buku Warga** untuk melihat hasil siap ambil, acara yang berlangsung, dan undangan makan. Satu tombol mengantar ke kegiatan yang tersedia. [Panduan ringkasan](docs/p2-33.md).

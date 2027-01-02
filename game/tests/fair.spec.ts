@@ -86,3 +86,18 @@ test('story calendar uses device dates and refreshes without reopening the book'
   await expect(page.locator('#stories')).not.toContainText('Keranjang dari pesisir')
   await page.close()
 })
+
+test('return summary refreshes village news and links to the ripe garden', async ({ page }) => {
+  await openFestival(page)
+  await page.locator('nav [data-key=agenda]').click()
+  const card = page.locator('#resume')
+  await expect(card.locator('li')).toHaveText(['3 petak siap panen', 'Festival panen berlangsung'])
+  await page.evaluate(() => localStorage.setItem('shift', '60000'))
+  await expect(card).toContainText('Pasar malam buka')
+  await page.evaluate(() => localStorage.setItem('shift', String(9 * 86400000)))
+  await expect(card).toContainText('sedang tutup')
+  await expect(card.getByRole('button')).toHaveCount(1)
+  await card.getByRole('button').click()
+  await expect(page.locator('main h1')).toHaveText('Kebun singkong')
+  await page.close()
+})
