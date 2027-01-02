@@ -20,6 +20,9 @@ export function notify(text: string) {
 }
 
 export function savedMessage(action: string, state: State) {
+  if (action === 'buyOil') return '1 minyak masuk dapur'
+  if (action === 'makeChips') return 'Bahan disisihkan · Produksi terjadwal'
+  if (action === 'stopChips') return 'Bahan dikembalikan'
   if (action === 'scheduleWater') return 'Jadwal disimpan · Kamu boleh keluar sekarang'
   if (action === 'stopWater') return 'Sisa jadwal dibatalkan'
   if (['split', 'sell', 'store', 'feast'].includes(action) && state.firstHarvest)

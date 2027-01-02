@@ -1,4 +1,4 @@
-import { nextWater } from './home/schedule.ts'
+import { nextDue } from './home/kitchen.ts'
 import { notify, savedMessage, stopped } from './ui/notice.ts'
 import { bindPanel, listen } from './ui/bindings.ts'
 import { actionFor, screenAfter } from './ui/actions.ts'
@@ -230,13 +230,13 @@ window.addEventListener('pagehide', (e) => {
     view.dispose()
   }
 })
-function waterDue() {
-  return screen !== 'live' && (nextWater(state)?.due ?? Infinity) <= now()
+function agendaDue() {
+  return screen !== 'live' && nextDue(state) <= now()
 }
 const stopClock = startClock((period) => {
   view.daylight(period)
   if (!ready || busy) return
-  if (waterDue()) return void load()
+  if (agendaDue()) return void load()
   api.sync?.()
   // Plants ripen while the page is open.
   const news = watch(state, now())

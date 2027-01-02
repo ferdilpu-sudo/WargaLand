@@ -181,3 +181,7 @@ Dalam permainan online, buka **Warung Bu Sari**. Periksa stok dan harga, jual si
 ## P2 · Update 03 · Penyiraman terjadwal
 
 Tanam singkong dan buka **Agenda** sebelum menyiram. Pilih satu sampai tiga petak kering, periksa urutan dan durasi, lalu tekan **Simpan jadwal**. Setiap petak memerlukan lima menit nyata. Setelah kembali, buka laporan dari **Rumah** untuk memeriksa hasil atau membatalkan sisa jadwal. [Cakupan dan pengujian](docs/p2-03.md).
+
+## P2 · Update 04 · Dapur keripik
+
+Beli minyak di **Warung Bu Sari** seharga Rp2.000. Buka **Agenda**, cek dua singkong di peti atau tas dan pilih **Olah 2 bungkus**. Lihat hasil setelah sepuluh menit nyata di **Tas**. [Aturan produksi dan pemulihan](docs/p2-04.md).

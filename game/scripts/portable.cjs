@@ -3,7 +3,7 @@ const fs = require('fs'),
   es = require('esbuild')
 const files = ['warga.glb', 'male.glb', 'kids.glb', 'site.json', 'bali.jpg', 'region.bin', 'tejakula.bin']
 const offline = `
-import {settleWater} from './home/schedule.ts'
+import {settleAgenda} from './home/kitchen.ts'
 import {apply} from './home/transition.ts'
 import {start} from './home/state.ts'
 import {now} from './home/clock.ts'
@@ -24,7 +24,7 @@ export function connection(){
     try {return JSON.parse(localStorage.getItem(key))??start()}
     catch {throw new Refused('Izinkan penyimpanan lokal di browser untuk bermain.')}
  }
- const read=async()=>{const state=settleWater(current(),now());setShop(shop());const work=project();setProjects(work?[work]:[]);return {state,occupied:state.plot?[state.plot]:[]}}
+ const read=async()=>{const state=settleAgenda(current(),now());setShop(shop());const work=project();setProjects(work?[work]:[]);return {state,occupied:state.plot?[state.plot]:[]}}
  return {start:read,read,async act(command,version){
    const state=current()
    if(state.version!==version)throw new Refused('Progres berubah di tab lain.')

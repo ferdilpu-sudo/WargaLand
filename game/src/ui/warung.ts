@@ -1,3 +1,4 @@
+import { oilOffer } from './kitchen.ts'
 import { cooperative, prices, tradeReceipt } from './market.ts'
 import { rates } from '../home/market.ts'
 import { now, villageTime, type Period } from '../home/clock.ts'
@@ -68,7 +69,7 @@ export function warungPanel(s: State, online: boolean) {
     ${quote ? prices(quote) + button('refresh', 'Perbarui harga dan stok') : ''}
     ${quote ? '<div data-quoted>' + sales + '</div>' : sales}
     ${s.chest ? button('withdrawAll', `Ambil ${s.chest} singkong di rumah`) : ''}
-    ${tradeReceipt(s)}${back}`
+    ${tradeReceipt(s)}${oilOffer(s)}${back}`
   )
 }
 

@@ -53,6 +53,11 @@ export type State = {
   spawn: boolean
   bag: number
   chest: number
+  oil?: number
+  chips?: number
+  chipBag?: number
+  parcel?: number
+  batch?: { due: number; fromChest: number; result?: "cancelled" | "parcel" | "chest" }
   feast: number
   firstHarvest?: { sold: number; stored: number; feast: number; income: number }
   balance: number

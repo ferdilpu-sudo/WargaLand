@@ -1,3 +1,4 @@
+import { cooking } from '../home/kitchen.ts'
 import { limit, nextWater, waterSeconds } from '../home/schedule.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'
@@ -23,6 +24,7 @@ export function schedulePanel(s: State) {
   if (!s.garden) return ''
   const title = '<h2>Jadwal penyiraman</h2>'
   if (nextWater(s)) return title + report(s) + button('stopWater', 'Batalkan sisa jadwal')
+  if (cooking(s)) return s.watering ? title + report(s) : ''
   const boxes = s.garden
     .map((bed, i) =>
       bed && !bed.watered ? `<label><input type="checkbox" value="${i}">Petak ${i + 1}</label>` : '',

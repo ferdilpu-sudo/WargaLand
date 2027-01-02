@@ -1,0 +1,74 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { start, type State } from '../src/home/state.ts'
+import { apply } from '../src/home/transition.ts'
+import { settleAgenda } from '../src/home/kitchen.ts'
+import { enter, execute, current } from '../src/server/store.ts'
+import { d1 } from './d1.ts'
+
+const home = (): State => ({
+  ...start(),
+  stage: 'home',
+  plot: 1,
+  spawn: true,
+  bag: 1,
+  chest: 1,
+  balance: 2000,
+})
+const act = (s: State, action: string, t = 100) => apply(s, { action, value: 999999 }, t)
+test('fixed oil price, exclusive reservation and exact cancellation', () => {
+  const s = act(home(), 'buyOil')
+  assert.deepEqual([s.balance, s.oil], [0, 1])
+  assert.throws(() => act(s, 'buyOil'))
+  assert.throws(() => act(home(), 'makeChips'))
+  assert.throws(() => act({ ...s, chest: 0 }, 'makeChips'))
+  const busy = act(s, 'makeChips')
+  assert.deepEqual([busy.bag, busy.chest, busy.oil], [0, 0, 0])
+  for (const key of ['cook', 'makeChips', 'withdraw']) assert.throws(() => act(busy, key))
+  const reset = act(busy, 'stopChips', 699)
+  assert.deepEqual([reset.bag, reset.chest, reset.oil], [1, 1, 1])
+  assert.throws(() => act(reset, 'stopChips'))
+  assert.equal(settleAgenda(reset, 1000).chips, undefined)
+})
+test('water before cooking, no early result, parcel survives until claimed once', () => {
+  const s = {
+    ...home(),
+    oil: 1,
+    chips: 6,
+    garden: Array.from({ length: 3 }, () => ({ planted: 50, watered: false })),
+  }
+  const water = (value: number[]) => apply(s, { action: 'scheduleWater', value }, 100)
+  assert.throws(() => act(water([0, 1, 2]), 'makeChips'))
+  const busy = act(water([0, 1]), 'makeChips')
+  assert.equal(busy.batch?.due, 1300)
+  assert.equal(settleAgenda(busy, 1299).parcel, undefined)
+  assert.throws(() => act(busy, 'stopChips', 1300))
+  assert.equal(settleAgenda(busy, 1300).parcel, 2)
+  assert.throws(() => act(busy, 'claimChips', 2000))
+  const done = act(act(busy, 'takeChips', 90000), 'claimChips', 90001)
+  assert.deepEqual([done.chipBag, done.chips, done.parcel], [6, 2, 0])
+  assert.throws(() => act(done, 'claimChips', 90002))
+})
+test('D1 retries, concurrent cooks and reconnect settle only one batch', async () => {
+  const { db, sqlite } = d1()
+  const writer = randomUUID()
+  const { account } = await enter(db, 'kitchen', writer, 'open')
+  const auth = { account, writer }
+  sqlite
+    .prepare("UPDATE residents SET state=?,plot=1,version=1,request_id='seed',command='{}' WHERE account=?")
+    .run(JSON.stringify({ ...home(), version: 1 }), account)
+  const oil = { id: randomUUID(), version: 1, action: 'buyOil' }
+  const buy = () => execute(db, auth, oil, 'open')
+  assert.deepEqual(await buy(), await buy())
+  const cook = () => execute(db, auth, { id: randomUUID(), version: 2, action: 'makeChips' }, 'open')
+  assert.equal((await Promise.allSettled([cook(), cook()])).filter((r) => r.status === 'fulfilled').length, 1)
+  sqlite.exec("UPDATE residents SET state=json_set(state,'$.batch.due',unixepoch()-1) WHERE plot=1")
+  const next = { account, writer: randomUUID() }
+  const entry = await enter(db, 'kitchen', next.writer, 'open')
+  assert.equal(entry.state.chips, 2)
+  assert.deepEqual(await current(db, next), entry.state)
+  const saved = await execute(db, next, { id: randomUUID(), version: 3, action: 'takeChips' }, 'open')
+  assert.deepEqual([saved.chipBag, saved.chips, saved.balance], [2, 0, 0])
+  assert.deepEqual(await current(db, next), saved)
+})
