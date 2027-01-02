@@ -365,3 +365,7 @@ Di **Agenda → Dapur**, bandingkan hasil menjual dua singkong ke Warung dengan 
 ## P2 · Update 49 · Harga impas
 
 Di **Agenda → Dapur**, pilih **Isi harga impas** untuk mencoba harga terendah yang menutup nilai bahan jika kedua bungkus terjual. [Panduan harga impas](docs/p2-49.md).
+
+## P2 · Update 50 · Estimasi titipan dari tas
+
+Di **Warung → Meja pasar umum** atau lapak rumah, ubah jumlah bungkus dan harga untuk melihat estimasi laba sebelum konfirmasi. [Panduan titipan manual](docs/p2-50.md).

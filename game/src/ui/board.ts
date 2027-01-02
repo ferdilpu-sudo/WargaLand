@@ -1,4 +1,5 @@
-import { marginHistory } from './margins.ts'
+import { manualEstimate } from '../home/margins.ts'
+import { marginHistory, marginLabel } from './margins.ts'
 import { customers, progress } from '../home/catering.ts'
 import { now } from '../home/clock.ts'
 import { stall } from '../home/warung.ts'
@@ -37,7 +38,7 @@ function seller(s: State) {
  <label>Jumlah dari ${s.chipBag} bungkus<input id="packs" type="number" inputmode="numeric" min="1" max="${s.chipBag}" value="${Math.min(2, s.chipBag)}" required></label>
  <label>Harga satuan (Rp)<input id="unit" type="number" inputmode="numeric" min="1" max="${maxUnit}" value="${examplePrice}" required></label>
  <p>Biaya 5% per bungkus terjual. Stok dikunci sampai terjual atau ditarik.</p>
- <output></output>${button('listChips', 'Konfirmasi titip jual', 'primary', true)}</fieldset>`
+ <output for="packs unit" aria-live="polite"></output>${button('listChips', 'Konfirmasi titip jual', 'primary', true)}</fieldset>`
 }
 
 function row(s: State, o: Offer) {
@@ -102,13 +103,18 @@ export function bindBoard(root: HTMLElement) {
   function update() {
     const count = amount('packs'),
       unit = amount('unit')
-    const valid =
-      Number.isSafeInteger(unit * count) &&
-      Array.from(form!.querySelectorAll('input')).every((input) => input.validity.valid)
-    form!.querySelector('button')!.disabled = !valid
-    form!.querySelector('output')!.textContent = valid
-      ? `${count} × ${rupiah(unit)} · biaya ${rupiah(fee(unit) * count)} · bersih jika habis ${rupiah((unit - fee(unit)) * count)}`
-      : 'Periksa jumlah dan harga satuan.'
+    const valid = Array.from(form!.querySelectorAll('input')).every((input) => input.validity.valid)
+    const estimate = valid ? manualEstimate(unit, count, stall(now()).marketReference) : undefined
+    form!.querySelector('button')!.disabled = !estimate
+    const output = form!.querySelector('output')!
+    if (!estimate) {
+      output.textContent = 'Periksa jumlah dan harga satuan.'
+      return
+    }
+    const sales = `${count} × ${rupiah(unit)} · biaya ${rupiah(estimate.fee)} · bersih jika habis ${rupiah(estimate.net)}.`
+    output.textContent = sales + (estimate.margin
+      ? ` Estimasi bahan ${rupiah(estimate.margin.cost)}. ${marginLabel(estimate.margin.profit)} sebelum tenaga. Nilai bahan mengikuti harga saat terjual.`
+      : ' Estimasi bahan belum tersedia.')
   }
   form.oninput = update
   update()

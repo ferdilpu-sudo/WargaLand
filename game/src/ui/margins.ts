@@ -1,6 +1,6 @@
 import { villageTime } from '../home/clock.ts'
 import { shelf } from '../home/kitchen.ts'
-import { oilPrice } from '../home/market.ts'
+import { packMargin } from '../home/margins.ts'
 import { rank } from '../home/skills.ts'
 import type { State } from '../home/state.ts'
 import { rupiah } from './harvest.ts'
@@ -17,13 +17,16 @@ export function shelfLabels(s: State) {
     ${waiting ? `<br>Paket bisa masuk · ${Math.min(free, waiting)}/${waiting} bungkus` : ''}</p>`
 }
 
+export function marginLabel(value: number) {
+  if (!value) return 'Impas'
+  return (value > 0 ? 'Laba ' : 'Rugi ') + rupiah(Math.abs(value))
+}
+
 export function marginHistory(s: State) {
   if (!unlocked(s)) return ''
   const rows = (s.margins ?? []).slice().reverse().map(({ unit, fee, cassava, at }) => {
-    const cost = cassava + oilPrice / 2
-    const margin = unit - fee - cost
-    const label = margin > 0 ? 'Laba' : margin < 0 ? 'Rugi' : 'Impas'
-    return `<li><b>${label} ${rupiah(Math.abs(margin))}</b> · ${villageTime(at).label} desa<br>Jual ${rupiah(unit)} − biaya ${rupiah(fee)} − bahan ${rupiah(cost)}</li>`
+    const { cost, profit } = packMargin(unit, fee, cassava)
+    return `<li><b>${marginLabel(profit)}</b> · ${villageTime(at).label} desa<br>Jual ${rupiah(unit)} − biaya ${rupiah(fee)} − bahan ${rupiah(cost)}</li>`
   })
   return `<details id="margins"><summary>Riwayat margin · ${rows.length} bungkus</summary>
     <p>Lima penjualan terbaru, sebelum tenaga. Nilai bahan memakai harga beli singkong saat terjual atau saat dijadwalkan, ditambah setengah minyak.</p>
