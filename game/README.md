@@ -105,3 +105,7 @@ Pakai **Tab** dan **Shift+Tab** untuk berpindah kontrol, lalu **Enter** untuk me
 ## Bandingkan halaman · Update 16
 
 Di **Atur rumah inti**, bandingkan **Dekat jalan** dan **Agak mundur**. Denah kecil menampilkan rumah dari atas dengan jalan di bawah. Putar rumah untuk melihat perubahan kedalaman halaman sebelum memilih. [Panduan pratinjau](docs/p0-16.md).
+
+## Agenda Pulang · Update 17
+
+Buka **Agenda** untuk melihat enam tahap pengenalan dan tindakan yang tersisa. Pilih **Lanjutkan** untuk kembali ke langkah aktif. Sesudah pengenalan, kamu bisa mengubah pilihan teras atau kebun di Agenda. [Panduan progres](docs/p0-17.md).

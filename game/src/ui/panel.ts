@@ -1,3 +1,4 @@
+import { agenda } from './agenda.ts'
 import { compare } from './preview.ts'
 import { beforePanelUpdate } from './focus.ts'
 import { preferences } from './preferences.ts'
@@ -212,10 +213,9 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return review
     case 'agenda':
       return (
-        (s.goal
-          ? goals(s)
-          : '<h1>Pulang</h1><p>Klaim kavling, bangun rumah, tetapkan kasur, lalu pilih cara memakai enam singkong.</p>') +
-        button('house', 'Kembali', 'link')
+        (s.stage === 'home' ? goals(s) : '<h1>Pulang</h1>') +
+        agenda(s, occupied.length >= 30) +
+        button('house', s.stage === 'home' ? 'Kembali' : 'Lanjutkan', 'primary')
       )
     case 'live':
       return (
