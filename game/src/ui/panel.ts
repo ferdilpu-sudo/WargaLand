@@ -2,6 +2,7 @@ import { bindSplit, receipt, rupiah, splitControls } from './harvest.ts'
 import { finishControls } from './finish.ts'
 import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
+import { devicesPanel, linkForm } from './devices.ts'
 import { corners, sides } from '../home/placement.ts'
 import { agenda } from './agenda.ts'
 import { compare } from './preview.ts'
@@ -131,10 +132,10 @@ function storage(s: State) {
     button('house', 'Kembali', 'link')
   )
 }
-function tutorial(s: State, p: Plan, id: number, occupied: number[]) {
+function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boolean) {
   switch (s.stage) {
     case 'land':
-      return land(s, id, occupied)
+      return land(s, id, occupied) + linkForm(online)
     case 'draft':
       return draft(p)
     case 'bed':
@@ -202,7 +203,7 @@ function objectPanel(id: Exclude<Fixture, 'chest'>, s: State) {
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean) {
   switch (screen) {
     case 'bag':
-      return storage(s) + receipt(s) + avatarChoice(s)
+      return storage(s) + receipt(s) + avatarChoice(s) + devicesPanel(s, online)
     case 'chest':
       return storage(s)
     case 'review':
@@ -234,7 +235,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
         button('house', 'Kembali ke kavling')
       )
     case 'house':
-      return tutorial(s, p, id, occupied)
+      return tutorial(s, p, id, occupied, online)
     default:
       return objectPanel(screen, s)
   }

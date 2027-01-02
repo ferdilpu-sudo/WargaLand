@@ -19,7 +19,7 @@ Buka http://127.0.0.1:8792/ di mesin pengembang. Wrangler lokal menyajikan hasil
 3. Periksa biaya sebelum mengunci denah. Ketuk tanda kuning atau gunakan tombol untuk memasang fondasi dan struktur. Pilih arah atap dan warna cat.
 4. Tetapkan kasur. Ambil enam singkong dan bagi antara penjualan, peti dan persiapan jamuan. Pilih kebun atau teras di Agenda.
 5. Berjalan dengan WASD atau ketuk tanah di dalam pagar. Gunakan Q/E untuk memutar kamera. Gulir atau cubit untuk zoom. Coba tombol dalam/luar dan Pulang ke kasur.
-6. Muat ulang di profil browser yang sama. Sesi baru mengambil alih akses tulis. Profil lain mendapat identitas uji terpisah. Menghapus cookie membuat progres lama tidak dapat diakses dari browser tersebut.
+6. Muat ulang di profil browser yang sama. Sesi baru mengambil alih akses tulis. Profil lain mendapat identitas uji terpisah kecuali dihubungkan dengan kode dari Tas. Jika cookie terhapus, hubungkan lagi dari perangkat lain yang masih aktif.
 
 ## Verifikasi
 
@@ -133,3 +133,7 @@ Sesudah mengambil singkong, buka **Bagi singkong sendiri**. Pilih jumlah yang di
 ## Letak teras dan kebun · Update 23
 
 Di **Rencana berikutnya**, pilih **Teras** atau **Kebun** untuk melihat letaknya di halaman, lalu konfirmasi. Patok kuning menandai rencana yang tersimpan. Ganti pilihan lewat **Agenda**. [Panduan rencana](docs/p0-23.md).
+
+## Lanjut di perangkat lain · Update 24
+
+Jalankan `npm run migrate` setelah memperbarui. Di perangkat lama buka **Tas → Buat kode**, lalu masukkan kode itu di layar pilih kavling pada perangkat baru. **Putuskan perangkat lain** mencabut akses perangkat yang hilang. [Panduan dan aturan](docs/p0-24.md).

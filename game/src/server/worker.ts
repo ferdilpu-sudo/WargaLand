@@ -1,6 +1,7 @@
 import type { Snapshot } from '../home/state.ts'
 import { Conflict, check, integer } from '../home/plan.ts'
 import { current, execute, occupied } from './store.ts'
+import { accountOf, hash, link, pair, unlink } from './devices.ts'
 export { VillageRoom } from './room.ts'
 type Env = { DB: D1Database; ROOM: DurableObjectNamespace }
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
@@ -9,10 +10,6 @@ function json(data: unknown, status = 200, cookie?: string) {
   if (cookie) headers.set('Set-Cookie', cookie)
   return Response.json(data, { status, headers })
 }
-async function hash(token: string) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
-  return Array.from(new Uint8Array(bytes), (n) => n.toString(16).padStart(2, '0')).join('')
-}
 async function handle(req: Request, env: Env) {
   const db = env.DB
   const { origin, pathname, protocol } = new URL(req.url)
@@ -20,14 +17,14 @@ async function handle(req: Request, env: Env) {
   if (denied) return json({ error: 'Permintaan ditolak.' }, 403)
   const token = req.headers.get('cookie')?.match(/(?:^|;\s*)pulang=([a-f0-9-]+)(?:;|$)/)?.[1]
   const key = token && uuid.test(token) ? token : crypto.randomUUID()
-  const account = await hash(key)
+  const device = await hash(key)
   const room = env.ROOM.get(env.ROOM.idFromName('tejakula'))
-  if (socket) return upgrade(req, room, account, token === key)
+  if (socket) return upgrade(req, room, await accountOf(db, device), token === key)
   if (pathname === '/api/start') {
     const writer = crypto.randomUUID()
     const result = await room.fetch('https://room/start', {
       method: 'POST',
-      headers: { 'X-Account': account, 'X-Writer': writer },
+      headers: { 'X-Account': device, 'X-Writer': writer },
     })
     if (!result.ok) return json({ error: 'Koneksi kampung terputus.' }, 503)
     return json(
@@ -38,18 +35,35 @@ async function handle(req: Request, env: Env) {
   }
   const writer = req.headers.get('X-Writer') ?? ''
   if (token !== key || !uuid.test(writer)) return json({ error: 'Muat ulang untuk masuk.' }, 401)
-  const auth = { account, writer }
-  if (pathname === '/api/state') return json({ state: await current(db, auth), occupied: await occupied(db) })
-  if (pathname !== '/api/action') return json({}, 404)
-  return json(await execute(db, auth, await command(req)))
+  return route(req, db, device, writer)
 }
-async function command(req: Request) {
+async function route(req: Request, db: D1Database, device: string, writer: string) {
+  const auth = { account: await accountOf(db, device), writer }
+  switch (new URL(req.url).pathname) {
+    case '/api/state':
+      return json({ state: await current(db, auth), occupied: await occupied(db) })
+    case '/api/action':
+      return json(await execute(db, auth, await command(req)))
+    case '/api/pair':
+      return json(await pair(db, auth))
+    case '/api/link':
+      return json(await link(db, device, auth, (await body(req))?.code))
+    case '/api/unlink':
+      return json(await unlink(db, device, auth))
+    default:
+      return json({}, 404)
+  }
+}
+async function body(req: Request) {
   const raw = await req.text()
   check(raw.length < 1200)
-  const body = JSON.parse(raw)
-  check(typeof body?.id === 'string' && uuid.test(body.id) && typeof body.action === 'string')
-  integer(body.version, Number.MAX_SAFE_INTEGER)
-  return body
+  return JSON.parse(raw)
+}
+async function command(req: Request) {
+  const data = await body(req)
+  check(typeof data?.id === 'string' && uuid.test(data.id) && typeof data.action === 'string')
+  integer(data.version, Number.MAX_SAFE_INTEGER)
+  return data
 }
 export default {
   async fetch(req: Request, env: Env) {

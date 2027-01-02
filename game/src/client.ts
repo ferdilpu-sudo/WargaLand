@@ -1,5 +1,7 @@
 import type { Command, Snapshot, State } from './home/state.ts'
-export class Refused extends Error {}
+export class Refused extends Error {
+  name = 'Refused'
+}
 function connection() {
   let writer = ''
   async function post<T>(path: string, data?: unknown): Promise<T> {
@@ -32,6 +34,9 @@ function connection() {
       return (first ??= login())
     },
     read,
+    pair: () => post<{ code: string; seconds: number }>('pair'),
+    link: (code: string) => post('link', { code }),
+    unlink: () => post('unlink'),
     async act(command: Command, version: number) {
       const body = { ...command, id: crypto.randomUUID(), version }
       try {

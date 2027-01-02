@@ -15,18 +15,18 @@ export class VillageRoom {
     this.db = env.DB
   }
   async fetch(request: Request) {
-    const account = request.headers.get('X-Account')!
+    const identity = request.headers.get('X-Account')!
     const writer = request.headers.get('X-Writer')!
     try {
       // Serialize handoffs and admission, including the D1 check.
       return await this.context.blockConcurrencyWhile(async () => {
         try {
           if (request.method === 'POST') {
-            const snapshot = await enter(this.db, { account, writer })
+            const { account, ...snapshot } = await enter(this.db, identity, writer)
             this.remove(account, 4001)
             return Response.json(snapshot)
           }
-          return await this.join({ account, writer })
+          return await this.join({ account: identity, writer })
         } catch (e) {
           return new Response(null, { status: e instanceof Conflict ? 409 : 503 })
         }

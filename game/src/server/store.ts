@@ -6,16 +6,18 @@ type RequestAction = Command & { id: string; version: number }
 type Receipt = { command: string; result: string }
 
 const plots = 'SELECT plot FROM residents WHERE plot IS NOT NULL'
-export async function enter(db: D1Database, { account, writer }: Credentials) {
+// Resolve a linked device inside the insert, so a revoked device cannot slip into the old account.
+export async function enter(db: D1Database, device: string, writer: string) {
   const session = db
     .prepare(
-      `INSERT INTO residents(account,writer,state) VALUES(?,?,?)
- ON CONFLICT(account) DO UPDATE SET writer=excluded.writer RETURNING state`,
+      `INSERT INTO residents(account,writer,state) VALUES(COALESCE((SELECT account FROM devices WHERE device=?1),?1),?2,?3)
+ ON CONFLICT(account) DO UPDATE SET writer=excluded.writer RETURNING account,state`,
     )
-    .bind(account, writer, JSON.stringify(start()))
+    .bind(device, writer, JSON.stringify(start()))
   // Issue the session and read the address list in one D1 transaction.
-  const [owner, addresses] = await db.batch<{ state: string; plot: number }>([session, db.prepare(plots)])
+  const [owner, addresses] = await db.batch<{ account: string; state: string; plot: number }>([session, db.prepare(plots)])
   return {
+    account: owner.results[0].account,
     state: JSON.parse(owner.results[0].state) as State,
     occupied: addresses.results.map((row) => row.plot),
   }

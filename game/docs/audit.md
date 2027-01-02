@@ -10,6 +10,7 @@ Indeks di design/docs/GDD.md. Isi 27 dokumen fitur juga tercakup dalam design/Wa
 
 - P0 Pulang · In Progress. Isolasi game dalam game/ agar checkout bersih bisa berjalan dan Studio tidak tertimpa. Pertahankan Three r180 dan Vite. Uji Worker + D1 lokal. Satu alur warga baru terbuka dari klaim unik, draf 4 × 5, validasi halaman dan paket Rp0, empat tahap, kasur, keranjang, peti, tujuan hingga muat ulang. Uji balapan, duplikasi, sesi kedaluwarsa dan restart.
 - P0 migrasi dan undangan · Blocked. Perlu ekspor tersamarkan, skema akun, rumah, hak undangan dan item Kampung Kita. Pemetaan ID stabil, uji pada salinan, cocokkan kepemilikan dan hitung objek sebelum serta sesudah. Jangan gunakan ID tampilan atau timpa warga lama.
-- P0 berikutnya · Planned. Identitas lintas perangkat, pendaftaran undangan, uji pengguna 8/10 mencapai peti dan tujuan dalam 10 menit, 7/10 mengenali rumah dan menjelaskan tujuan. Uji ponsel nyata sebelum lulus.
+- P0 identitas lintas perangkat · Implemented di [Update 24](p0-24.md). Uji dua perangkat fisik masih terbuka.
+- P0 berikutnya · Planned. Pendaftaran undangan, uji pengguna 8/10 mencapai peti dan tujuan dalam 10 menit, 7/10 mengenali rumah dan menjelaskan tujuan. Uji ponsel nyata sebelum lulus.
 - P1 Bertetangga · Planned setelah P0. Durable Object per kampung untuk kehadiran dan jam, kebutuhan, kebun, Bu Sari, ingatan Pak Harjo, tukang dan teras. Uji solo dan dua pemain. P0 dan P1 membatasi MVP.
 - P2 hingga P4 · Designed. Ikuti rilis/design.md setelah gerbang sebelumnya. Blokir rilis saat akses privat, kepemilikan atau konsistensi transaksi gagal.
