@@ -1,3 +1,4 @@
+import { setClock } from './home/clock.ts'
 import type { Command, Snapshot, State } from './home/state.ts'
 export class Refused extends Error {
   name = 'Refused'
@@ -20,9 +21,14 @@ function connection() {
   async function login(): Promise<Snapshot> {
     const session = await post<Snapshot & { writer: string }>('start')
     writer = session.writer
+    setClock(session.now)
     return { state: session.state, occupied: session.occupied, entry: session.entry }
   }
-  const read = () => post<Snapshot>('state')
+  async function read() {
+    const snapshot = await post<Snapshot>('state')
+    setClock(snapshot.now)
+    return snapshot
+  }
   return {
     online: true,
     connect() {

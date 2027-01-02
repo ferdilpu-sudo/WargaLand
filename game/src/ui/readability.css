@@ -203,13 +203,37 @@ aside {
   }
 }
 
+/* Clock and balance share one badge. */
+.money {
+  padding-block: 7px;
+  text-align: right;
+}
+#clock {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#clock:empty {
+  display: none;
+}
+
 /* Keep a full action and its context visible in short, narrow windows. */
 @media (max-width: 499px) and (max-height: 450px) {
   header .badge:first-child {
     font-size: 0;
+    padding-block: 3px;
   }
   header small {
     margin: 0;
+    line-height: 1.1;
+  }
+  .money {
+    padding-block: 1px;
+    line-height: 1;
+  }
+  #clock {
+    line-height: 1;
   }
   aside {
     top: 66px;

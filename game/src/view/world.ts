@@ -13,7 +13,8 @@ import { village, yard } from './village.ts'
 import { house } from './house.ts'
 import { dispose } from './kit.ts'
 import { light } from './light.ts'
-import { plannedSite } from './site.ts'
+import { gardenBeds, plannedSite } from './site.ts'
+import { now, type Period } from '../home/clock.ts'
 import { site, type Goal } from '../home/yard.ts'
 import { type Point } from '../home/walk.ts'
 import { type State, start } from '../home/state.ts'
@@ -23,16 +24,17 @@ function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
   addNameplate(building, s, inside, preview)
   const lot = new T.Group()
   lot.add(building, yard(s.plan, s.stage === 'draft'))
-  if (s.goal && (preview || s.stage === 'home')) lot.add(plannedSite(s.plan, s.goal, preview))
+  const built = s.goal === 'kebun' && s.garden
+  if (s.goal && !built && (preview || s.stage === 'home')) lot.add(plannedSite(s.plan, s.goal, preview))
+  if (s.garden) lot.add(gardenBeds(s, now()))
   world.add(lot)
   return lot
 }
 
 export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) {
-  const { scene, cam, renderer, fog, release, localWorld } = setup(canvas)
-  let state = start(),
-    inside = false,
-    ended = false
+  const { scene, cam, renderer, fog, sunlight, localWorld } = setup(canvas)
+  let state = start()
+  let [inside, ended] = [false, false]
   const people = residents(canvas, notify)
   scene.add(people.group)
   const path = trail(people.group)
@@ -68,7 +70,7 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
   function disposeWorld() {
     ended = true
     people.close()
-    cleanup(loop.stop, cam, release, scene, renderer)
+    cleanup(loop.stop, cam, sunlight.dispose, scene, renderer)
   }
   return {
     preview,
@@ -77,6 +79,8 @@ export function world(canvas: HTMLCanvasElement, notify: (msg: string) => void) 
       if (field === 'goal') faceSite(cam, state.plan, value as Goal)
       if (field === 'paint') cam.focus((state.plan.turn * Math.PI) / 2 + 0.18, false, true, bounds(state.plan))
     },
+    // The cached backdrop redraws together with the shadows.
+    daylight: (period: Period) => sunlight.mood(period, renderer.shadowMap),
     path,
     tour: loop.tour,
     draw,
@@ -178,10 +182,10 @@ function setup(canvas: HTMLCanvasElement) {
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
-  const release = light(scene, Boolean(software)),
+  const sunlight = light(scene, Boolean(software)),
     cam = cameraFor(canvas),
     fog = scene.fog
   const localWorld = village()
   scene.add(localWorld)
-  return { scene, cam, renderer, fog, release, localWorld }
+  return { scene, cam, renderer, fog, sunlight, localWorld }
 }

@@ -14,6 +14,8 @@ export const stages = [
 ] as const
 export type Stage = (typeof stages)[number]
 export type Adult = 'female' | 'male'
+// Planting time in server seconds. An empty bed is null.
+export type Bed = { planted: number; watered: boolean } | null
 export type State = {
   avatar?: Adult
   version: number
@@ -30,6 +32,7 @@ export type State = {
   firstHarvest?: { sold: number; stored: number; feast: number; income: number }
   balance: number
   goal: 'teras' | 'kebun' | null
+  garden?: Bed[]
 }
 export function start(): State {
   return {
@@ -56,4 +59,4 @@ export const price = 4000
 export type Command = { action: string; value?: unknown }
 // How a resident without a home can get a plot.
 export type Entry = 'open' | 'invite' | 'invited'
-export type Snapshot = { state: State; occupied: number[]; entry?: Entry }
+export type Snapshot = { state: State; occupied: number[]; entry?: Entry; now?: number }

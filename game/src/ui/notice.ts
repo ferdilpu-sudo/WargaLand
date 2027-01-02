@@ -1,5 +1,7 @@
 import type { State } from '../home/state.ts'
 import { rupiah } from './harvest.ts'
+import { isGarden } from '../home/garden.ts'
+import { gardenMessage } from './garden.ts'
 let timer = 0
 export function notify(text: string) {
   const el = document.querySelector<HTMLElement>('#notice')!
@@ -12,6 +14,13 @@ export function notify(text: string) {
 export function savedMessage(action: string, state: State) {
   if (['split', 'sell', 'store', 'feast'].includes(action) && state.firstHarvest)
     return `Total panen +${rupiah(state.firstHarvest.income)} · Sisa tas ${state.bag}`
+  if (isGarden(action)) return gardenMessage(action, state)
   if (action === 'goal') return `Tersimpan · Tempat ${state.goal} ditandai di halaman`
   return 'Tersimpan · ' + (state.stage === 'home' ? 'Rumahmu siap' : 'Progres diperbarui')
+}
+
+export function stopped(reason: string) {
+  document.querySelector('main')!.innerHTML =
+    '<h1>Koneksi terhenti</h1><p></p><button data-key="reload">Masuk kembali</button>'
+  document.querySelector('main p')!.textContent = reason
 }

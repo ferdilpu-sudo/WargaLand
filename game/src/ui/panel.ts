@@ -2,6 +2,9 @@ import { bindSplit, receipt, rupiah, splitControls } from './harvest.ts'
 import { finishControls } from './finish.ts'
 import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
+import { button, icon } from './button.ts'
+import { gardenEntry, gardenPanel } from './garden.ts'
+import { objectPanel, storage } from './objects.ts'
 import { devicesPanel, linkForm } from './devices.ts'
 import { invitedOnly, invitedPlot, inviteForm } from './invite.ts'
 import { corners, sides } from '../home/placement.ts'
@@ -40,10 +43,6 @@ import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
 export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'tour' | 'live'
-export const icon = (name: string) => '<i data-lucide="' + name + '"></i>'
-export function button(key: string, label: string, style = '', disabled = false) {
-  return `<button class="${style}" data-key="${key}" ${disabled ? 'disabled' : ''}>${label}</button>`
-}
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -121,19 +120,6 @@ function harvest(s: State) {
     button('feast', 'Sisihkan dua untuk jamuan', '', n < 2)
   )
 }
-function storage(s: State) {
-  const can = s.stage === 'home'
-  return (
-    `<h1>Tas & peti</h1><p>Singkong dalam tas <b>${s.bag}</b> · Peti <b>${s.chest}</b> · Jamuan <b>${s.feast}</b></p>` +
-    (can
-      ? button('withdraw', 'Ambil satu dari peti', '', !s.chest) +
-        button('deposit', 'Masukkan satu ke peti', '', !s.bag)
-      : s.stage === 'choice'
-        ? button('store', 'Simpan semua di peti', 'primary')
-        : '<p>Selesaikan pengenalan untuk memindahkan barang.</p>') +
-    button('house', 'Kembali', 'link')
-  )
-}
 function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   switch (s.stage) {
     case 'land':
@@ -158,48 +144,15 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
       return (
         '<h1>Rumahmu siap</h1><p>Titik pulang tersimpan. Rencana berikutnya, ' +
         s.goal +
-        '. Patok kuning menandai tempatnya di halaman. Ketuk untuk berjalan.</p>' +
+        (s.goal === 'kebun' && s.garden ? '. Kebunmu sudah dibuka.' : '. Patok kuning menandai tempatnya di halaman.') +
+        ' Ketuk untuk berjalan.</p>' +
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
+        gardenEntry(s) +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')
       )
     default:
       return project(s)
-  }
-}
-function objectPanel(id: Exclude<Fixture, 'chest'>, s: State) {
-  const back = button('house', 'Kembali', 'link')
-  switch (id) {
-    case 'bed':
-      return (
-        '<h1>Kasur</h1>' +
-        (s.spawn
-          ? '<p>Titik pulang aktif. Kamu akan kembali ke sisi kasur saat masuk lagi.</p>' +
-            button('return', 'Pulang ke kasur', 'primary')
-          : button('spawn', 'Tetapkan titik pulang', 'primary')) +
-        back
-      )
-    case 'basket':
-      return (
-        '<h1>Keranjang panen</h1><p>Enam singkong siap dipindahkan ke tas.</p>' +
-        button('take', 'Ambil enam singkong', 'primary') +
-        back
-      )
-    case 'enter':
-    case 'exit':
-      return (
-        '<h1>Pintu rumah</h1>' +
-        button('pass', id === 'enter' ? 'Masuk rumah' : 'Keluar ke halaman', 'primary') +
-        back
-      )
-    case 'gate':
-      return (
-        '<h1>Jembatan kavling</h1><p>' +
-        address(s.plot!) +
-        ' · Tejakula</p>' +
-        button('map', 'Buka peta Bali', 'primary') +
-        back
-      )
   }
 }
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
@@ -208,6 +161,8 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       return storage(s) + receipt(s) + avatarChoice(s) + devicesPanel(s, online)
     case 'chest':
       return storage(s)
+    case 'garden':
+      return gardenPanel(s)
     case 'review':
       return review
     case 'agenda':

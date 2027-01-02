@@ -141,3 +141,7 @@ Jalankan `npm run migrate` setelah memperbarui. Di perangkat lama buka **Tas →
 ## Undangan · Update 25
 
 Jalankan migrasi setelah memperbarui. `npm run invite -- 7` membuat undangan untuk kavling 7. Pemain memasukkannya di **Punya undangan?** pada layar pilih kavling. Ubah `REGISTRATION` menjadi `invite` di `wrangler.jsonc` untuk menutup pendaftaran umum. [Panduan pengelola](docs/p0-25.md).
+
+## Jam dan kebun · Update 26
+
+P1 dimulai. Semua pemain berbagi jam kampung, satu hari 30 menit nyata. Setelah memilih rencana kebun, buka kebun percobaan lalu tanam, siram dan panen enam petak. [Catatan](docs/p1-26.md).

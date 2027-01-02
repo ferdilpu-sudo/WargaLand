@@ -1,4 +1,5 @@
 import { check, Conflict } from '../home/plan.ts'
+import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
 import { start, type State, type Command } from '../home/state.ts'
 import { apply } from '../home/transition.ts'
@@ -25,6 +26,7 @@ export async function enter(db: D1Database, device: string, writer: string, mode
   const taken = addresses.results.map((row) => row.plot)
   return {
     account,
+    now: now(),
     state: JSON.parse(owner.results[0].state) as State,
     ...admission(mode, account, taken, reserved.results as Reservation[]),
   }
@@ -40,7 +42,7 @@ export async function current(db: D1Database, { account, writer }: Credentials):
 export async function village(db: D1Database, account: string, mode: Registration) {
   const [addresses, reserved] = await db.batch<Reservation>([db.prepare(plots), reservations(db)])
   const taken = addresses.results.map((r) => r.plot)
-  return admission(mode, account, taken, reserved.results)
+  return { now: now(), ...admission(mode, account, taken, reserved.results) }
 }
 async function receipt(db: D1Database, owner: string, id: string, command: string): Promise<State | null> {
   const old = await db

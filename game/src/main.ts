@@ -1,4 +1,4 @@
-import { notify, savedMessage } from './ui/notice.ts'
+import { notify, savedMessage, stopped } from './ui/notice.ts'
 import { bindPanel } from './ui/bindings.ts'
 import { actionFor } from './ui/actions.ts'
 import { nextFixture, targets, type Fixture } from './home/objects.ts'
@@ -8,6 +8,10 @@ import { placement } from './home/placement.ts'
 import './ui/style.css'
 import './ui/mobile.css'
 import { world } from './view/world.ts'
+import { moveCamera } from './view/keys.ts'
+import { startClock } from './ui/clock.ts'
+import { now } from './home/clock.ts'
+import { gardenWatch, isGarden } from './home/garden.ts'
 import { controls } from './view/input.ts'
 import { panel, type Screen } from './ui/panel.ts'
 import { change } from './ui/editor.ts'
@@ -27,6 +31,7 @@ let state = start(),
 let busy = false,
   inside = false,
   ready = false
+const watch = gardenWatch()
 const history: Plan[] = []
 function draw() {
   document.querySelector<HTMLButtonElement>('#plan-walk')!.hidden = !walkScreen()
@@ -54,10 +59,7 @@ async function load(first = false) {
     draw()
   } catch (e) {
     ready = false
-    document.querySelector('main')!.innerHTML =
-      '<h1>Koneksi terhenti</h1><p></p><button data-key="reload">Masuk kembali</button>'
-    document.querySelector('main p')!.textContent =
-      e instanceof Refused ? e.message : 'Periksa jaringan lalu coba lagi.'
+    stopped(e instanceof Refused ? e.message : 'Periksa jaringan lalu coba lagi.')
   } finally {
     busy = false
   }
@@ -71,7 +73,7 @@ async function send(command: Command) {
     state = next
     draft = next.plan
     if (command.action !== 'avatar') {
-      screen = 'house'
+      screen = isGarden(command.action) ? 'garden' : 'house'
       if (view.cam.isPortrait()) view.cam.focus(0.55)
       if (state.stage === 'bed' || command.action === 'spawn') {
         inside = true
@@ -143,20 +145,6 @@ function focusHouse() {
     inside ? bounds(state.plan) : undefined,
   )
 }
-function camera(key: string) {
-  if (key === 'inspect') {
-    const model = view.player()?.model
-    if (model) view.cam.inspect(model.position, model.rotation.y + 0.18)
-  } else if (key === 'camera' || key === 'street')
-    view.cam.focus(key === 'street' ? 0 : 0.55, screen === 'map', key === 'street')
-  else if (key === 'e' || key === 'q')
-    view.cam.focus(
-      view.cam.orbit.getAzimuthalAngle() + ((key === 'e' ? 1 : -1) * Math.PI) / 2,
-      screen === 'map',
-    )
-  else return false
-  return true
-}
 function dispatch(key: string, q?: Point, value = 0) {
   if (key === 'reload') return location.reload()
   if (!ready || busy) return
@@ -164,7 +152,7 @@ function dispatch(key: string, q?: Point, value = 0) {
     steer(key)
     return
   }
-  if (camera(key)) return
+  if (moveCamera(view, key, screen === 'map')) return
   if (q) return target(q)
   if (key === 'avatar') return selectAvatar(value)
   if (key === 'refresh') return void load()
@@ -246,8 +234,18 @@ window.addEventListener('pagehide', (e) => {
     room.stop()
     unbindWalk()
     stop()
+    stopClock()
     view.dispose()
   }
+})
+const stopClock = startClock((period) => {
+  view.daylight(period)
+  // Plants ripen while the page is open.
+  const news = ready && !busy && watch(state, now())
+  if (!news) return
+  if (news.grown) view.draw((state = { ...state }), inside, plot)
+  if (news.ripened) notify('Ada singkong yang siap dipanen')
+  if (screen === 'garden' || (news.grown && screen === 'house')) draw()
 })
 void load(true)
 
@@ -268,7 +266,7 @@ function navigate(key: string) {
     passDoor()
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
     return true
   }

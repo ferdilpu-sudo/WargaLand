@@ -13,5 +13,6 @@ Indeks di design/docs/GDD.md. Isi 27 dokumen fitur juga tercakup dalam design/Wa
 - P0 identitas lintas perangkat · Implemented di [Update 24](p0-24.md). Uji dua perangkat fisik masih terbuka.
 - P0 pendaftaran undangan · Implemented di [Update 25](p0-25.md). Hak undangan dari Kampung Kita masih menunggu data.
 - P0 berikutnya · Planned. Uji pengguna 8/10 mencapai peti dan tujuan dalam 10 menit, 7/10 mengenali rumah dan menjelaskan tujuan. Uji ponsel nyata sebelum lulus.
-- P1 Bertetangga · Planned setelah P0. Durable Object per kampung untuk kehadiran dan jam, kebutuhan, kebun, Bu Sari, ingatan Pak Harjo, tukang dan teras. Uji solo dan dua pemain. P0 dan P1 membatasi MVP.
+- P1 jam kampung dan kebun · Implemented di [Update 26](p1-26.md). Dikerjakan sebelum uji pengguna P0 atas pilihan pemilik.
+- P1 Bertetangga · Sebagian. Sisanya Planned. Durable Object per kampung untuk kehadiran dan jam, kebutuhan, kebun, Bu Sari, ingatan Pak Harjo, tukang dan teras. Uji solo dan dua pemain. P0 dan P1 membatasi MVP.
 - P2 hingga P4 · Designed. Ikuti rilis/design.md setelah gerbang sebelumnya. Blokir rilis saat akses privat, kepemilikan atau konsistensi transaksi gagal.
