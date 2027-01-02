@@ -337,3 +337,7 @@ Setelah berteman, pilih **Menjadi Sahabat Pak Harjo** di Buku Warga. Ikuti petun
 ## P2 · Update 42 · Tujuan keahlian
 
 Pilih keahlian di **Agenda → Buku Warga** untuk melihat sisa XP menuju tingkat 2 dan saran latihan. [Panduan tujuan keahlian](docs/p2-42.md).
+
+## P2 · Update 43 · Tabungan bahan teras
+
+Pilih **Tabungan bahan teras** di Buku Warga untuk membandingkan saldo dengan biaya bahan yang masih kurang. [Panduan tabungan](docs/p2-43.md).

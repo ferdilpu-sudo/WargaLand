@@ -1,3 +1,4 @@
+import { quote } from './terrace.ts'
 import { skillGoal, skillKeys } from './skills.ts'
 import { bestFriendThreshold, bond, friendship, friendThreshold, isFriend } from './harjo.ts'
 import { collected } from './festival.ts'
@@ -6,7 +7,7 @@ import { stallOrders } from './table.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
 
-export const interests = ['stall', 'kitchen', 'customers', 'stories', 'volunteering', 'friend', 'bestFriend', ...skillKeys] as const
+export const interests = ['stall', 'kitchen', 'customers', 'stories', 'volunteering', 'friend', 'bestFriend', 'savings', ...skillKeys] as const
 
 export function availableInterests(s: State) {
   return interests.filter(key => key !== 'bestFriend' || isFriend(bond(s)))
@@ -27,9 +28,11 @@ export function milestones(s: State) {
   const stories = collected(s.festival).length
   const visits = s.community?.count ?? 0
   const h = bond(s)
+  const materials = s.terrace ? 0 : quote(s, []).materials
   return {
     farming: skillGoal(s, 'farming'), cooking: skillGoal(s, 'cooking'), trading: skillGoal(s, 'trading'),
     carpentry: skillGoal(s, 'carpentry'), exploration: skillGoal(s, 'exploration'),
+    savings: { label: 'Tabungan bahan teras', count: s.balance, target: materials, done: s.balance >= materials },
     stories: { label: 'Kumpulkan empat cerita Tejakula', count: stories, target: 4, done: stories === 4 },
     volunteering: { label: 'Ikut kerja bakti tiga kali', count: visits, target: 3, done: visits >= 3 },
     friend: { label: 'Berteman dengan Pak Harjo', count: Number(h.closeness >= friendThreshold) + Number(h.hosted > 0), target: 2, done: isFriend(h) },

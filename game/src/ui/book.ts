@@ -1,3 +1,4 @@
+import { savingsAdvice } from './savings.ts'
 import { isSkill } from '../home/skills.ts'
 import { skillAdvice } from './skillGoal.ts'
 import { friendGoal } from './friendGoal.ts'
@@ -46,10 +47,17 @@ function personalGoals(s: State, online: boolean) {
       const { label, done } = goals[key]
       return button('focus-' + key, label + (done ? ' · Tercapai' : ''))
     })
-  const summary = active
-    ? `<strong id="active-goal">${active.label} · ${active.done ? 'Tercapai' : Math.min(active.count, active.target) + '/' + active.target + (isSkill(s.interest) ? ' XP' : '')}</strong>` +
-      (active.done ? '' : suggestion(s)) + button('focus-clear', 'Lepas fokus', 'link')
-    : '<p>Pilih satu tujuan pribadi. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
+  const summary = active ? goalSummary(s, active) :
+    '<p>Pilih satu tujuan pribadi. Kamu bisa menggantinya tanpa kehilangan progres.</p>'
   if (!choices.length) return summary
   return summary + `<details id="personal-goals"><summary>${active ? 'Ganti' : 'Pilih'} tujuan pribadi</summary>${choices.join('')}</details>`
+}
+
+function goalSummary(s: State, goal: ReturnType<typeof milestones>[NonNullable<State['interest']>]) {
+  const { label, count, target, done } = goal
+  const savings = s.interest === 'savings'
+  const progress = savings ? 'Menabung' : `${Math.min(count, target)}/${target}${isSkill(s.interest) ? ' XP' : ''}`
+  const guide = savings ? savingsAdvice(s, target) : done ? '' : suggestion(s)
+  return `<strong id="active-goal">${label} · ${done ? 'Tercapai' : progress}</strong>` +
+    guide + button('focus-clear', 'Lepas fokus', 'link')
 }

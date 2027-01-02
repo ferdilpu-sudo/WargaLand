@@ -112,3 +112,25 @@ test('earning cooking XP while focused on farming still completes the cooking go
   assert.equal(milestones(cooked).farming.count, 0)
   assert.equal(milestones(focus(cooked, 'cooking')).cooking.done, true)
 })
+
+test('terrace savings use owned stock and spend nothing when changing goals', () => {
+  const s = focus({ ...home, balance: 49000 }, 'savings')
+  assert.equal(milestones(s).savings.target, 50000)
+  assert.equal(milestones(s).savings.done, false)
+  const stocked = { ...s, materials: { ubin: 3, tiang: 1, panel: 2 } }
+  const back = focus(focus(stocked, 'friend'), 'savings')
+  assert.equal(back.balance, 49000)
+  assert.deepEqual(back.materials, stocked.materials)
+  assert.equal(milestones(back).savings.target, 35000)
+  assert.equal(milestones(back).savings.done, true)
+  assert.equal(milestones({ ...back, balance: 34999 }).savings.done, false)
+})
+
+test('the savings goal stays complete after materials are paid for', () => {
+  const funded = focus({ ...home, goal: 'teras', balance: 50000 }, 'savings')
+  assert.equal(milestones(funded).savings.done, true)
+  assert.throws(() => apply(funded, { action: 'build', value: [true, false, false] }, jan))
+  const paid = apply(funded, { action: 'build', value: [false, false, false] }, jan)
+  assert.equal(paid.balance, 0)
+  assert.equal(milestones(paid).savings.done, true)
+})
