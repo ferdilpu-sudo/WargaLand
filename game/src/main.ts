@@ -37,7 +37,7 @@ let busy = false,
   inside = false,
   ready = false
 const watch = homeWatch()
-const { go, tap, visit, perform, stepThrough } = journey(view, {
+const { go, tap, visit, retrace, perform, stepThrough } = journey(view, {
   now: () => ({ state, inside, busy: busy || !ready, screen }),
   pass: passDoor,
   open: openScreen,
@@ -157,6 +157,7 @@ function dispatch(key: string, q?: Point, value = 0) {
   if (q) return target(q)
   if (key === 'avatar') return selectAvatar(value)
   if (key === 'refresh') return void load()
+  if (key.startsWith('route-')) return retrace(key)
   if (navigate(key)) return
   if (state.stage === 'land') return choose(key, value)
   if (state.stage === 'draft' && screen === 'house') return revise(key, value)
@@ -247,7 +248,6 @@ const stopClock = startClock((period) => {
   if (['garden', 'warung', 'harjo', 'help', state.terrace && 'terrace'].includes(screen) || (news.grown && screen === 'house')) draw()
 })
 void load(true)
-
 function navigate(key: string) {
   if (key === 'approach') {
     const goal = nextFixture(state)

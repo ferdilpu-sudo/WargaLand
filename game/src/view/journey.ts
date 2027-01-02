@@ -1,9 +1,9 @@
-import { destination } from '../home/explore.ts'
+import { destination, waypoint } from '../home/explore.ts'
 import { now } from '../home/clock.ts'
 import { deed, placeOf } from '../home/guide.ts'
 import { targets, type Fixture } from '../home/objects.ts'
 import type { Command, State } from '../home/state.ts'
-import type { Point } from '../home/walk.ts'
+import { distance, type Point } from '../home/walk.ts'
 import type { world } from './world.ts'
 
 type Scene = {
@@ -72,5 +72,18 @@ export function journey(view: ReturnType<typeof world>, scene: Scene) {
     if (door) view.player()?.place(state.plan, inside, door.stand)
   }
   const tap = (q?: Point) => view.click((id, sample) => settled(() => arrive(id, sample)), q)
-  return { go, tap, visit, perform, stepThrough }
+  return { go, tap, visit, retrace: (key: string) => retrace(view, scene, key), perform, stepThrough }
+}
+
+// Retracing a route never triggers an action such as washing at the well.
+function retrace(view: ReturnType<typeof world>, scene: Scene, key: string) {
+  const { state, inside, screen } = scene.now()
+  const target = waypoint(state, key)
+  const player = view.player()
+  if (!target || !player || screen !== 'map') return
+  scene.open('house')
+  const arrive = () => scene.notify('Tiba di ' + target.label)
+  if (distance(player.model.position, target.stand) < 0.4) return arrive()
+  const path = player.plan(state.plan, target.stand, inside)
+  if (!player.follow(path, arrive)) scene.notify('Jalur terhalang. Coba dari sisi lain.')
 }

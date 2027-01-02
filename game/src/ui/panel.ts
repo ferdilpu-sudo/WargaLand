@@ -1,3 +1,4 @@
+import { routeMap } from './routes.ts'
 import { book } from './book.ts'
 import { bindBoard, homeStalls } from './board.ts'
 import { kitchenPanel, batchSummary } from './kitchen.ts'
@@ -219,7 +220,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
         '<h1>Tejakula</h1><p>Atlas Bali · pesisir utara. Gulir atau cubit untuk mengubah jarak pandang.</p><p>Elevasi BIG DEMNAS 1707-64 · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p>' +
         (s.spawn && online ? button('live', 'Jalan bersama · online', 'primary') : '') +
         button('tour', 'Tur 30 rumah', 'primary') +
-        button('house', 'Kembali ke kavling')
+        button('house', 'Kembali ke kavling') + routeMap(s, online)
       )
     case 'house':
       return tutorial(s, p, id, occupied, online, entry)

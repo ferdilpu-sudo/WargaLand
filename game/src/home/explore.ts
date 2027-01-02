@@ -1,8 +1,8 @@
 import { whereabouts } from './harjo.ts'
 import { check } from './plan.ts'
-import { practice } from './skills.ts'
+import { practice, rank } from './skills.ts'
 import type { State } from './state.ts'
-import type { Site } from './village.ts'
+import { sites, type Site } from './village.ts'
 
 export const landmarks: Record<Site, string> = {
   home: 'Teras Pak Harjo',
@@ -35,4 +35,14 @@ export function recordVisit(s: State, action: string, value: unknown, at: number
   if (album[site] !== undefined) return
   album[site] = at
   practice(s, 'exploration', 'active')
+}
+
+export function canRetrace(s: State) {
+  return s.stage === 'home' && rank(s.xp?.exploration).level >= 2
+}
+
+export function waypoint(s: State, key: string) {
+  const site = route.find((id) => key === 'route-' + id)
+  if (!site || !canRetrace(s) || s.discoveries?.[site] === undefined) return
+  return { label: landmarks[site], stand: { x: sites[site], z: 8 } }
 }

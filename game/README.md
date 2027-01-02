@@ -233,3 +233,7 @@ Setelah meresmikan teras dan mencapai Pertukangan tingkat 2, buka **Teras → Mo
 ## P2 · Update 16 · Menjelajah
 
 Buka **Agenda → Buku Warga → Album temuan** untuk melihat lokasi yang sudah ditemukan dan waktu kunjungan pertama. Setiap lokasi baru memberi 10 XP Menjelajah. [Panduan penemuan](docs/p2-16.md).
+
+## P2 · Update 17 · Penanda rute desa
+
+Buka **Peta → Rute desa** atau masuk dari Album temuan. Pada tingkat 2 Menjelajah, pilih nama tempat yang pernah ditemukan untuk berjalan kembali ke sana. [Panduan rute](docs/p2-17.md).

@@ -1,9 +1,11 @@
+import { routeMap } from '../src/ui/routes.ts'
+import { route } from '../src/home/walk.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { start, type State } from '../src/home/state.ts'
 import { apply } from '../src/home/transition.ts'
 import { exterior } from '../src/home/street.ts'
-import { destination } from '../src/home/explore.ts'
+import { destination, waypoint } from '../src/home/explore.ts'
 import { rank } from '../src/home/skills.ts'
 import { album } from '../src/ui/album.ts'
 
@@ -31,4 +33,20 @@ test('Pak Harjo shares the hall entry and follows his schedule, washing counts o
   assert.equal(s.discoveries?.well, 2500)
   assert.equal(s.xp?.exploration, 60)
   assert.match(album(visit(s, 'warung', 2700)), /7\/7 lokasi/)
+})
+
+test('route pins are private and shortcuts require a known destination and level two', () => {
+  const s = visit(resident(), 'warung')
+  assert.equal(routeMap(s, false), '')
+  assert.equal(routeMap(start(), true), '')
+  assert.equal(waypoint(s, 'route-warung'), undefined)
+  s.xp = { exploration: 50 }
+  assert.equal(waypoint(s, 'route-well'), undefined)
+  assert.doesNotMatch(routeMap(s, true), /Sumur/)
+  assert.match(routeMap(s, true), /route-warung/)
+  for (const key of ['warung', 'home', 'balai', 'bengkel', 'board', 'ronda', 'well']) {
+    s.discoveries = { [key]: 1 }
+    const point = waypoint(s, 'route-' + key)!
+    assert.ok(route(s.plan, { x: 0, z: 10 }, point.stand, false).length)
+  }
 })
