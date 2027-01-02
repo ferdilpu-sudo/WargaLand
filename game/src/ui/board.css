@@ -1,0 +1,27 @@
+#board {
+  overflow-wrap: anywhere;
+}
+#consign {
+  min-inline-size: 0;
+  border: 1px solid #809e85;
+  border-radius: 16px;
+  padding: 10px;
+}
+#consign label, #consign output {
+  display: block;
+  margin: 8px 0;
+}
+#consign input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 44px;
+  font: inherit;
+  border: 1px solid #527968;
+}
+#consign output {
+  color: #164438;
+  font-weight: bold;
+}

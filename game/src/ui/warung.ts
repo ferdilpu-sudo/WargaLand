@@ -1,3 +1,4 @@
+import { board } from './board.ts'
 import { oilOffer } from './kitchen.ts'
 import { cooperative, prices, tradeReceipt } from './market.ts'
 import { rates } from '../home/market.ts'
@@ -50,7 +51,7 @@ function selling(s: State, most: number, unit: number) {
 }
 
 export function warungPanel(s: State, online: boolean) {
-  const { stock, reserved, room, quote, quota } = stall(now())
+  const { stock, reserved, room, quote, quota, tables } = stall(now())
   const back = button('house', 'Kembali', 'link')
   const title = '<h1>Warung Bu Sari</h1>'
   if (online && !quote) return title + button('refresh', 'Lihat penawaran') + back
@@ -69,7 +70,7 @@ export function warungPanel(s: State, online: boolean) {
     ${quote ? prices(quote) + button('refresh', 'Perbarui harga dan stok') : ''}
     ${quote ? '<div data-quoted>' + sales + '</div>' : sales}
     ${s.chest ? button('withdrawAll', `Ambil ${s.chest} singkong di rumah`) : ''}
-    ${tradeReceipt(s)}${oilOffer(s)}${back}`
+    ${tradeReceipt(s)}${oilOffer(s)}${online ? board(s, tables) : ''}${back}`
   )
 }
 

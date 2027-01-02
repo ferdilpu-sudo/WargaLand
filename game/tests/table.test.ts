@@ -1,0 +1,86 @@
+import { test } from 'node:test'
+import { randomUUID } from 'node:crypto'
+import assert from 'node:assert/strict'
+import { start } from '../src/home/state.ts'
+import { d1 } from './d1.ts'
+import { current, enter, execute, village } from '../src/server/store.ts'
+
+async function market() {
+  const { db, sqlite } = d1()
+  async function user(plot: number) {
+    const writer = randomUUID()
+    const { account } = await enter(db, 'warga' + plot, writer, 'open')
+    const state = {
+      ...start(),
+      plot,
+      stage: 'home',
+      spawn: true,
+      version: 1,
+      balance: plot === 1 ? 0 : 7500,
+      chipBag: plot === 1 ? 2 : 0,
+      orders: plot === 1 ? 1 : 0,
+    }
+    sqlite
+      .prepare("UPDATE residents SET state=?,plot=?,version=1,request_id='seed',command='{}' WHERE account=?")
+      .run(JSON.stringify(state), plot, account)
+    const auth = { account, writer }
+    return {
+      read: () => current(db, auth),
+      act: (action: string, value: unknown, version = 1, id = randomUUID()) =>
+        execute(db, auth, { action, value, version, id }, 'open'),
+    }
+  }
+  const offers = async () => (await village(db, 'warga2', 'open')).shop.tables
+  return { seller: await user(1), a: await user(2), b: await user(3), offers, db, sqlite }
+}
+const item = { unit: 7500, quantity: 1 }
+const buy = { plot: 1, ticket: 2, unit: 7500 }
+test('one last pack, one payment, fee and receipts survive retry and seller re-entry', async () => {
+  const { seller, a, b, offers, db } = await market()
+  await seller.act('listChips', item)
+  assert.deepEqual(
+    (await offers())?.map((row) => ({ ...row })),
+    [{ ...buy, quantity: 1 }],
+  )
+  const id = randomUUID()
+  const buyers = [a, b]
+  const results = await Promise.allSettled(buyers.map((user) => user.act('buyChips', buy, 1, id)))
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
+  const i = results.findIndex((r) => r.status === 'fulfilled')
+  const got = await buyers[i].act('buyChips', buy, 1, id)
+  assert.deepEqual([got.balance, got.chipBag, got.purchase?.fee], [0, 1, 375])
+  const lost = await buyers[1 - i].read()
+  assert.deepEqual([lost.balance, lost.chipBag], [7500, 0])
+  const s = (await enter(db, 'warga1', randomUUID(), 'open')).state
+  assert.deepEqual([s.balance, s.sale?.fee, s.listing, s.chipBag, s.version], [7125, 375, undefined, 1, 3])
+  assert.deepEqual(await offers(), [])
+})
+test('stale ticket, withdrawal, own purchase and forged values cannot transfer chips', async () => {
+  const { seller, a } = await market()
+  await assert.rejects(a.act('listChips', item))
+  for (const value of [
+    { unit: 0, quantity: 1 },
+    { unit: 3.4, quantity: 2 },
+    { unit: 10, quantity: 3 },
+  ])
+    await assert.rejects(seller.act('listChips', value))
+  await seller.act('listChips', { ...item, quantity: 2 })
+  await assert.rejects(seller.act('buyChips', buy, 2))
+  for (const unit of [1, 0, -1, 7501]) await assert.rejects(a.act('buyChips', { ...buy, unit }))
+  await seller.act('returnChips', null, 2)
+  await seller.act('listChips', { ...item, quantity: 2 }, 3)
+  await assert.rejects(a.act('buyChips', buy))
+  await a.act('buyChips', { ...buy, ticket: 4 })
+  await assert.rejects(seller.act('returnChips', null, 4))
+  const s = await seller.act('returnChips', null, 5)
+  assert.deepEqual([s.chipBag, s.balance, s.listing], [1, 7125, undefined])
+})
+test('missing settlement migration leaves buyer and seller untouched', async () => {
+  const { seller, a, sqlite } = await market()
+  await seller.act('listChips', item)
+  sqlite.exec('DROP TRIGGER pay_chip_seller')
+  await assert.rejects(a.act('buyChips', buy))
+  assert.equal((await a.read()).balance, 7500)
+  assert.equal((await a.read()).chipBag, 0)
+  assert.equal((await seller.read()).listing?.quantity, 1)
+})

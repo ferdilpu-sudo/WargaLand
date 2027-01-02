@@ -1,3 +1,4 @@
+import { isTable } from './home/table.ts'
 import { now, setClock } from './home/clock.ts'
 import { allProjects, complete, isBuild, setProjects } from './home/terrace.ts'
 import { isTrade, setShop } from './home/warung.ts'
@@ -68,7 +69,7 @@ function connection() {
         return post<State>('action', body)
       })
       // The action is already saved. A failed refresh only leaves older shared numbers on screen.
-      if (isTrade(command.action) || isBuild(command.action)) await read().catch(() => undefined)
+      if (isTable(command.action) || isTrade(command.action) || isBuild(command.action)) await read().catch(() => undefined)
       return next
     },
   }

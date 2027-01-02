@@ -1,0 +1,78 @@
+import { execFileSync } from 'node:child_process'
+import { test, expect, type Page } from '@playwright/test'
+import { click } from './click.ts'
+
+async function settle(page: Page, index: number) {
+  await page.goto('/')
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await page.locator('[data-select=plot]').selectOption(String(index))
+  for (const key of ['claim', 'skip', 'spawn', 'take', 'sell']) await click(page, key)
+  await page.getByRole('button', { name: 'Kebun', exact: true }).click()
+  await page.locator('#choose-goal').click()
+  await expect(page.locator('main h1')).toHaveText('Rumahmu siap')
+}
+function seed(sql: string) {
+  execFileSync(
+    process.execPath,
+    [
+      'node_modules/wrangler/bin/wrangler.js',
+      'd1',
+      'execute',
+      'pulang',
+      '--local',
+      '--persist-to',
+      process.env.PULANG_STORE!,
+      '--command',
+      sql,
+    ],
+    { stdio: 'pipe' },
+  )
+}
+async function reload(page: Page) {
+  await page.reload()
+  await page.waitForSelector('canvas[data-avatar=ready]')
+}
+test('cook online, sell while away, buyer and seller recover their receipts', async ({
+  page,
+  browser,
+}, info) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await settle(page, 26)
+  seed("UPDATE residents SET state=json_set(state,'$.orders',1,'$.chest',2) WHERE plot=27")
+  await reload(page)
+  await click(page, 'warung')
+  await click(page, 'buyOil')
+  await page.locator('nav [data-key=agenda]').click()
+  await click(page, 'makeChips')
+  await expect(page.locator('main')).toContainText('Disisihkan')
+  seed("UPDATE residents SET state=json_set(state,'$.batch.due',unixepoch()-1) WHERE plot=27")
+  await reload(page)
+  await page.locator('nav [data-key=bag]').click()
+  await click(page, 'takeChips')
+  await page.locator('nav [data-key=house]').click()
+  await click(page, 'warung')
+  await expect(page.locator('#consign output')).toContainText('Rp14.250')
+  await page.locator('#packs').fill('1')
+  await expect(page.locator('#consign output')).toContainText('Rp7.125')
+  await click(page, 'listChips')
+  await expect(page.locator('#board')).toContainText('Mejamu · 1 bungkus')
+  await page.goto('about:blank')
+  const visitor = await browser.newContext({ baseURL: info.project.use.baseURL })
+  const buyer = await visitor.newPage()
+  await settle(buyer, 27)
+  await click(buyer, 'warung')
+  const buy = buyer.locator('[data-key^="pack-27-"]')
+  await buy.click()
+  await expect(buyer.locator('#cash')).toHaveText('Rp16.500')
+  await reload(buyer)
+  await click(buyer, 'warung')
+  await expect(buyer.locator('#board')).toContainText('Pembelian keripik terakhir')
+  await visitor.close()
+  await page.goto('/')
+  await page.waitForSelector('canvas[data-avatar=ready]')
+  await expect(page.locator('#cash')).toHaveText('Rp29.125')
+  await click(page, 'warung')
+  await expect(page.locator('#board')).toContainText('masuk Rp7.125')
+  await page.locator('#board p').filter({ hasText: 'Terjual terakhir' }).scrollIntoViewIfNeeded()
+  await page.screenshot({ path: info.outputPath('sale.png') })
+})

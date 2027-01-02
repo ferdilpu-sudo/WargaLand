@@ -19,12 +19,18 @@ export function notify(text: string) {
   timer = window.setTimeout(() => (el.hidden = true), 3600)
 }
 
+const notices: Record<string, string> = {
+  listChips: 'Keripik dititipkan di meja pasar',
+  returnChips: 'Sisa keripik kembali ke tas',
+  buyChips: '1 bungkus keripik masuk tas',
+  buyOil: '1 minyak masuk dapur',
+  makeChips: 'Bahan disisihkan · Produksi terjadwal',
+  stopChips: 'Bahan dikembalikan',
+  scheduleWater: 'Jadwal disimpan · Kamu boleh keluar sekarang',
+  stopWater: 'Sisa jadwal dibatalkan',
+}
 export function savedMessage(action: string, state: State) {
-  if (action === 'buyOil') return '1 minyak masuk dapur'
-  if (action === 'makeChips') return 'Bahan disisihkan · Produksi terjadwal'
-  if (action === 'stopChips') return 'Bahan dikembalikan'
-  if (action === 'scheduleWater') return 'Jadwal disimpan · Kamu boleh keluar sekarang'
-  if (action === 'stopWater') return 'Sisa jadwal dibatalkan'
+  if (Object.hasOwn(notices, action)) return notices[action]
   if (['split', 'sell', 'store', 'feast'].includes(action) && state.firstHarvest)
     return `Total panen +${rupiah(state.firstHarvest.income)} · Sisa tas ${state.bag}`
   if (isGarden(action)) return gardenMessage(action, state)

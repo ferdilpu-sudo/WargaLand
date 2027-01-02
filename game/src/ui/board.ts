@@ -1,0 +1,76 @@
+import { marketFee as fee, maxUnit, examplePrice } from '../home/market.ts'
+import type { Command, Offer, State } from '../home/state.ts'
+import { rupiah } from './harvest.ts'
+import { button } from './button.ts'
+import './board.css'
+
+function seller(s: State) {
+  if (!s.orders) return '<p>Selesaikan satu pesanan Bu Sari untuk berjualan.</p>'
+  if (s.listing) {
+    const { unit, quantity } = s.listing
+    return (
+      `<p>Mejamu · ${quantity} bungkus × ${rupiah(unit)}. Bersih ${rupiah(unit - fee(unit))} per bungkus.</p>` +
+      button('returnChips', 'Tarik sisa ke tas')
+    )
+  }
+  if (!s.chipBag) return '<p>Ambil keripik dari rak peti ke tas untuk berjualan.</p>'
+  return `<fieldset id="consign"><legend>Titip jual dari tas</legend>
+ <label>Jumlah dari ${s.chipBag} bungkus<input id="packs" type="number" inputmode="numeric" min="1" max="${s.chipBag}" value="${Math.min(2, s.chipBag)}" required></label>
+ <label>Harga satuan (Rp)<input id="unit" type="number" inputmode="numeric" min="1" max="${maxUnit}" value="${examplePrice}" required></label>
+ <p>Biaya 5% per bungkus terjual. Stok dikunci sampai terjual atau ditarik.</p>
+ <output></output>${button('listChips', 'Konfirmasi titip jual', 'primary', true)}</fieldset>`
+}
+
+function row(s: State, o: Offer) {
+  const key = `pack-${o.plot}-${o.ticket}-${o.unit}`
+  return (
+    `<p>Kavling ${o.plot} · ${o.quantity} bungkus · ${rupiah(o.unit)} per bungkus</p>` +
+    button(key, 'Beli 1 ke tas · −' + rupiah(o.unit), '', s.balance < o.unit)
+  )
+}
+export function board(s: State, offers: Offer[] = []) {
+  const others = offers.filter((o) => o.plot !== s.plot)
+  return (
+    '<section id="board"><h2>Meja pasar umum</h2>' +
+    seller(s) +
+    (s.sale
+      ? `<p>Terjual terakhir · ${rupiah(s.sale.unit)} − ${rupiah(s.sale.fee)} biaya · masuk ${rupiah(s.sale.unit - s.sale.fee)}</p>`
+      : '') +
+    (s.purchase
+      ? `<p>Pembelian keripik terakhir · Kavling ${s.purchase.plot} · ${rupiah(s.purchase.unit)}</p>`
+      : '') +
+    '<h3>Keripik warga</h3>' +
+    (others.map((o) => row(s, o)).join('') || '<p>Belum ada penawaran warga lain.</p>') +
+    '</section>'
+  )
+}
+
+const amount = (id: string) => document.querySelector<HTMLInputElement>('#consign #' + id)!.valueAsNumber
+export function boardCommand(key: string): Command | undefined {
+  if (key === 'returnChips') return { action: key }
+  if (key === 'listChips') return { action: key, value: { unit: amount('unit'), quantity: amount('packs') } }
+  const parts = /^pack-(\d+)-(\d+)-(\d+)$/.exec(key)
+  if (parts)
+    return {
+      action: 'buyChips',
+      value: { plot: Number(parts[1]), ticket: Number(parts[2]), unit: Number(parts[3]) },
+    }
+}
+
+export function bindBoard(root: HTMLElement) {
+  const form = root.querySelector<HTMLFieldSetElement>('#consign')
+  if (!form) return
+  function update() {
+    const count = amount('packs'),
+      unit = amount('unit')
+    const valid =
+      Number.isSafeInteger(unit * count) &&
+      Array.from(form!.querySelectorAll('input')).every((input) => input.validity.valid)
+    form!.querySelector('button')!.disabled = !valid
+    form!.querySelector('output')!.textContent = valid
+      ? `${count} × ${rupiah(unit)} · biaya ${rupiah(fee(unit) * count)} · bersih jika habis ${rupiah((unit - fee(unit)) * count)}`
+      : 'Periksa jumlah dan harga satuan.'
+  }
+  form.oninput = update
+  update()
+}

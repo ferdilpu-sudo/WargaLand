@@ -26,6 +26,7 @@ export function stall(time: number) {
     reserved,
     quota,
     quote: shop.quote,
+    tables: shop.tables,
     room: Math.max(0, Math.min(quota, capacity - stock - reserved)),
   }
 }

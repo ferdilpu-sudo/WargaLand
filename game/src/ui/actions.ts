@@ -1,3 +1,5 @@
+import { boardCommand } from './board.ts'
+import { isTable } from '../home/table.ts'
 import type { Screen } from './panel.ts'
 import { isKitchen } from '../home/kitchen.ts'
 import { waterSelection } from './schedule.ts'
@@ -58,7 +60,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     release: null,
   }
   if (Object.hasOwn(actions, key)) return { action: key, value: actions[key] }
-  const counted = marketCommand(key) ?? numbered(key, state)
+  const counted = boardCommand(key) ?? marketCommand(key) ?? numbered(key, state)
   if (counted) return counted
   if (key === 'four') return { action: 'sell', value: 4 }
   if (key === 'teras' || key === 'kebun') return { action: 'goal', value: key }
@@ -67,6 +69,7 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 
 // Gardening and trading continue on the same screen.
 export function screenAfter(action: string, screen: Screen) {
+  if (isTable(action)) return 'warung'
   if (isKitchen(action)) return action === 'buyOil' ? 'warung' : screen
   if (action === 'scheduleWater' || action === 'stopWater') return 'agenda'
   if (isGarden(action)) return 'garden'

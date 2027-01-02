@@ -1,4 +1,5 @@
-import { cooking, oilPrice, seconds, shelf, unavailable } from '../home/kitchen.ts'
+import { oilPrice } from '../home/market.ts'
+import { cooking, seconds, shelf, unavailable } from '../home/kitchen.ts'
 import { nextWater } from '../home/schedule.ts'
 import type { State } from '../home/state.ts'
 import { button } from './button.ts'

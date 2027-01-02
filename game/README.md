@@ -185,3 +185,7 @@ Tanam singkong dan buka **Agenda** sebelum menyiram. Pilih satu sampai tiga peta
 ## P2 · Update 04 · Dapur keripik
 
 Beli minyak di **Warung Bu Sari** seharga Rp2.000. Buka **Agenda**, cek dua singkong di peti atau tas dan pilih **Olah 2 bungkus**. Lihat hasil setelah sepuluh menit nyata di **Tas**. [Aturan produksi dan pemulihan](docs/p2-04.md).
+
+## P2 · Update 05 · Meja pasar umum
+
+Setelah migrasi lokal sampai `0008_tables.sql`, buka **Warung Bu Sari** dalam permainan online. Selesaikan satu pesanan Bu Sari, ambil keripik dari peti ke tas, lalu tentukan jumlah dan harga di **Meja pasar umum**. Pembeli bisa langsung memilih satu bungkus di meja warga lain. [Transaksi dan pengujian](docs/p2-05.md).

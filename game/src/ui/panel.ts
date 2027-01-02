@@ -1,3 +1,4 @@
+import { bindBoard } from './board.ts'
 import { kitchenPanel, batchSummary } from './kitchen.ts'
 import { bindWater, schedulePanel, waterSummary } from './schedule.ts'
 import { mountBusiness } from './business.ts'
@@ -226,6 +227,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
 function bindControls(root: HTMLElement, s: State, screen: Screen) {
   if (screen === 'agenda' && s.spawn) mountBusiness(root, s, rupiah)
   root.querySelector('.places')?.addEventListener('toggle', (e) => (listed = (e.target as HTMLDetailsElement).open))
+  bindBoard(root)
   bindWater(root)
   bindSplit(root, s)
   bindTerrace(root, s)

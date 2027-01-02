@@ -20,6 +20,8 @@ export function shopFrom(rows: unknown[]): Shop {
 
 // Triggers name what they refuse. Any other database error stays an error.
 export function refuse(e: unknown): never {
+  if (e instanceof Error && e.message.includes('table-updated'))
+    throw new Conflict('Penawaran sudah berubah. Periksa meja pasar lagi.')
   if (e instanceof Error && e.message.includes('market-expired')) throw new Conflict(expired)
   if (e instanceof Error && e.message.includes('market-empty'))
     throw new Conflict('Stok koperasi habis. Coba bantuan di balai.')

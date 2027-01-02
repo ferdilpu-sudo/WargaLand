@@ -13,6 +13,7 @@ export function referencePrice(base: number, previous: number, demand: number, s
   return Math.round(Math.max(previous * 0.9, Math.min(previous * 1.1, bounded)))
 }
 
+export const marketFee = (amount: number) => Math.round(amount / 20)
 export const oilPrice = 2000
 export const examplePrice = 7500
 export const maxUnit = Math.floor(Number.MAX_SAFE_INTEGER / 100)
@@ -21,7 +22,7 @@ export function chips(unit: number, cassava = price) {
   integer(cassava, maxUnit, 1)
   const cost = 2 * cassava + oilPrice
   const gross = 2 * unit
-  const fee = Math.round((gross * 5) / 100)
+  const fee = marketFee(gross)
   const net = gross - fee
   return { cost, gross, fee, net, profit: net - cost }
 }

@@ -3,7 +3,7 @@ import { refreshMarket, offer, terms } from './market.ts'
 import { check, Conflict } from '../home/plan.ts'
 import { now } from '../home/clock.ts'
 import type { Credentials } from './session.ts'
-import { start, type State, type Command } from '../home/state.ts'
+import { start, type State, type Command, type Offer } from '../home/state.ts'
 import { visibleWorks, projectsFrom, readProject } from './works.ts'
 import { projectPlot } from '../home/terrace.ts'
 import { refuse, shopFrom, stall } from './shop.ts'
@@ -50,17 +50,18 @@ export async function current(db: D1Database, { account, writer }: Credentials):
 }
 export async function village(db: D1Database, account: string, mode: Registration, renew = false) {
   await refreshMarket(db)
-  const [addresses, reserved, , shop, works] = await db.batch<Reservation>([
+  const [addresses, reserved, , shop, works, tables] = await db.batch<Reservation>([
     db.prepare(plots),
     reservations(db),
     offer(db, account, renew),
     stall(db, account),
     visibleWorks(db, account),
+    db.prepare('SELECT plot,unit,quantity,ticket FROM chip_tables ORDER BY plot'),
   ])
   const taken = addresses.results.map((r) => r.plot)
   return {
     now: now(),
-    shop: shopFrom(shop.results),
+    shop: { ...shopFrom(shop.results), tables: tables.results as unknown as Offer[] },
     projects: projectsFrom(works.results),
     ...admission(mode, account, taken, reserved.results),
   }
@@ -86,12 +87,16 @@ export async function execute(db: D1Database, auth: Credentials, req: RequestAct
   const project = await readProject(db, account, projectPlot(state, req))
   const deal = await terms(db, account, req)
   const next = apply(state, { action, value: deal.value }, now(), project, deal.reference)
+  // Fail closed on a database that has not installed the seller settlement trigger.
+  const settlement = action === 'buyChips'
+    ? "AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='pay_chip_seller')"
+    : ''
   const updated = await db
     .prepare(
       `UPDATE residents SET state=?4,version=version+1,plot=?1,request_id=?5,command=?6
  WHERE account=?2 AND writer=?7 AND version=?8
  AND NOT EXISTS (SELECT 1 FROM residents WHERE plot=?1 AND account<>?2)
- AND (?9 OR (${claimable}))`,
+ AND (?9 OR (${claimable})) ${settlement}`,
     )
     .bind(next.plot, account, mode, JSON.stringify(next), id, command, writer, version, action === 'claim' ? 0 : 1)
     .run()

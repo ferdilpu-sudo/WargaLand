@@ -53,6 +53,9 @@ export type State = {
   spawn: boolean
   bag: number
   chest: number
+  listing?: Listing
+  purchase?: { plot: number; unit: number; ticket: number; fee: number; at: number }
+  sale?: { plot: number; unit: number; fee: number; at: number }
   oil?: number
   chips?: number
   chipBag?: number
@@ -89,7 +92,9 @@ export type State = {
 }
 // Shared stock at a server time, plus what every open order has reserved.
 export type Quote = { token: string; expires: number; reference: number; current: number; previous: number; closes: number; spent: number; backup: number }
-export type Shop = { stock: number; at: number; reserved: number; quote?: Quote }
+export type Listing = { unit: number; quantity: number; ticket: number }
+export type Offer = Listing & { plot: number }
+export type Shop = { tables?: Offer[]; stock: number; at: number; reserved: number; quote?: Quote }
 export function start(): State {
   return {
     avatar: 'female',

@@ -1,8 +1,8 @@
+import { oilPrice } from './market.ts'
 import { check } from './plan.ts'
 import type { State } from './state.ts'
 import { limit, nextWater, settleWater } from './schedule.ts'
 
-export const oilPrice = 2000
 export const shelf = 6
 export const seconds = 600
 export const isKitchen = (key: string) =>
