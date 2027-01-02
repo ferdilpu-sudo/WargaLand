@@ -4,6 +4,7 @@ import { roofControls } from './roof.ts'
 import { goalControls } from './goal.ts'
 import { button, icon } from './button.ts'
 import { gardenEntry, gardenPanel } from './garden.ts'
+import { harjoEntry, harjoPanel } from './harjo.ts'
 import { needsEntry, needsPanel } from './needs.ts'
 import { startCountdown } from './countdown.ts'
 import { warungEntry, warungPanel } from './warung.ts'
@@ -42,12 +43,14 @@ import {
   CloudCheck,
   Store,
   Heart,
+  User,
 } from 'lucide'
 import { address, price, type Entry, type State } from '../home/state.ts'
+import { whereabouts } from '../home/harjo.ts'
 import { conflictDialog } from './conflict.ts'
 import { bounds, issue, type Plan } from '../home/plan.ts'
 import { nextFixture, type Fixture } from '../home/objects.ts'
-export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'tour' | 'live'
+export type Screen = Fixture | 'house' | 'agenda' | 'map' | 'bag' | 'review' | 'warung' | 'needs' | 'harjo' | 'tour' | 'live'
 function options(list: string[], selected: number, action: 'plot' | 'door' | 'frame') {
   return (
     `<select aria-label="${{ plot: 'Alamat', door: 'Posisi pintu', frame: 'Warna kusen' }[action]}" data-select="${action}">` +
@@ -154,6 +157,7 @@ function tutorial(s: State, p: Plan, id: number, occupied: number[], online: boo
         button('chest', icon('package') + 'Buka peti · ' + s.chest, 'primary') +
         gardenEntry(s) +
         warungEntry(s) +
+        harjoEntry() +
         needsEntry(s) +
         button('interior', 'Lihat dalam / luar') +
         button('return', 'Pulang ke kasur')
@@ -168,6 +172,7 @@ const places: Partial<Record<Screen, (s: State) => string>> = {
   garden: gardenPanel,
   warung: warungPanel,
   needs: needsPanel,
+  harjo: harjoPanel,
 }
 function contents(screen: Screen, s: State, p: Plan, id: number, occupied: number[], online: boolean, entry: Entry) {
   const place = places[screen]
@@ -185,7 +190,7 @@ function contents(screen: Screen, s: State, p: Plan, id: number, occupied: numbe
       )
     case 'live':
       return (
-        '<p id="population">Menghubungkan…</p><div class="row">' +
+        '<p id="population">Menghubungkan…</p><small>Pak Harjo, baju jingga, di ' + whereabouts().place + '</small><div class="row">' +
         button('west', '←') +
         button('halt', 'Diam') +
         button('east', '→') +
@@ -262,6 +267,7 @@ export function panel(screen: Screen, s: State, p: Plan, id: number, occupied: n
       CloudCheck,
       Store,
       Heart,
+      User,
     },
   })
   finish()

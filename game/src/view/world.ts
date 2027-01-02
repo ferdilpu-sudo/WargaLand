@@ -13,7 +13,7 @@ import { village, yard } from './village.ts'
 import { house } from './house.ts'
 import { dispose } from './kit.ts'
 import { light } from './light.ts'
-import { gardenBeds, plannedSite } from './site.ts'
+import { gardenBeds, keepsake, plannedSite } from './site.ts'
 import { now, type Period } from '../home/clock.ts'
 import { site, type Goal } from '../home/yard.ts'
 import { type Point } from '../home/walk.ts'
@@ -27,6 +27,7 @@ function buildLot(s: State, inside: boolean, preview: boolean, world: T.Group) {
   const built = s.goal === 'kebun' && s.garden
   if (s.goal && !built && (preview || s.stage === 'home')) lot.add(plannedSite(s.plan, s.goal, preview))
   if (s.garden) lot.add(gardenBeds(s, now()))
+  if (s.harjo?.gift) lot.add(keepsake(s))
   world.add(lot)
   return lot
 }

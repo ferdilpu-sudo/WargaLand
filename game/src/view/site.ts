@@ -1,5 +1,5 @@
 import { kit, type Kit } from './kit.ts'
-import { site, type Area, type Goal } from '../home/yard.ts'
+import { paving, site, type Area, type Goal } from '../home/yard.ts'
 import type { Plan } from '../home/plan.ts'
 import { statuses, type Status } from '../home/garden.ts'
 import type { State } from '../home/state.ts'
@@ -15,6 +15,23 @@ function marker({ box }: Kit, { x, z, w, d }: Area) {
     }
   for (const pz of [back, back + d]) box(0xffbd18, left + w / 2, 0.42, pz, w, 0.05, 0.05)
   for (const px of [left, left + w]) box(0xffbd18, px, 0.42, back + d / 2, 0.05, 0.05, d)
+}
+
+// Pak Harjo's gift stands in the front strip, on the side without paving.
+export function keepsake(s: State) {
+  const k = kit()
+  const x = paving(s.plan)[1].x > 0 ? -4 : 4
+  const z = 6.5
+  if (s.harjo?.gift === 'pot') {
+    k.part('stem', 0xb5552e, x, 0.25, z, 0.5, 0.4, 0.5)
+    for (const turn of [0, 1.3, 2.6]) k.part('leaf', 0x5f9a3c, x, 0.68, z, 0.7, 0.3, 0.3, 0.3, turn)
+    for (const side of [-0.16, 0.16]) k.part('fruit', 0xf3a5b8, x + side, 0.88, z + side / 2, 0.17, 0.17, 0.17)
+  } else {
+    k.box(0xb9793f, x, 0.72, z, 1.5, 0.1, 0.7)
+    for (const px of [-0.62, 0.62]) for (const pz of [-0.25, 0.25]) k.box(0x7c4a26, x + px, 0.35, z + pz, 0.1, 0.7, 0.1)
+    for (const px of [-0.4, 0, 0.4]) k.part('stem', 0xffe2a2, x + px, 0.84, z, 0.14, 0.42, 0.14, 1.5)
+  }
+  return k.finish()
 }
 
 function cells({ x, z, w, d }: Area, draw: (x: number, z: number) => void) {

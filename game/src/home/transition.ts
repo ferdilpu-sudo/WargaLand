@@ -2,6 +2,7 @@ import { check, integer, validate } from './plan.ts'
 import { harvest } from './harvest.ts'
 import { isGarden, tend } from './garden.ts'
 import { care, isCare, labor, passTime } from './needs.ts'
+import { isVisit, visit } from './harjo.ts'
 import { isTrade, trade } from './warung.ts'
 import { now } from './clock.ts'
 import type { State, Command } from './state.ts'
@@ -67,7 +68,8 @@ function live(s: State, action: string, value: unknown, at: number) {
   } else if (isTrade(action)) {
     trade(s, action, value, at)
     if (action === 'deliver') labor(s, action, {}, at)
-  } else if (isCare(action)) care(s, action, value, at)
+  } else if (isVisit(action)) visit(s, action, at)
+  else if (isCare(action)) care(s, action, value, at)
   else inventory(s, action, value)
 }
 export function apply(prev: State, { action, value }: Command, at = now()): State {

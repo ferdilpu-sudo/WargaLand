@@ -238,7 +238,7 @@ const stopClock = startClock((period) => {
   if (!news) return
   if (news.grown) view.draw((state = { ...state }), inside, plot)
   if (news.ripened) notify('Ada singkong yang siap dipanen')
-  if (screen === 'garden' || screen === 'warung' || (news.grown && screen === 'house')) draw()
+  if (['garden', 'warung', 'harjo'].includes(screen) || (news.grown && screen === 'house')) draw()
 })
 void load(true)
 
@@ -259,7 +259,7 @@ function navigate(key: string) {
     passDoor()
     return true
   }
-  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'tour', 'live'].includes(key)) {
+  if (['house', 'agenda', 'map', 'bag', 'review', 'chest', 'garden', 'warung', 'needs', 'harjo', 'tour', 'live'].includes(key)) {
     openScreen(key as Screen)
     // Neighbours share the stock.
     if (key === 'warung') void load()

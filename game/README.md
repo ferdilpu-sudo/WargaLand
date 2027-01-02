@@ -153,3 +153,7 @@ Jalankan migrasi setelah memperbarui. Jual hasil kebun atau antar pesanan lima s
 ## Kondisi · Update 28
 
 Kenyang, energi, kebersihan dan suasana hati turun saat bermain aktif. Pulihkan lewat **Kondisi** di layar Rumah. Balai selalu gratis. [Catatan](docs/p1-28.md).
+
+## Pak Harjo · Update 29
+
+Pak Harjo berpindah mengikuti jam kampung dan mengingat panen pertamamu. Ajak mengobrol atau jamu pada sore hari. [Catatan](docs/p1-29.md).

@@ -1,5 +1,6 @@
 import { splitValue } from './harvest.ts'
 import { isGarden } from '../home/garden.ts'
+import { isVisit } from '../home/harjo.ts'
 import { isCare } from '../home/needs.ts'
 import { isTrade, stall } from '../home/warung.ts'
 import { now } from '../home/clock.ts'
@@ -23,6 +24,9 @@ export function actionFor(key: string, state: State, plot: number): Command | un
     deposit: 1,
     withdraw: 1,
     till: null,
+    chat: null,
+    host: null,
+    gift: null,
     cook: null,
     rest: null,
     wake: null,
@@ -47,5 +51,6 @@ export function actionFor(key: string, state: State, plot: number): Command | un
 export function screenAfter(action: string, screen: string) {
   if (isGarden(action)) return 'garden'
   if (isCare(action)) return 'needs'
+  if (isVisit(action)) return 'harjo'
   return isTrade(action) || (action === 'withdraw' && screen === 'warung') ? 'warung' : 'house'
 }

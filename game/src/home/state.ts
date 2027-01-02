@@ -27,6 +27,17 @@ export type Needs = {
   streak?: number
   worked?: number
 }
+// Private memory of one neighbour. Topics are the lines this resident has already heard.
+export type Harjo = {
+  closeness: number
+  day: number
+  points: number
+  topics: string[]
+  last?: string
+  met?: number
+  hosted: number
+  gift?: 'pot' | 'lapak'
+}
 export type State = {
   avatar?: Adult
   version: number
@@ -51,6 +62,7 @@ export type State = {
   needs?: Needs
   // Server time when the current rest is complete.
   resting?: number
+  harjo?: Harjo
 }
 // Shared stock at a server time, plus what every open order has reserved.
 export type Shop = { stock: number; at: number; reserved: number }
